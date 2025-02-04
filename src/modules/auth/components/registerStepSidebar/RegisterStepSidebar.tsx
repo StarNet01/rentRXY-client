@@ -9,12 +9,12 @@ const RegisterStepSidebar = ({
 }: {
   steps: IBrokerRegisterSteps[];
   step1Level: number;
-  step2Level: number;
+  step2Level?: number;
 }) => {
   return (
     <div className="px-16 bg-primary pt-10 min-h-[100vh]">
       <Stepper activeStep={step1Level} step={steps[0]} />
-      <Stepper activeStep={step2Level} step={steps[1]} />
+      {step2Level && <Stepper activeStep={step2Level} step={steps[1]} />}
     </div>
   );
 };

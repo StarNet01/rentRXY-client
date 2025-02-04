@@ -13,7 +13,7 @@ export interface IBrokerRegisterStore {
 }
 
 const useBrokerRegisterFormStore = create<IBrokerRegisterStore>((set) => ({
-  step1Level: 3,
+  step1Level: 2,
   step2Level: 2,
   formData: {
     firstName: "",
