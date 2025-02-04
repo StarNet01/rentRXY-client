@@ -22,21 +22,27 @@ const page = () => {
       case 4:
         return <Step4 />;
       case 5:
-        return <Step5 />;
+        return;
     }
   };
 
   return (
     <>
-      <div className="flex">
-        <RegisterStepSidebar
-          steps={VehicleAddSteps}
-          step1Level={step}
-        ></RegisterStepSidebar>
-        <div className="pl-16 lg:pr-60 py-10 container mx-auto">
-          {renderStep(step)}
-        </div>
-      </div>
+      {step === 5 ? (
+        <Step5 />
+      ) : (
+        <>
+          <div className="flex">
+            <RegisterStepSidebar
+              steps={VehicleAddSteps}
+              step1Level={step}
+            ></RegisterStepSidebar>
+            <div className="pl-16 lg:pr-60 py-10 container mx-auto">
+              {renderStep(step)}
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 };
