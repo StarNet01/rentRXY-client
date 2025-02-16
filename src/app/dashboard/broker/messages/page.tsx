@@ -11,23 +11,27 @@ import {
   Toolbar,
   ToggleButtonGroup,
   ToggleButton,
+  IconButton,
+  TextField,
+  InputAdornment,
 } from "@mui/material";
+import {
+  AttachFile,
+  DeleteOutline,
+  PushPin,
+  Send,
+  Star,
+} from "@mui/icons-material";
+
+const chats = [
+  { id: 1, title: "Chat 1", time: "10:00 AM" },
+  { id: 2, title: "Chat 2", time: "11:00 AM" },
+  { id: 3, title: "Chat 3", time: "12:00 PM" },
+];
 
 const page = () => {
-  const chats = [
-    { id: 1, title: "Chat 1", time: "10:00 AM" },
-    { id: 2, title: "Chat 2", time: "11:00 AM" },
-    { id: 3, title: "Chat 3", time: "12:00 PM" },
-  ];
-
-  const messages = [
-    { id: 1, text: "Hello!", sender: "user" },
-    { id: 2, text: "Hi, how are you?", sender: "other" },
-    { id: 3, text: "I'm good, thanks!", sender: "user" },
-  ];
-
-  const [selectedChat, setSelectedChat] = useState(chats[0]);
   const [alignment, setAlignment] = useState("all");
+  const [message, setMessage] = useState(""); //TODO this for test
 
   const handleChange = (
     event: React.MouseEvent<HTMLElement>,
@@ -36,10 +40,26 @@ const page = () => {
     setAlignment(newAlignment);
   };
 
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Handle file upload
+      console.log("File uploaded:", file);
+    }
+  };
+
+  const handleSendMessage = () => {
+    if (message.trim()) {
+      // Handle sending message
+      console.log("Message sent:", message);
+      setMessage("");
+    }
+  };
+
   return (
     <DashboardLayout>
-      <div className="flex h-full">
-        <div className="w-1/4 border-r border-gray-200">
+      <div className="flex h-full lg:pr-5">
+        <div className="w-2.5/6 border-r border-gray-200">
           <div className="flex mb-4 gap-5 justify-center">
             <a className="text-[#8313B2] border-b-2 border-[#8313B2] font-bold">
               All Message
@@ -96,29 +116,114 @@ const page = () => {
             </ul>
           </div>
         </div>
-        <div className="w-3/4">
-          <div className="w-full flex justify-between">
-            <div>
-              <img
-                src={'/test.jpg'}
-                alt="Profile"
-                className="w-full rounded-3xl h-full object-cover"
-              />
+        <div className="w-3.5/6">
+          <div className="w-full flex justify-between items-center px-5 border-b-2 pb-3">
+            <div className="pl-5">
+              <div className="flex items-center gap-4">
+                <img
+                  src={"/testprof.jpg"}
+                  alt="Profile"
+                  className="w-[60px] rounded-full h-[60px] object-cover"
+                />
+                <div>
+                  <span className="font-bold text-[20px]">Rass Miller</span>
+                  <span className="text-[#A0A0A0]">(Company)</span>
+                  <h6 className="text-[16px]">RentalCar14 Company</h6>
+                </div>
+              </div>
+            </div>
+            <div className="flex gap-3 items-center">
+              <IconButton sx={{ color: "#A0A0A0" }}>
+                <DeleteOutline />
+              </IconButton>
+              <IconButton sx={{ color: "#A0A0A0" }}>
+                <Star />
+              </IconButton>
+              <IconButton sx={{ color: "#A0A0A0" }}>
+                <PushPin />
+              </IconButton>
             </div>
           </div>
-          <Box className="p-4">
-            {messages.map((message) => (
-              <div
-                key={message.id}
-                className={`mb-2 p-2 rounded ${
-                  message.sender === "user"
-                    ? "bg-blue-500 text-white self-end"
-                    : "bg-gray-200"
-                }`}
-              >
-                {message.text}
-              </div>
-            ))}
+          <Box className="p-4" sx={{ height: "400px", overflowY: "auto" }}>
+            <MessageFromUser
+              message={"Hello, How are you?"}
+              time="12:30"
+              profileImg="/testprof.jpg"
+            />
+            <MessageFromUser
+              message={
+                "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor nulla incididunt ut la"
+              }
+              time="12:30"
+              profileImg="/testprof.jpg"
+            />
+
+            <MessageFromOther
+              message={
+                "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor nulla incididunt ut labore et dolore magna aliqua."
+              }
+              time="12:30"
+              profileImg="/testprof.jpg"
+            />
+            <MessageFromUser
+              message={
+                "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor nulla incididunt ut la"
+              }
+              time="12:30"
+              profileImg="/testprof.jpg"
+            />
+            <MessageFromUser
+              message={
+                "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor nulla incididunt ut la"
+              }
+              time="12:30"
+              profileImg="/testprof.jpg"
+            />
+
+            <MessageFromOther
+              message={
+                "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor nulla incididunt ut labore et dolore magna aliqua."
+              }
+              time="12:30"
+              profileImg="/testprof.jpg"
+            />
+            <MessageFromUser
+              message={
+                "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor nulla incididunt ut la"
+              }
+              time="12:30"
+              profileImg="/testprof.jpg"
+            />
+          </Box>
+          <Box display="flex" alignItems="center" p={2}>
+            <input
+              accept="*"
+              style={{ display: "none" }}
+              id="file-upload"
+              type="file"
+              onChange={handleFileUpload}
+            />
+            <label htmlFor="file-upload">
+              <IconButton component="span">
+                <AttachFile />
+              </IconButton>
+            </label>
+            <TextField
+              fullWidth
+              variant="outlined"
+              placeholder="Type your message..."
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={handleSendMessage}>
+                      <Send />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
+            />
           </Box>
         </div>
       </div>
@@ -127,3 +232,57 @@ const page = () => {
 };
 
 export default page;
+
+const MessageFromUser = ({
+  message,
+  time,
+  profileImg,
+}: {
+  message: string;
+  time: string;
+  profileImg: string;
+}) => {
+  return (
+    <>
+      <div className="flex gap-3 items-start mb-4 justify-end">
+        <div className="flex flex-col items-start">
+          <div className="p-2 px-5 rounded-xl rounded-tr-none bg-[#D4AFE5] text-[#000] self-end">
+            <div>{message}</div>
+          </div>
+          <div className="text-xs text-gray-300">{time}</div>
+        </div>
+        <img
+          src={profileImg}
+          alt="avatar"
+          className="w-8 h-8 rounded-full mr-2"
+        />
+      </div>
+    </>
+  );
+};
+
+const MessageFromOther = ({
+  message,
+  time,
+  profileImg,
+}: {
+  message: string;
+  time: string;
+  profileImg: string;
+}) => {
+  return (
+    <div className="flex gap-3 items-start mb-4">
+      <img
+        src={profileImg}
+        alt="avatar"
+        className="w-8 h-8 rounded-full mr-2"
+      />
+      <div className="flex flex-col items-end">
+        <div className="p-2 px-5 rounded-xl rounded-tl-none bg-[#F0F2F6] text-[#000] self-end">
+          <div>{message}</div>
+        </div>
+        <div className="text-xs text-gray-300">{time}</div>
+      </div>
+    </div>
+  );
+};
