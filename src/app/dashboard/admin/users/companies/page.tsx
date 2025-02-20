@@ -1,6 +1,6 @@
 "use client";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
-import { Box, Divider, Grid2, Tab, Tabs } from "@mui/material";
+import { Box, Divider, Grid2, IconButton, Tab, Tabs } from "@mui/material";
 import React from "react";
 import { Line } from "react-chartjs-2";
 import ArrowCircleUpIcon from "@mui/icons-material/ArrowCircleUp";
@@ -66,6 +66,7 @@ const page = () => {
                   <div className="flex flex-col">
                     <h1 className="text-[16px] font-bold">Broker Name</h1>
                     <span className="text-[#A0A0A0]">VAT: ase43857fjkdgh</span>
+                    <span>Accept Rate {"65"}%</span>
                   </div>
                   <svg
                     className="w-8 h-8 text-[#47a76a]"
@@ -98,6 +99,16 @@ const page = () => {
               </div>
             </div>
             <div className="flex gap-5 my-5">
+              <div className="border border-[#A0A0A0] rounded-xl px-10 p-3">
+                <div className="flex gap-4">
+                  <img src="/money.png" alt="users" />
+                  <h1>220.000</h1>
+                </div>
+                <div className="flex gap-4">
+                  <span className="text-[#A0A0A0]">AED</span>
+                  <span className="text-[#A0A0A0]">Revenue monthly</span>
+                </div>
+              </div>
               <div className="border border-[#A0A0A0] rounded-xl px-10 p-3">
                 <div className="flex gap-4">
                   <img src="/users.png" alt="users" />
@@ -247,7 +258,7 @@ const page = () => {
                         </dt>
                         <dd className="flex items-center mb-3">
                           <div className="w-full bg-gray-200 rounded-3xl h-2.5  me-2">
-                            <div className="bg-blue-600 h-2.5 rounded-3xl "></div>
+                            <div className="bg-[#97AFDE] h-2.5 rounded-3xl"></div>
                           </div>
                           <span className="text-sm font-medium text-gray-500 ">
                             8.8
@@ -260,7 +271,7 @@ const page = () => {
                         </dt>
                         <dd className="flex items-center mb-3">
                           <div className="w-full bg-gray-200 rounded-3xl h-2.5  me-2">
-                            <div className="bg-blue-600 h-2.5 rounded-3xl w-[50%] "></div>
+                            <div className="bg-[#97AFDE] h-2.5 rounded-3xl w-[50%] "></div>
                           </div>
                           <span className="text-sm font-medium text-gray-500 ">
                             8.9
@@ -273,23 +284,10 @@ const page = () => {
                         </dt>
                         <dd className="flex items-center mb-3">
                           <div className="w-full bg-gray-200 rounded-3xl h-2.5  me-2">
-                            <div className="bg-blue-600 h-2.5 rounded-3xl "></div>
+                            <div className="bg-[#97AFDE] h-2.5 rounded-3xl "></div>
                           </div>
                           <span className="text-sm font-medium text-gray-500 ">
                             8.8
-                          </span>
-                        </dd>
-                      </dl>
-                      <dl>
-                        <dt className="text-sm font-medium text-gray-500 ">
-                          Facilities
-                        </dt>
-                        <dd className="flex items-center">
-                          <div className="w-full bg-gray-200 rounded-3xl h-2.5  me-2">
-                            <div className="bg-blue-600 h-2.5 rounded-3xl "></div>
-                          </div>
-                          <span className="text-sm font-medium text-gray-500 ">
-                            5.4
                           </span>
                         </dd>
                       </dl>
@@ -301,7 +299,7 @@ const page = () => {
                         </dt>
                         <dd className="flex items-center mb-3">
                           <div className="w-full bg-gray-200 rounded-3xl h-2.5  me-2">
-                            <div className="bg-blue-600 h-2.5 rounded-3xl "></div>
+                            <div className="bg-[#97AFDE] h-2.5 rounded-3xl "></div>
                           </div>
                           <span className="text-sm font-medium text-gray-500 ">
                             8.9
@@ -314,7 +312,7 @@ const page = () => {
                         </dt>
                         <dd className="flex items-center mb-3">
                           <div className="w-full bg-gray-200 rounded-3xl h-2.5  me-2">
-                            <div className="bg-blue-600 h-2.5 rounded-3xl "></div>
+                            <div className="bg-[#97AFDE] h-2.5 rounded-3xl "></div>
                           </div>
                           <span className="text-sm font-medium text-gray-500 ">
                             7.0
@@ -327,7 +325,7 @@ const page = () => {
                         </dt>
                         <dd className="flex items-center">
                           <div className="w-full bg-gray-200 rounded-3xl h-2.5  me-2">
-                            <div className="bg-blue-600 h-2.5 rounded-3xl "></div>
+                            <div className="bg-[#97AFDE] h-2.5 rounded-3xl "></div>
                           </div>
                           <span className="text-sm font-medium text-gray-500 ">
                             8.9
@@ -340,10 +338,113 @@ const page = () => {
               </div>
             </CustomTabPanel>
             <CustomTabPanel value={value} index={1}>
-              Item Two
+              <div className="flex flex-col gap-5">
+                <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg flex gap-10 items-center">
+                  <div className="flex flex-col gap-3">
+                    <div>
+                      <h4 className="text-[#a0a0a0]">Full Name</h4>
+                      <p className="text-[#151413]">Jerad Whitt</p>
+                    </div>
+                    <div>
+                      <h4 className="text-[#a0a0a0]">Company Name</h4>
+                      <p className="text-[#151413]">Test</p>
+                    </div>
+                    <div>
+                      <h4 className="text-[#a0a0a0]">Email Address</h4>
+                      <p className="text-[#151413]">Test@test.com</p>
+                    </div>
+                    <div className="flex justify-between items-center gap-4">
+                      <div>
+                        <h4 className="text-[#a0a0a0]">License Number</h4>
+                        <p className="text-[#151413]">56465df654</p>
+                      </div>
+                      <img src="/testLice.jpg" alt="license" />
+                    </div>
+                  </div>
+                  <Divider
+                    variant="fullWidth"
+                    flexItem
+                    orientation="vertical"
+                    sx={{ color: "#A0A0A0" }}
+                  />
+                  <div className="flex flex-col gap-3">
+                    <div>
+                      <h4 className="text-[#a0a0a0]">Company Address</h4>
+                      <p className="text-[#151413]">P.O. Box: 52546 , Dubai </p>
+                    </div>
+                    <div>
+                      <h4 className="text-[#a0a0a0]">Phone Number</h4>
+                      <p className="text-[#151413]">+ 971-2823591</p>
+                    </div>
+                    <div>
+                      <h4 className="text-[#a0a0a0]">Categories car</h4>
+                      <p className="text-[#151413]">Luxury</p>
+                      <p className="text-[#151413]">Economy</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg flex gap-16 items-start">
+                  <div>
+                    <h4 className="text-[#a0a0a0] mb-5">Available Hours</h4>
+                    <div className="flex gap-5 ">
+                      <div className="flex flex-col gap-5">
+                        <h4 className="text-[#a0a0a0]">Mon</h4>
+                        <h4 className="text-[#a0a0a0]">Tue</h4>
+                        <h4 className="text-[#a0a0a0]">Wed</h4>
+                        <h4 className="text-[#a0a0a0]">Thu</h4>
+                        <h4 className="text-[#a0a0a0]">Fri</h4>
+                        <h4 className="text-[#a0a0a0]">Sat</h4>
+                        <h4 className="text-[#a0a0a0]">Sun</h4>
+                      </div>
+                      <Divider
+                        variant="fullWidth"
+                        flexItem
+                        orientation="vertical"
+                        sx={{ color: "#A0A0A0" }}
+                      />
+                      <div className="flex flex-col gap-5">
+                        <p className="text-[#151413]">7.30 am - 8.30 pm</p>
+                        <p className="text-[#151413]">7.30 am - 8.30 pm</p>
+                        <p className="text-[#151413]">7.30 am - 8.30 pm</p>
+                        <p className="text-[#151413]">7.30 am - 8.30 pm</p>
+                        <p className="text-[#151413]">7.30 am - 8.30 pm</p>
+                        <p className="text-[#151413]">Closed</p>
+                        <p className="text-[#151413]">Closed</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-3">
+                    <h4 className="text-[#a0a0a0] mb-5">Coverage</h4>
+                    <div>
+                      <p className="text-[#151413]">Dubai</p>
+                      <p className="text-[#151413]">Fujairah</p>
+                      <p className="text-[#151413]">Sharjah</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </CustomTabPanel>
             <CustomTabPanel value={value} index={2}>
-              Item Three
+              <Grid2 container rowSpacing={3}>
+                <Grid2 size={6}>
+                  <AdItem />
+                </Grid2>
+                <Grid2 size={6}>
+                  <AdItem />
+                </Grid2>
+                <Grid2 size={6}>
+                  <AdItem />
+                </Grid2>
+                <Grid2 size={6}>
+                  <AdItem />
+                </Grid2>
+                <Grid2 size={6}>
+                  <AdItem />
+                </Grid2>
+                <Grid2 size={6}>
+                  <AdItem />
+                </Grid2>
+              </Grid2>
             </CustomTabPanel>
           </div>
         </div>
@@ -457,6 +558,48 @@ const LineChart = () => {
   return (
     <div style={{ width: "100%", height: "40px", overflow: "hidden" }}>
       <Line data={data} options={options} />
+    </div>
+  );
+};
+
+const AdItem = () => {
+  return (
+    <div className="max-w-sm bg-white border border-gray-200 rounded-3xl shadow-sm">
+      <a href="#" className="block w-full">
+        <img className="rounded-t-3xl w-full" src="/testAd.jpg" alt="Img" />
+      </a>
+      <div className="p-7">
+        <a href="#" className="flex items-center gap-4">
+          <h5 className="mb-2 text-2xl font-bold tracking-tight text-gray-900">
+            Range Rover Vogue V6
+          </h5>
+          <span>2023</span>
+        </a>
+        <p className="mb-3 font-normal text-gray-700 dark:text-gray-400">
+          1 Street 8A, Za'abeel 2, Dubai, ARE
+        </p>
+        <Divider />
+        <div className="flex items-center justify-between gap-5">
+          <div className="text-center">
+            <h6 className="text-[#928B83] text-[14px]">View</h6>
+            <h6 className="text-[20px]">56</h6>
+          </div>
+          <div className="text-center">
+            <h6 className="text-[#928B83] text-[14px]">Reserve</h6>
+            <h6 className="text-[20px]">34</h6>
+          </div>
+          <div className="text-center">
+            <h6 className="text-[#928B83] text-[14px]">Rate</h6>
+            <h6 className="text-[20px]">4.5</h6>
+          </div>
+        </div>
+      </div>
+      <a
+        href="#"
+        className="inline-flex items-center justify-center w-full px-3 py-7 text-[16px] text-center text-white bg-[#8313B2] rounded-b-3xl hover:bg-[#9b4bbd] focus:ring-4 focus:outline-none"
+      >
+        See Details
+      </a>
     </div>
   );
 };
