@@ -1,6 +1,7 @@
 import { AddPhotoAlternateOutlined } from "@mui/icons-material";
 import {
   Button,
+  Container,
   FormControl,
   IconButton,
   InputAdornment,
@@ -70,183 +71,186 @@ const Step1 = () => {
 
   return (
     <>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <h1 className="text-black text-3xl font-bold">Company</h1>
-        <div className="flex gap-6 mt-3">
-          <TextField
-            label="First Name"
-            required
-            variant="outlined"
-            {...register("firstName")}
-            error={!!errors.firstName}
-            helperText={errors.firstName && errors.firstName.message}
-          />
-          <TextField
-            label="Last Name"
-            required
-            variant="outlined"
-            {...register("lastName")}
-            error={!!errors.lastName}
-            helperText={errors.lastName && errors.lastName.message}
-          />
-        </div>
-        <div className="mt-3">
-          <Typography variant="caption" color="gray">
-            * Full Legal Name of the Company
-          </Typography>
-          <TextField
-            label="Company Name"
-            fullWidth
-            variant="outlined"
-            {...register("companyName")}
-            error={!!errors.companyName}
-            helperText={errors.companyName && errors.companyName.message}
-          />
-        </div>
-        <div className="flex flex-col gap-1 mt-6">
-          <Typography variant="h6">Company License</Typography>
-          <Typography variant="caption" color="gray">
-            * Scanned copy of the Trade License
-          </Typography>
-
-          <div className="flex gap-4">
+      <Container>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          <h1 className="text-black text-3xl font-bold">Company</h1>
+          <div className="flex gap-6 mt-16">
             <TextField
-              label="tradeLicenseNumber"
+              label="First Name"
               required
+              variant="outlined"
+              {...register("firstName")}
+              error={!!errors.firstName}
+              helperText={errors.firstName && errors.firstName.message}
+            />
+            <TextField
+              label="Last Name"
+              required
+              variant="outlined"
+              {...register("lastName")}
+              error={!!errors.lastName}
+              helperText={errors.lastName && errors.lastName.message}
+            />
+          </div>
+          <div className="mt-3">
+            <Typography variant="caption" color="gray">
+              * Full Legal Name of the Company
+            </Typography>
+            <TextField
+              sx={{ mt: 1 }}
+              label="Company Name"
               fullWidth
               variant="outlined"
-              {...register("tradeLicenseNumber")}
-              error={!!errors.tradeLicenseNumber}
-              helperText={
-                errors.tradeLicenseNumber && errors.tradeLicenseNumber.message
-              }
+              {...register("companyName")}
+              error={!!errors.companyName}
+              helperText={errors.companyName && errors.companyName.message}
             />
-            <IconButton
-              className="flex flex-col hover:rounded"
-              size="large"
-              onClick={() => document.getElementById("file-input")?.click()}
-            >
-              <AddPhotoAlternateOutlined />
-              <span className="text-sm mt-1">Upload Photo</span>
-            </IconButton>
-            <input
-              type="file"
-              id="file-input"
-              className="hidden"
-              accept="image/*"
-              {...register("companyLicenseImage", {
-                required: "Image is required",
-                validate: {
-                  fileType: (file: any) =>
-                    file && file.type.startsWith("image/")
-                      ? true
-                      : "Only image files are allowed",
-                },
-              })}
-              onChange={handleFileChange}
-            />
-            {errors.companyLicenseImage && (
-              <p className="text-red-800">
-                {errors.companyLicenseImage.message}
-              </p>
+          </div>
+          <div className="flex flex-col gap-1 mt-6">
+            <Typography variant="h6">Company License</Typography>
+            <Typography variant="caption" color="gray">
+              * Scanned copy of the Trade License
+            </Typography>
+
+            <div className="flex gap-4 mt-1">
+              <TextField
+                label="Trade License Number"
+                required
+                className="lg:w-[30%]"
+                variant="outlined"
+                {...register("tradeLicenseNumber")}
+                error={!!errors.tradeLicenseNumber}
+                helperText={
+                  errors.tradeLicenseNumber && errors.tradeLicenseNumber.message
+                }
+              />
+              <IconButton
+                className="flex flex-col hover:rounded"
+                size="large"
+                onClick={() => document.getElementById("file-input")?.click()}
+              >
+                <AddPhotoAlternateOutlined />
+                <span className="text-sm mt-1">Upload Photo</span>
+              </IconButton>
+              <input
+                type="file"
+                id="file-input"
+                className="hidden"
+                accept="image/*"
+                {...register("companyLicenseImage", {
+                  required: "Image is required",
+                  validate: {
+                    fileType: (file: any) =>
+                      file && file.type.startsWith("image/")
+                        ? true
+                        : "Only image files are allowed",
+                  },
+                })}
+                onChange={handleFileChange}
+              />
+              {errors.companyLicenseImage && (
+                <p className="text-red-800">
+                  {errors.companyLicenseImage.message}
+                </p>
+              )}
+            </div>
+
+            {preview && (
+              <div className="mb-3">
+                <p className="text-sm">Preview:</p>
+                <img
+                  src={preview}
+                  alt="Selected"
+                  className="w-32 h-32 object-cover border"
+                />
+              </div>
             )}
           </div>
-
-          {preview && (
-            <div className="mb-3">
-              <p className="text-sm">Preview:</p>
-              <img
-                src={preview}
-                alt="Selected"
-                className="w-32 h-32 object-cover border"
+          <div>
+            <Typography variant="h6">Company Address</Typography>
+            <TextField
+              label="Address"
+              required
+              fullWidth
+              variant="outlined"
+              {...register("address")}
+              error={!!errors.address}
+              helperText={errors.address && errors.address.message}
+            />
+            <div className="flex justify-between gap-16 mt-4">
+              <TextField
+                label="City"
+                required
+                fullWidth
+                variant="outlined"
+                {...register("city")}
+                error={!!errors.city}
+                helperText={errors.city && errors.city.message}
+              />
+              <TextField
+                label="Postal Code"
+                required
+                fullWidth
+                variant="outlined"
+                {...register("postalCode")}
+                error={!!errors.postalCode}
+                helperText={errors.postalCode && errors.postalCode.message}
               />
             </div>
-          )}
-        </div>
-        <div>
-          <Typography variant="h6">Company Address</Typography>
-          <TextField
-            label="Address"
-            required
-            fullWidth
-            variant="outlined"
-            {...register("address")}
-            error={!!errors.address}
-            helperText={errors.address && errors.address.message}
-          />
-          <div className="flex justify-between gap-16 mt-4">
+          </div>
+          <div className="mt-6 flex flex-col gap-4">
+            <Typography variant="h6">Contact Info</Typography>
             <TextField
-              label="City"
+              label="Email Address"
               required
-              fullWidth
+              className="lg:w-[50%]"
               variant="outlined"
-              {...register("city")}
-              error={!!errors.city}
-              helperText={errors.city && errors.city.message}
+              {...register("email")}
+              error={!!errors.email}
+              helperText={errors.email && errors.email.message}
             />
             <TextField
-              label="Postal Code"
-              required
-              fullWidth
-              variant="outlined"
-              {...register("postalCode")}
-              error={!!errors.postalCode}
-              helperText={errors.postalCode && errors.postalCode.message}
+              label="Phone Number"
+              id="outlined-start-adornment"
+              sx={{ width: "30ch" }}
+              {...register("phoneNumber")}
+              error={!!errors.phoneNumber}
+              helperText={errors.phoneNumber && errors.phoneNumber.message}
+              slotProps={{
+                input: {
+                  startAdornment: (
+                    <InputAdornment position="start">+971</InputAdornment>
+                  ),
+                },
+              }}
             />
           </div>
-        </div>
-        <div className="mt-6 flex flex-col gap-4">
-          <Typography variant="h6">Contact Info</Typography>
-          <TextField
-            label="Email Address"
-            required
-            fullWidth
-            variant="outlined"
-            {...register("email")}
-            error={!!errors.email}
-            helperText={errors.email && errors.email.message}
-          />
-          <TextField
-            label="Phone Number"
-            id="outlined-start-adornment"
-            sx={{ width: "30ch" }}
-            {...register("phoneNumber")}
-            error={!!errors.phoneNumber}
-            helperText={errors.phoneNumber && errors.phoneNumber.message}
-            slotProps={{
-              input: {
-                startAdornment: (
-                  <InputAdornment position="start">+971</InputAdornment>
-                ),
-              },
-            }}
-          />
-        </div>
-        <div className="mt-6 flex flex-col gap-4">
-          <h3>Website / Social Media Address</h3>
-          <div className="flex gap-4">
-            <FormControl fullWidth>
-              <InputLabel id="select-id">Select</InputLabel>
-              <Select labelId="select-id" id="slect-link" label="Select">
-                <MenuItem value="Instagram">Instagram</MenuItem>
-                <MenuItem value="Linkedin">Linkedin</MenuItem>
-                <MenuItem value="X">X</MenuItem>
-                <MenuItem value="Telegram">Telegram</MenuItem>
-                <MenuItem value="Facebook">Facebook</MenuItem>
-              </Select>
-            </FormControl>
-            <TextField fullWidth label="ID" />
-            <Button variant="contained" color="secondary">
-              Save
+          <div className="mt-12 flex flex-col gap-4">
+            <h3>Website / Social Media Address</h3>
+            <div className="flex gap-4 ">
+              <FormControl fullWidth>
+                <InputLabel id="select-id">Select</InputLabel>
+                <Select labelId="select-id" id="slect-link" label="Select">
+                  <MenuItem value="Instagram">Instagram</MenuItem>
+                  <MenuItem value="Linkedin">Linkedin</MenuItem>
+                  <MenuItem value="X">X</MenuItem>
+                  <MenuItem value="Telegram">Telegram</MenuItem>
+                  <MenuItem value="Facebook">Facebook</MenuItem>
+                </Select>
+              </FormControl>
+              <TextField fullWidth label="ID" />
+              <Button variant="contained" color="secondary">
+                Save
+              </Button>
+            </div>
+          </div>
+          <div className="w-full text-right mt-5">
+            <Button type="submit" variant="contained" disabled={!isValid}>
+              Next
             </Button>
           </div>
-        </div>
-        <div className="w-full text-right mt-5">
-          <Button type="submit" variant="contained" disabled={!isValid}>
-            Next
-          </Button>
-        </div>
-      </form>
+        </form>
+      </Container>
     </>
   );
 };

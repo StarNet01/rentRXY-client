@@ -59,36 +59,63 @@ const Step2 = () => {
     <>
       <form onSubmit={handleSubmit(onSubmit)}>
         <h1 className="text-black text-3xl font-bold">Company</h1>
-        <div className="mt-3">
+        <div className="mt-16">
           <h2 className="font-bold">Company Logo</h2>
           <h3 className="text-gray-500">
             *Upload Company Logo forDisplay on the Platform.
           </h3>
-          <ImageUploadBox
-            title={"Logo"}
-            fileType={"image"}
-            maxSizeFile={5}
-            {...register("logo")}
-            defaultImage={formData.logo}
-            upload={function (data: any, setProgress: (value: number) => void) {
-              setValue("logo", data);
-            }}
-            onComplete={function (status: boolean): void {
-              throw new Error("Function not implemented.");
-            }}
-            showCrop={false}
-          />
+          <div className="max-w-[306px] pt-3">
+            <ImageUploadBox
+              title={""}
+              fileType={"image"}
+              maxSizeFile={5}
+              {...register("logo")}
+              defaultImage={formData.logo}
+              upload={function (
+                data: any,
+                setProgress: (value: number) => void
+              ) {
+                setValue("logo", data);
+              }}
+              onComplete={function (status: boolean): void {
+                throw new Error("Function not implemented.");
+              }}
+              showCrop={false}
+            />
+          </div>
         </div>
-        <div className="mt-3">
+        <div className="mt-8">
           <h2 className="font-bold">Working Hours</h2>
           <h3 className="text-gray-500">*Days and Hours of Operation.</h3>
 
           <div className="flex flex-col">
             {daysOfWeek.map((day) => (
-              <div key={day} className="flex items-center mb-2">
+              <div key={day} className="flex items-center mb-2 gap-4 space-y-2">
                 <h4 className="mr-4 w-[110px]">{day}</h4>
                 <Switch />
-                <h4 className="text-gray-500 ml-4">Closed</h4>
+                <h4 className="text-gray-500">Closed</h4>
+                <TextField
+                  label="Start at"
+                  type="time"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  inputProps={{
+                    step: 300, // 5 min
+                  }}
+                  {...register(`${day.toLowerCase()}Open`)}
+                />
+                <TextField
+                  label="End at"
+                  type="time"
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  inputProps={{
+                    step: 300, // 5 min
+                  }}
+                  {...register(`${day.toLowerCase()}Close`)}
+                />
               </div>
             ))}
           </div>
@@ -103,17 +130,32 @@ const Step2 = () => {
           <FormGroup>
             <FormControlLabel
               control={<Checkbox />}
-              label="test"
+              label="Abu Dhabi"
               labelPlacement="end"
             />
             <FormControlLabel
               control={<Checkbox />}
-              label="test2"
+              label="Dubai"
               labelPlacement="end"
             />
             <FormControlLabel
               control={<Checkbox />}
-              label="test3"
+              label="Sharjah"
+              labelPlacement="end"
+            />
+            <FormControlLabel
+              control={<Checkbox />}
+              label="Ajman"
+              labelPlacement="end"
+            />
+            <FormControlLabel
+              control={<Checkbox />}
+              label="Ras Al khaimah"
+              labelPlacement="end"
+            />
+            <FormControlLabel
+              control={<Checkbox />}
+              label="Fujairah"
               labelPlacement="end"
             />
           </FormGroup>
@@ -124,7 +166,7 @@ const Step2 = () => {
             type="button"
             variant="outlined"
             onClick={() => backStep()}
-            color="secondary"
+            color="primary"
           >
             <ArrowBack />
           </Button>

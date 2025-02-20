@@ -155,9 +155,11 @@ const ImageUploadBox = (props: IProps) => {
               }}
             >
               <Box
+                className="flex-col"
                 sx={{
                   display: "flex",
                   alignItems: "center",
+                  justifyContent: "center",
                 }}
               >
                 <svg
@@ -204,13 +206,13 @@ const ImageUploadBox = (props: IProps) => {
                   />
                 </svg>
 
-                <Typography variant="subtitle1" component="span" ml={2}>
-                  Drag your photo here Or choose from your device
+                <Typography variant="caption" component="span" ml={2}>
+                  Drag your photo here
                 </Typography>
               </Box>
               <Box>
-                <Typography variant="subtitle1" color="gray">
-                  Just image less than {props.maxSizeFile}MB
+                <Typography variant="caption" color="gray">
+                  Upload from your device
                 </Typography>
               </Box>
               {dragActive && (
