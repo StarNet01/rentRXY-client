@@ -20,7 +20,7 @@ export default function CompanyRegister() {
       throw error;
     }
   };
-  
+
   const { data, error, isLoading } = useSWR(`getvehiclesCategoresID`, fetcher);
   const { step1Level, step2Level } = useCompanyRegisterForms();
 

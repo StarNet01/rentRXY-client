@@ -2,7 +2,7 @@ import { create } from "zustand";
 
 const useCompanyRegisterForms = create<any>((set) => ({
   step1Level: 1,
-  step2Level: 0,
+  step2Level: -1,
   formData: {
     firstName: "",
     lastName: "",

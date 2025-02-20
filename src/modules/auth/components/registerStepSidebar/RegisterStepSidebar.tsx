@@ -12,7 +12,7 @@ const RegisterStepSidebar = ({
   step2Level?: number;
 }) => {
   return (
-    <div className="px-16 bg-primary pt-10 min-h-[100vh]">
+    <div className="px-8 bg-primary pt-10 min-h-[100vh] w-3/12 flex flex-col">
       <Stepper activeStep={step1Level} step={steps[0]} />
       {step2Level && <Stepper activeStep={step2Level} step={steps[1]} />}
     </div>
