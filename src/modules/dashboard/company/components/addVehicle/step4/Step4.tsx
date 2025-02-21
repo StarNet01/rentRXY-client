@@ -1,3 +1,4 @@
+"use client";
 import { AddPhotoAlternateOutlined } from "@mui/icons-material";
 import {
   Button,
@@ -18,16 +19,31 @@ import {
 import { useForm } from "react-hook-form";
 import { useState } from "react";
 import useCompanyRegisterForms from "@/modules/auth/store/CompanyRegisterForms";
-import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  Popup,
-  useMapEvents,
-} from "react-leaflet";
-import L, { LatLngTuple } from "leaflet";
-import 'leaflet/dist/leaflet.css';
+import dynamic from "next/dynamic";
+const MapContainer = dynamic(
+  () => import("react-leaflet").then((mod) => mod.MapContainer),
+  {
+    ssr: false,
+  }
+);
+const TileLayer = dynamic(
+  () => import("react-leaflet").then((mod) => mod.TileLayer),
+  {
+    ssr: false,
+  }
+);
+const Marker = dynamic(
+  () => import("react-leaflet").then((mod) => mod.Marker),
+  {
+    ssr: false,
+  }
+);
+const Popup = dynamic(() => import("react-leaflet").then((mod) => mod.Popup), {
+  ssr: false,
+});
 
+import { LatLngTuple } from "leaflet";
+import "leaflet/dist/leaflet.css";
 
 const Step4 = () => {
   const [preview, setPreview] = useState<string[]>([]);
@@ -37,12 +53,6 @@ const Step4 = () => {
   const defaultPosition: LatLngTuple = [23.4241, 53.8478]; // مختصات امارات
 
   function LocationMarker() {
-    const map = useMapEvents({
-      click(e: any) {
-        setPosition(e.latlng);
-      },
-    });
-
     return position === null ? null : (
       <Marker position={position}>
         <Popup>موقعیت انتخابی شما</Popup>

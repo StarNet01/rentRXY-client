@@ -1,3 +1,4 @@
+"use client";
 import { AddPhotoAlternateOutlined } from "@mui/icons-material";
 import {
   Button,
@@ -85,7 +86,7 @@ const Step1 = () => {
             variant="outlined"
             {...register("carBrand")}
             error={!!errors.carBrand}
-            helperText={errors.carBrand && errors.carBrand.message}
+            // helperText={errors.carBrand && errors.carBrand.message}
           />
           <TextField
             label="Vehicle Model"
@@ -93,7 +94,7 @@ const Step1 = () => {
             variant="outlined"
             {...register("vehicleModel")}
             error={!!errors.vehicleModel}
-            helperText={errors.vehicleModel && errors.vehicleModel.message}
+            //   helperText={errors.vehicleModel && errors.vehicleModel.message}
           />
           <TextField
             label="Registration Year"
@@ -101,9 +102,9 @@ const Step1 = () => {
             variant="outlined"
             {...register("registrationYear")}
             error={!!errors.registrationYear}
-            helperText={
-              errors.registrationYear && errors.registrationYear.message
-            }
+            // helperText={
+            //   errors.registrationYear && errors.registrationYear.message
+            // }
           />
         </div>
         <Divider />

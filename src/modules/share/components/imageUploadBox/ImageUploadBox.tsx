@@ -46,7 +46,7 @@ const ImageUploadBox = (props: IProps) => {
   const [hasError, setHasError] = useState<boolean>(false);
   const [hasOpenLightBox, setHasOpenLightBox] = useState<boolean>(false);
   const [imageName, setImageName] = useState("");
-  const [cropper, setCropper] = useState<Cropper>();
+  //const [cropper, setCropper] = useState<Cropper>();
   const [open, setOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -141,9 +141,9 @@ const ImageUploadBox = (props: IProps) => {
         {status === uploadStatus.chooseImage && (
           <>
             <Button
-              onDragEnter={handleDrag}
-              onDragOver={handleDrag}
-              onDrop={handleDrop}
+              // onDragEnter={handleDrag}
+              // onDragOver={handleDrag}
+              // onDrop={handleDrop}
               component="label"
               sx={{
                 display: "flex",

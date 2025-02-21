@@ -8,22 +8,27 @@ import {
   Checkbox,
   Divider,
   FormControlLabel,
-  MenuItem,
-  Select,
   Slider,
   Typography,
 } from "@mui/material";
 import React from "react";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { CarCardType1 } from "@/modules/landing/pages/Home";
-import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  Popup,
-  useMapEvents,
-} from "react-leaflet";
-import L, { LatLngTuple } from "leaflet";
+import dynamic from "next/dynamic";
+const MapContainer = dynamic(
+  () => import("react-leaflet").then((mod) => mod.MapContainer),
+  {
+    ssr: false,
+  }
+);
+const TileLayer = dynamic(
+  () => import("react-leaflet").then((mod) => mod.TileLayer),
+  {
+    ssr: false,
+  }
+);
+
+import { LatLngTuple } from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 function valuetext(value: number) {

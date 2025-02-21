@@ -1,3 +1,4 @@
+"use client";
 import Layout from "@/modules/landing/layouts/Layout";
 import {
   Button,
@@ -8,38 +9,64 @@ import {
   TextField,
 } from "@mui/material";
 import Image from "next/image";
-import React, { useEffect } from "react";
-import LightGallery from "lightgallery/react";
+import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+
+// Dynamic import for LightGallery and Leaflet components (client-side only)
+const LightGallery = dynamic(() => import("lightgallery/react"), {
+  ssr: false,
+});
 import "lightgallery/css/lightgallery.css";
 import "lightgallery/css/lg-zoom.css";
 import "lightgallery/css/lg-thumbnail.css";
 import lgThumbnail from "lightgallery/plugins/thumbnail";
 import lgZoom from "lightgallery/plugins/zoom";
+
 import fjGallery from "flickr-justified-gallery";
 import Grid from "@mui/material/Grid2";
-import {
-  MapContainer,
-  TileLayer,
-  Marker,
-  Popup,
-  useMapEvents,
-} from "react-leaflet";
-import L, { LatLngTuple } from "leaflet";
+const MapContainer = dynamic(
+  () => import("react-leaflet").then((mod) => mod.MapContainer),
+  { ssr: false }
+);
+const TileLayer = dynamic(
+  () => import("react-leaflet").then((mod) => mod.TileLayer),
+  { ssr: false }
+);
+import { LatLngTuple } from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 const Step5 = () => {
   const defaultPosition: LatLngTuple = [23.4241, 53.8478];
+
+  // Adding state to prevent issues on the server side
+  const [isClient, setIsClient] = useState(false);
+
   useEffect(() => {
-    fjGallery(document.querySelectorAll(".gallery"), {
-      itemSelector: ".gallery__item",
-      rowHeight: 180,
-      lastRow: "start",
-      maxRowsCount: 2,
-      gutter: 2,
-      rowHeightTolerance: 0,
-      calculateItemsHeight: false,
-    });
+    // Ensuring that code runs only in client-side
+    setIsClient(true);
   }, []);
+
+  useEffect(() => {
+    if (isClient) {
+      // Ensure that the gallery plugin runs only on the client-side
+      const galleryElements = document.querySelectorAll(".gallery");
+      if (galleryElements.length > 0) {
+        fjGallery(galleryElements, {
+          itemSelector: ".gallery__item",
+          rowHeight: 180,
+          lastRow: "start",
+          maxRowsCount: 2,
+          gutter: 2,
+          rowHeightTolerance: 0,
+          calculateItemsHeight: false,
+        });
+      }
+    }
+  }, [isClient]);
+
+  if (!isClient) {
+    return null; // Do not render anything on the server-side
+  }
 
   return (
     <Layout blueBackground={false}>
@@ -86,12 +113,7 @@ const Step5 = () => {
                   <p>
                     Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
                     do eiusmod tempor incididunt ut labore et dolore magna
-                    aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                    ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                    Duis aute irure dolor in reprehenderit in voluptate velit
-                    esse cillum dolore eu fugiat nulla pariatur. Excepteur sint
-                    occaecat cupidatat non proident, sunt in culpa qui officia
-                    deserunt mollit anim id est laborum.
+                    aliqua.
                   </p>
                 </div>
                 <Divider />
@@ -102,14 +124,6 @@ const Step5 = () => {
                     rowSpacing={3}
                     columnSpacing={{ xs: 2, sm: 3, md: 8 }}
                   >
-                    <Grid size={3}>test</Grid>
-                    <Grid size={3}>test</Grid>
-                    <Grid size={3}>test</Grid>
-                    <Grid size={3}>test</Grid>
-                    <Grid size={3}>test</Grid>
-                    <Grid size={3}>test</Grid>
-                    <Grid size={3}>test</Grid>
-                    <Grid size={3}>test</Grid>
                     <Grid size={3}>test</Grid>
                     <Grid size={3}>test</Grid>
                     <Grid size={3}>test</Grid>
@@ -173,97 +187,6 @@ const Step5 = () => {
                     className="inline-block"
                   />
                   <p className="ml-1 inline-block">Verify</p>
-
-                  <div className="flex items-center">
-                    <svg
-                      className="w-4 h-4 text-yellow-300 ms-1"
-                      aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="currentColor"
-                      viewBox="0 0 22 20"
-                    >
-                      <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-                    </svg>
-                    <svg
-                      className="w-4 h-4 text-yellow-300 ms-1"
-                      aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="currentColor"
-                      viewBox="0 0 22 20"
-                    >
-                      <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-                    </svg>
-                    <svg
-                      className="w-4 h-4 text-yellow-300 ms-1"
-                      aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="currentColor"
-                      viewBox="0 0 22 20"
-                    >
-                      <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-                    </svg>
-                    <svg
-                      className="w-4 h-4 text-yellow-300 ms-1"
-                      aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="currentColor"
-                      viewBox="0 0 22 20"
-                    >
-                      <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-                    </svg>
-                    <svg
-                      className="w-4 h-4 ms-1 text-gray-300"
-                      aria-hidden="true"
-                      xmlns="http://www.w3.org/2000/svg"
-                      fill="currentColor"
-                      viewBox="0 0 22 20"
-                    >
-                      <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-                    </svg>
-                  </div>
-                </div>
-              </div>
-              <ul className="flex text-center text-gray-500 border-b border-gray-200 mt-3 w-full">
-                <li className="me-2 w-full">
-                  <a
-                    href="#"
-                    className="inline-block w-full p-4 text-white bg-[#97AFDE] rounded-t-lg active"
-                  >
-                    Daily
-                  </a>
-                </li>
-                <li className="me-2 w-full">
-                  <a
-                    href="#"
-                    className="inline-block w-full p-4 rounded-t-lg hover:text-gray-600 hover:bg-gray-50"
-                  >
-                    Weekly
-                  </a>
-                </li>
-                <li className="me-2 w-full">
-                  <a
-                    href="#"
-                    className="inline-block w-full p-4 rounded-t-lg hover:text-gray-600 hover:bg-gray-50"
-                  >
-                    Monthly
-                  </a>
-                </li>
-              </ul>
-
-              <div className="bg-[#97AFDE] w-full text-white p-5 flex flex-col gap-3">
-                <div className="flex justify-between">
-                  <span>Included mileage limit</span>
-                  <span>200km</span>
-                </div>
-                <Divider variant="fullWidth" flexItem className="bg-white" />
-                <div className="flex justify-between">
-                  <span>Insurance</span>
-                  <span>Basic Comprehensive</span>
-                </div>
-                <Divider variant="fullWidth" flexItem className="bg-white" />
-                <div className="flex justify-between">
-                  <span>Additional mileage charge</span>
-                  <span>AED 15 / Per km</span>
                 </div>
               </div>
             </Card>

@@ -1,3 +1,4 @@
+"use client";
 import { AddPhotoAlternateOutlined } from "@mui/icons-material";
 import {
   Button,

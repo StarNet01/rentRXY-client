@@ -1,3 +1,4 @@
+"use client";
 import { Button, Container, Divider, Grid2, Typography } from "@mui/material";
 
 const Home = () => {
@@ -86,7 +87,6 @@ const Home = () => {
           </Grid2>
         </div>
       </Container>
-
     </>
   );
 };

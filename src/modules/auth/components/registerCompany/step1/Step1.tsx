@@ -134,11 +134,11 @@ const Step1 = () => {
                 required
                 className="lg:w-[30%]"
                 variant="outlined"
-                {...register("tradeLicenseNumber")}
-                error={!!errors.tradeLicenseNumber}
-                helperText={
-                  errors.tradeLicenseNumber && errors.tradeLicenseNumber.message
-                }
+                // {...register("tradeLicenseNumber")}
+                // error={!!errors.tradeLicenseNumber}
+                // helperText={
+                //   errors.tradeLicenseNumber && errors.tradeLicenseNumber.message
+                // }
               />
               <IconButton
                 className="flex flex-col hover:rounded"
@@ -153,22 +153,22 @@ const Step1 = () => {
                 id="file-input"
                 className="hidden"
                 accept="image/*"
-                {...register("companyLicenseImage", {
-                  required: "Image is required",
-                  validate: {
-                    fileType: (file: any) =>
-                      file && file.type.startsWith("image/")
-                        ? true
-                        : "Only image files are allowed",
-                  },
-                })}
+                // {...register("companyLicenseImage", {
+                //   required: "Image is required",
+                //   validate: {
+                //     fileType: (file: any) =>
+                //       file && file.type.startsWith("image/")
+                //         ? true
+                //         : "Only image files are allowed",
+                //   },
+                // })}
                 onChange={handleFileChange}
               />
-              {errors.companyLicenseImage && (
+              {/* {errors.companyLicenseImage && (
                 <p className="text-red-800">
                   {errors.companyLicenseImage.message}
                 </p>
-              )}
+              )} */}
             </div>
 
             {preview && (
@@ -189,9 +189,9 @@ const Step1 = () => {
               required
               fullWidth
               variant="outlined"
-              {...register("address")}
-              error={!!errors.address}
-              helperText={errors.address && errors.address.message}
+              // {...register("address")}
+              // error={!!errors.address}
+              // helperText={errors.address && errors.address.message}
             />
             <div className="flex justify-between gap-16 mt-4">
               <TextField
@@ -199,18 +199,18 @@ const Step1 = () => {
                 required
                 fullWidth
                 variant="outlined"
-                {...register("city")}
-                error={!!errors.city}
-                helperText={errors.city && errors.city.message}
+                // {...register("city")}
+                // error={!!errors.city}
+                // helperText={errors.city && errors.city.message}
               />
               <TextField
                 label="Postal Code"
                 required
                 fullWidth
                 variant="outlined"
-                {...register("postalCode")}
-                error={!!errors.postalCode}
-                helperText={errors.postalCode && errors.postalCode.message}
+                // {...register("postalCode")}
+                // error={!!errors.postalCode}
+                // helperText={errors.postalCode && errors.postalCode.message}
               />
             </div>
           </div>
