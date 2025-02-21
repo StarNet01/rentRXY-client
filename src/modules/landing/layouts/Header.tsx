@@ -19,8 +19,10 @@ import Link from "next/link";
 const pages = [
   { name: "Home", link: "/" },
   { name: "Cars", link: "/cars" },
-  { name: "About Us", link: "/about" },
-  { name: "FAQ", link: "/faq" },
+  { name: "Admin panel (test)", link: "/dashboard/admin" },
+  { name: "company panel (test)", link: "/dashboard/company/profile" },
+  { name: "broker panel (test)", link: "/dashboard/broker/profile" },
+  // { name: "FAQ", link: "/faq" },
 ];
 const settings = ["Profile", "Account", "Dashboard", "Logout"];
 
@@ -169,7 +171,7 @@ const Header = () => {
                       sx={{ mx: 1, borderColor: "#151413", borderWidth: 1 }}
                     />
                     <Link
-                      href="/register/broker"
+                      href="/register/company"
                       className="font-medium text-[#151413] hover:underline"
                     >
                       Register

@@ -5,7 +5,7 @@ import React from "react";
 const page = () => {
   return (
     <>
-      <DashboardLayout>
+      <DashboardLayout panelType="admin">
         <div className="relative overflow-x-auto mt-5">
           <h1>Car Ads</h1>
           <table className="w-full text-sm text-left rtl:text-right text-gray-500 ">

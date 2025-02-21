@@ -12,7 +12,7 @@ const page = () => {
   const [activeTab, setActiveTab] = useState(2);
   return (
     <div>
-      <DashboardLayout>
+      <DashboardLayout panelType="company">
         <h1 className="font-bold text-2xl">Reserve listing</h1>
 
         <div className="text-sm font-medium text-center text-gray-500 border-b border-gray-200 dark:text-gray-400">

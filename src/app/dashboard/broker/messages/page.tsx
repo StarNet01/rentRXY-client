@@ -2,13 +2,7 @@
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
 import { useState } from "react";
 import {
-  List,
-  ListItem,
-  ListItemText,
   Box,
-  Typography,
-  AppBar,
-  Toolbar,
   ToggleButtonGroup,
   ToggleButton,
   IconButton,
@@ -57,7 +51,7 @@ const page = () => {
   };
 
   return (
-    <DashboardLayout>
+    <DashboardLayout panelType="broker">
       <div className="flex h-full lg:pr-5">
         <div className="w-2.5/6 border-r border-gray-200">
           <div className="flex mb-4 gap-5 justify-center">

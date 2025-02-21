@@ -6,7 +6,7 @@ import React from "react";
 const page = () => {
   return (
     <div>
-      <DashboardLayout>
+      <DashboardLayout panelType="company">
         <div className="flex gap-2 items-center">
           <h1 className="font-bold text-2xl">4.8</h1>
           <svg

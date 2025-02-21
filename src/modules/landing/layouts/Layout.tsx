@@ -1,6 +1,5 @@
 import React, { ReactNode } from "react";
 import Header from "./Header";
-
 interface LayoutProps {
   children: ReactNode;
   blueBackground?: boolean;

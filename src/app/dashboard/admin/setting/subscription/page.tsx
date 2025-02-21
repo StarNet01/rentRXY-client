@@ -6,7 +6,7 @@ import { Grid2, Button } from "@mui/material";
 const page = () => {
   return (
     <>
-      <DashboardLayout>
+      <DashboardLayout panelType="admin">
         <Grid2 container rowSpacing={1} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
           <Grid2 size={3}>
             <TopBoxReview />

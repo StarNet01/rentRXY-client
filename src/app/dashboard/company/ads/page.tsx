@@ -101,7 +101,7 @@ const options = {
 
 const page = () => {
   return (
-    <DashboardLayout>
+    <DashboardLayout panelType="company">
       <div className="flex justify-between items-center mb-8">
         <div className="flex gap-3 min-w-[600px]">
           <Line data={data} options={options} />

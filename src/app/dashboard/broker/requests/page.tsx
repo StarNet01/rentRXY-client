@@ -2,14 +2,13 @@ import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
 import {
   FormControl,
   FormControlLabel,
-  FormLabel,
   Radio,
   RadioGroup,
 } from "@mui/material";
 
 const page = () => {
   return (
-    <DashboardLayout>
+    <DashboardLayout panelType="broker">
       <div className="flex justify-between">
         <h1 className="font-bold text-2xl">Reserve listing</h1>
         <div className="">
