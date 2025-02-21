@@ -38,12 +38,12 @@ ChartJS.register(
 );
 
 const page = () => {
-  const [ShowDetail, setShowDetail] = useState(true);
+  const [ShowDetail, setShowDetail] = useState(false);
 
   if (!ShowDetail)
     return (
       <>
-        <DashboardLayout>
+        <DashboardLayout panelType="admin">
           <Grid2
             container
             rowSpacing={1}

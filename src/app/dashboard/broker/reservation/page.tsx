@@ -2,7 +2,7 @@ import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
 
 const page = () => {
   return (
-    <DashboardLayout>
+    <DashboardLayout panelType="broker">
       <h1 className="font-bold text-2xl">Reserve listing</h1>
 
       <div className="relative overflow-x-auto mt-5">

@@ -43,7 +43,7 @@ const page = () => {
 
   return (
     <>
-      <DashboardLayout>
+      <DashboardLayout panelType="admin">
         <div className="flex gap-4">
           <div className="overflow-y-scroll h-[900px] flex flex-col gap-5 w-2/6">
             <UserItem />

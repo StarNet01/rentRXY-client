@@ -4,7 +4,7 @@ import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
 
 const page = () => {
   return (
-    <DashboardLayout>
+    <DashboardLayout panelType="admin">
       <div className="flex items-center gap-10">
         <h1>Broker Packages</h1>
         <SemiCircularProgressBar percentage={38} label="Yearly" />

@@ -3,7 +3,7 @@ import React from "react";
 
 const page = () => {
   return (
-    <DashboardLayout>
+    <DashboardLayout panelType="admin">
       <div className="relative overflow-x-auto">
         <table className="w-full text-sm text-left rtl:text-right text-gray-500 ">
           <thead className="text-xs text-[#A0A0A0] uppercase bg-gray-50 ">

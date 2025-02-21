@@ -21,7 +21,7 @@ const page = () => {
 
   return (
     <>
-      <DashboardLayout>
+      <DashboardLayout panelType="company">
         <div className="flex justify-between items-center mb-8">
           <div className="flex gap-4 items-center">
             <div className="relative w-36 h-36 border rounded-3xl border-gray-300">
