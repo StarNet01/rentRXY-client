@@ -4,7 +4,7 @@ import React from "react";
 const Footer = () => {
   return (
     <div className="bg-[#97AFDE] text-white">
-      <div className="flex justify-between p-5">
+      <div className="flex justify-between p-5 px-16">
         <div className="flex">
           <div className="mr-16 flex flex-col gap-3">
             <h6 className="font-bold">Download App</h6>
@@ -49,9 +49,9 @@ const Footer = () => {
           <Image src="/testMap.jpg" alt={"Loc"} width={253} height={139} />
         </div>
       </div>
-        <div className="border border-solid border-[#fff] text-center p-2">
-          <p>Develop & Design By Techblend Studio     |     © 2025  all rights reserved</p>
-        </div>
+      <div className="border border-solid border-[#fff] text-center p-2">
+        <p>Develop & Design By Techblend Studio | © 2025 all rights reserved</p>
+      </div>
     </div>
   );
 };

@@ -16,7 +16,12 @@ import Image from "next/image";
 import { Divider } from "@mui/material";
 import Link from "next/link";
 
-const pages = ["Companies", "Brokers", "About Us", "FAQ"];
+const pages = [
+  { name: "Home", link: "/" },
+  { name: "Cars", link: "/cars" },
+  { name: "About Us", link: "/about" },
+  { name: "FAQ", link: "/faq" },
+];
 const settings = ["Profile", "Account", "Dashboard", "Logout"];
 
 const Header = () => {
@@ -45,7 +50,11 @@ const Header = () => {
     <>
       <AppBar
         position="static"
-        sx={{ boxShadow: "none", borderBottom: "1px solid #fff" }}
+        sx={{
+          boxShadow: "0px 0px 11px solid #43588280",
+          borderBottom: "1px solid #fff",
+          backgroundColor: "#FFFFFF",
+        }}
       >
         <Container maxWidth="xl">
           <Toolbar disableGutters>
@@ -84,22 +93,29 @@ const Header = () => {
                 onClose={handleCloseNavMenu}
                 sx={{ display: { xs: "block", md: "none" } }}
               >
-                {pages.map((page) => (
-                  <MenuItem key={page} onClick={handleCloseNavMenu}>
-                    <Typography sx={{ textAlign: "center" }}>{page}</Typography>
+                {pages.map((page, i) => (
+                  <MenuItem key={i} onClick={handleCloseNavMenu}>
+                    <Link href={page.link} passHref>
+                      <Typography
+                        sx={{ textAlign: "center", color: "#151413" }}
+                      >
+                        {page.name}
+                      </Typography>
+                    </Link>
                   </MenuItem>
                 ))}
               </Menu>
             </Box>
             <Box sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}>
-              {pages.map((page) => (
-                <Button
-                  key={page}
-                  onClick={handleCloseNavMenu}
-                  sx={{ my: 2, color: "white", display: "block" }}
-                >
-                  {page}
-                </Button>
+              {pages.map((page, i) => (
+                <Link href={page.link} passHref key={i}>
+                  <Button
+                    onClick={handleCloseNavMenu}
+                    sx={{ my: 2, color: "#151413", display: "block" }}
+                  >
+                    {page.name}
+                  </Button>
+                </Link>
               ))}
             </Box>
             <Box sx={{ flexGrow: 0 }}>

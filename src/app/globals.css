@@ -23,3 +23,12 @@ body {
 .gallery__item > :nth-child(n + 3) {
   display: none;
 }
+
+.top-img {
+  background-image: url("/topLanding.jpg");
+  min-height: 680px;
+  background-size: cover;
+  background-position: center;
+  padding-bottom: 52px;
+  padding-left: 52px;
+}

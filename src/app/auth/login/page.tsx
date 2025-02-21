@@ -11,6 +11,7 @@ import {
   Typography,
 } from "@mui/material";
 import Layout from "@/modules/landing/layouts/Layout";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
 interface IFormInput {
   email: string;
@@ -27,6 +28,10 @@ const Login: React.FC = () => {
 
   const onSubmit: SubmitHandler<IFormInput> = (data) => {
     console.log(data);
+    HttpClient.getInstance().post("login", {
+      email: data.email,
+      password: data.password,
+    });
   };
 
   return (

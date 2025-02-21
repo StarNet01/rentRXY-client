@@ -15,6 +15,7 @@ export const form1Schema = Yup.object().shape({
     .required("emiratesID is required")
     .integer("emiratesID must be an integer"),
   officialImage: Yup.string().required("emiratesImage is required"),
+  officialImageID: Yup.string().required("emiratesImage is required"),
   email: Yup.string().email("Invalid email").required("Email is required"),
   phoneNumber: Yup.string()
     .required("Phone number is required")

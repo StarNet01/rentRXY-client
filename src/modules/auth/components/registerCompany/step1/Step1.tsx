@@ -16,6 +16,8 @@ import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { form1Schema } from "@/modules/auth/validation/validationSchemasRegisterCompany";
 import useCompanyRegisterForms from "@/modules/auth/store/CompanyRegisterForms";
+import { IBrokerRegisterForm } from "@/modules/auth/interfaces/IBrokerRegisterForm";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
 const Step1 = () => {
   const [preview, setPreview] = useState<string>("");
@@ -30,27 +32,27 @@ const Step1 = () => {
     resolver: yupResolver(form1Schema),
   });
 
-  //   useEffect(() => {
-  //     // Set form values from store data
-  //     for (const key in formData) {
-  //       setValue(
-  //         key as keyof IBrokerRegisterForm as any,
-  //         formData[key as keyof IBrokerRegisterForm],
-  //         { shouldValidate: true }
-  //       );
-  //       if (
-  //         key === "officialImage" &&
-  //         formData[key as keyof IBrokerRegisterForm]
-  //       ) {
-  //         const officialImage = formData[key as keyof IBrokerRegisterForm];
-  //         if (officialImage instanceof File) {
-  //           setPreview(URL.createObjectURL(officialImage));
-  //         } else if (typeof officialImage === "string") {
-  //           setPreview(officialImage);
-  //         }
-  //       }
-  //     }
-  //   }, [formData, setValue]);
+  useEffect(() => {
+    // Set form values from store data
+    for (const key in formData) {
+      setValue(
+        key as keyof IBrokerRegisterForm as any,
+        formData[key as keyof IBrokerRegisterForm],
+        { shouldValidate: true }
+      );
+      if (
+        key === "officialImage" &&
+        formData[key as keyof IBrokerRegisterForm]
+      ) {
+        const officialImage = formData[key as keyof IBrokerRegisterForm];
+        if (officialImage instanceof File) {
+          setPreview(URL.createObjectURL(officialImage));
+        } else if (typeof officialImage === "string") {
+          setPreview(officialImage);
+        }
+      }
+    }
+  }, [formData, setValue]);
 
   const onSubmit = (data: any) => {
     // TODO type
@@ -62,6 +64,20 @@ const Step1 = () => {
   const handleFileChange = (event: any) => {
     const file = event.target.files[0];
     if (file) {
+      const formData = new FormData();
+      formData.append("file", file);
+      HttpClient.getInstance()
+        .post("attachments", formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        })
+        .then((res: any) => {
+          console.log("first", res);
+          setValue("officialImageID", res.data.uuid, {
+            shouldValidate: true,
+          });
+        });
       setPreview(URL.createObjectURL(file));
       setValue("officialImage", URL.createObjectURL(file), {
         shouldValidate: true,

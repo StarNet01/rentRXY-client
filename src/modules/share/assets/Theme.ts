@@ -10,7 +10,7 @@ export const theme = createTheme({
       main: "#8313B2",
     },
   },
-
+  
   components: {
     MuiButton: {
       styleOverrides: {
