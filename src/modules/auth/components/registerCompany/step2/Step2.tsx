@@ -48,13 +48,13 @@ const Step2 = () => {
     <>
       <form onSubmit={handleSubmit(onSubmit)}>
         <h1 className="text-black text-3xl font-bold">Company</h1>
-        <div className="mt-3 flex gap-4 flex-col">
-          <h2 className="font-bold">vehicles in the fleet</h2>
+        <div className="mt-16 flex gap-4 flex-col">
+          <h2 className="font-bold">Vehicles in the fleet</h2>
           <div>
             <TextField label="Number of Vehicles" name="numberOfVehicles" />
           </div>
         </div>
-        <div className="mt-3">
+        <div className="mt-8">
           <h2 className="font-bold">categories of vehicles</h2>
           <FormGroup row>
             <FormControlLabel
@@ -74,7 +74,7 @@ const Step2 = () => {
             />
           </FormGroup>
         </div>
-        <div className="mt-3 flex gap-4 flex-col">
+        <div className="mt-8 flex gap-4 flex-col">
           <h2 className="font-bold">VAT Registration (in the UAE)</h2>
           <TextField
             label="Registration Number"
@@ -88,7 +88,7 @@ const Step2 = () => {
             type="button"
             variant="outlined"
             onClick={() => backStep()}
-            color="secondary"
+            color="primary"
           >
             <ArrowBack />
           </Button>

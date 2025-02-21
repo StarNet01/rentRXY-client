@@ -2,9 +2,6 @@
 import {
   Box,
   Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
   FormLabel,
   IconButton,
   LinearProgress,
@@ -15,10 +12,10 @@ import {
   Typography,
 } from "@mui/material";
 import { useEffect, useState } from "react";
-import { Cropper } from "react-cropper";
 import ReplayIcon from "@mui/icons-material/Replay";
 import toast from "react-hot-toast";
 import FsLightbox from "fslightbox-react";
+import axios from "axios";
 
 // eslint-disable-next-line no-unused-vars
 enum uploadStatus {
@@ -28,6 +25,8 @@ enum uploadStatus {
   uploading,
   // eslint-disable-next-line no-unused-vars
   uploaded,
+  // eslint-disable-next-line no-unused-vars
+  error,
 }
 
 export interface IProps {
@@ -42,12 +41,12 @@ export interface IProps {
 }
 
 const ImageUploadBox = (props: IProps) => {
-  const [image, setImage] = useState(null);
+  const [image, setImage] = useState<string | ArrayBuffer | null>(null);
   const [defaultImage, setDefaultImage] = useState<string | null>(null);
   const [hasError, setHasError] = useState<boolean>(false);
   const [hasOpenLightBox, setHasOpenLightBox] = useState<boolean>(false);
   const [imageName, setImageName] = useState("");
-  const [cropper, setCropper] = useState<Cropper>();
+  //const [cropper, setCropper] = useState<Cropper>();
   const [open, setOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -60,7 +59,7 @@ const ImageUploadBox = (props: IProps) => {
   };
 
   // handle drag events
-  const handleDrag = function (e: any) {
+  const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
     if (e.type === "dragenter" || e.type === "dragover") {
@@ -71,161 +70,172 @@ const ImageUploadBox = (props: IProps) => {
   };
 
   // triggers when file is dropped
-  const handleDrop = function (e: any) {
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      handleCompressedUpload(e);
+      handleCompressedUpload(e.dataTransfer.files[0]);
     }
   };
 
-  const handleCompressedUpload = (e: any) => {
-    let files;
-    if (e.dataTransfer) files = e.dataTransfer.files;
-    else if (e.target) files = e.target.files;
-    setImageName(files[0].name);
+  const handleCompressedUpload = (file: File) => {
+    setImageName(file.name);
 
     const reader = new FileReader();
-    reader.readAsDataURL(files[0]);
+    reader.readAsDataURL(file);
     reader.onload = () => {
-      setImage(reader.result as any);
+      setImage(reader.result as string);
+      uploadImage(file);
     };
-    getCropData();
   };
 
-  const getCropData = () => {
-      setProgress(0);
-      setHasError(false);
-      setStatus(uploadStatus.uploading);
+  const uploadImage = async (file: File) => {
+    const formData = new FormData();
+    formData.append("file_name", file.name);
+    formData.append("file_tmp", file);
+    formData.append("file_type", file.type);
 
-          props
-            .upload(image, handleChangeProgress)
-            .then(() => {
-              setStatus(uploadStatus.uploaded);
-              props.onComplete(true);
-            })
-            .catch(() => {
-              setHasError(true);
-              props.onComplete(false);
-            });
-      
-    
+    try {
+      const response = await axios.post(
+        "https://techblendstudio.com/rentryx/api.php/attachments",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+          onUploadProgress: (progressEvent) => {
+            const percentCompleted = Math.round(
+              (progressEvent.loaded * 100) / (progressEvent.total || 1)
+            );
+            handleChangeProgress(percentCompleted);
+          },
+        }
+      );
+
+      if (response.status === 200) {
+        setStatus(uploadStatus.uploaded);
+        console.log("Image uploaded successfully:", response.data);
+      } else {
+        setStatus(uploadStatus.error);
+        console.error("Image upload failed:", response.data);
+      }
+    } catch (error) {
+      setStatus(uploadStatus.error);
+      console.error("Image upload error:", error);
+    }
   };
 
   const handleClose = () => {
     setOpen(false);
   };
 
-  // useEffect(() => {
-  //   if (props.defaultImage) {
-  //     _getFileManager(props.defaultImage)
-  //       .then(res => {
-  //         props.onComplete(true)
-  //         setDefaultImage(res.data || '')
-  //       })
-  //       .catch(() => {
-  //         props.onComplete(false)
-  //       })
-  //   }
-  // }, [props.defaultImage])
+  function getCropData(): void {
+    throw new Error("Function not implemented.");
+  }
 
   return (
     <>
       <Box>
         <FormLabel>{props.title}</FormLabel>
         {status === uploadStatus.chooseImage && (
-          <Button
-            onDragEnter={handleDrag}
-            onDragOver={handleDrag}
-            onDrop={handleDrop}
-            component="label"
-            sx={{
-              display: "flex",
-              flexDirection: "column",
-              borderRadius: "12px",
-              alignItems: "center",
-              height: "auto !important",
-              border: "2.5px dashed #D1D5DB",
-            }}
-          >
-            <Box
+          <>
+            <Button
+              // onDragEnter={handleDrag}
+              // onDragOver={handleDrag}
+              // onDrop={handleDrop}
+              component="label"
               sx={{
                 display: "flex",
+                flexDirection: "column",
+                borderRadius: "12px",
                 alignItems: "center",
+                height: "auto !important",
+                border: "2.5px dashed #D1D5DB",
               }}
             >
-              <svg
-                width="33"
-                height="32"
-                viewBox="0 0 33 32"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
+              <Box
+                className="flex-col"
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
               >
-                <path
-                  d="M12.5007 13.3333C13.9734 13.3333 15.1673 12.1394 15.1673 10.6667C15.1673 9.19391 13.9734 8 12.5007 8C11.0279 8 9.83398 9.19391 9.83398 10.6667C9.83398 12.1394 11.0279 13.3333 12.5007 13.3333Z"
-                  stroke="#2A6DF5"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M17.8327 2.66797H12.4993C5.83268 2.66797 3.16602 5.33464 3.16602 12.0013V20.0013C3.16602 26.668 5.83268 29.3346 12.4993 29.3346H20.4993C27.166 29.3346 29.8327 26.668 29.8327 20.0013V13.3346"
-                  stroke="#2A6DF5"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M24.5 10.668V2.66797L27.1667 5.33464"
-                  stroke="#2A6DF5"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M24.5007 2.66797L21.834 5.33464"
-                  stroke="#2A6DF5"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M4.06055 25.2661L10.6339 20.8528C11.6872 20.1461 13.2072 20.2261 14.1539 21.0394L14.5939 21.4261C15.6339 22.3194 17.3139 22.3194 18.3539 21.4261L23.9005 16.6661C24.9405 15.7728 26.6205 15.7728 27.6605 16.6661L29.8339 18.5328"
-                  stroke="#2A6DF5"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+                <svg
+                  width="33"
+                  height="32"
+                  viewBox="0 0 33 32"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M12.5007 13.3333C13.9734 13.3333 15.1673 12.1394 15.1673 10.6667C15.1673 9.19391 13.9734 8 12.5007 8C11.0279 8 9.83398 9.19391 9.83398 10.6667C9.83398 12.1394 11.0279 13.3333 12.5007 13.3333Z"
+                    stroke="#2A6DF5"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M17.8327 2.66797H12.4993C5.83268 2.66797 3.16602 5.33464 3.16602 12.0013V20.0013C3.16602 26.668 5.83268 29.3346 12.4993 29.3346H20.4993C27.166 29.3346 29.8327 26.668 29.8327 20.0013V13.3346"
+                    stroke="#2A6DF5"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M24.5 10.668V2.66797L27.1667 5.33464"
+                    stroke="#2A6DF5"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M24.5007 2.66797L21.834 5.33464"
+                    stroke="#2A6DF5"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M4.06055 25.2661L10.6339 20.8528C11.6872 20.1461 13.2072 20.2261 14.1539 21.0394L14.5939 21.4261C15.6339 22.3194 17.3139 22.3194 18.3539 21.4261L23.9005 16.6661C24.9405 15.7728 26.6205 15.7728 27.6605 16.6661L29.8339 18.5328"
+                    stroke="#2A6DF5"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
 
-              <Typography variant="subtitle1" component="span" ml={2}>
-                Drag your photo here Or choose from your device
-              </Typography>
-            </Box>
-            <Box>
-              <Typography variant="subtitle1" color="gray">
-                Just image less than {props.maxSizeFile}MB
-              </Typography>
-            </Box>
-            {dragActive && (
-              <div
-                id="drag-file-element"
-                onDragEnter={handleDrag}
-                onDragLeave={handleDrag}
-                onDragOver={handleDrag}
-                onDrop={handleDrop}
-              ></div>
-            )}
-            <input
-              hidden
-              accept="image/*"
-              type="file"
-              onChange={(value) => {
-                handleCompressedUpload(value);
-              }}
-            />
-          </Button>
+                <Typography variant="caption" component="span" ml={2}>
+                  Drag your photo here
+                </Typography>
+              </Box>
+              <Box>
+                <Typography variant="caption" color="gray">
+                  Upload from your device
+                </Typography>
+              </Box>
+              {dragActive && (
+                <div
+                  id="drag-file-element"
+                  onDragEnter={handleDrag}
+                  onDragLeave={handleDrag}
+                  onDragOver={handleDrag}
+                  onDrop={handleDrop}
+                ></div>
+              )}
+              <input
+                hidden
+                accept="image/*"
+                type="file"
+                onChange={(e) => {
+                  if (e.target.files && e.target.files[0]) {
+                    handleCompressedUpload(e.target.files[0]);
+                  }
+                }}
+              />
+            </Button>
+          </>
         )}
         {status === uploadStatus.uploading && (
           <>
@@ -308,7 +318,7 @@ const ImageUploadBox = (props: IProps) => {
                 image={
                   defaultImage
                     ? "data:image/jpg;base64, " + defaultImage
-                    : cropper?.getCroppedCanvas().toDataURL("image/jpeg") || ""
+                    : (image as string) || ""
                 }
               />
 
@@ -386,8 +396,7 @@ const ImageUploadBox = (props: IProps) => {
                     href={
                       defaultImage
                         ? "data:image/jpg;base64, " + defaultImage
-                        : cropper?.getCroppedCanvas().toDataURL("image/jpeg") ||
-                          ""
+                        : (image as string) || ""
                     }
                   >
                     <IconButton
@@ -455,7 +464,7 @@ const ImageUploadBox = (props: IProps) => {
               sources={[
                 defaultImage
                   ? "data:image/jpg;base64, " + defaultImage
-                  : cropper?.getCroppedCanvas().toDataURL("image/jpeg") || "",
+                  : (image as string) || "",
               ]}
             />
           </>

@@ -13,4 +13,16 @@ export const BrokerRegisterSteps: IBrokerRegisterSteps[] = [
     levels: ["verification", "subscription"],
   },
 ];
-       
+
+export const VehicleAddSteps: IBrokerRegisterSteps[] = [
+  {
+    title: "Add Vehicle",
+    levels: [
+      "Vehicle info",
+      "Features",
+      "Photo & Price",
+      "Contact info",
+      "Preview",
+    ],
+  },
+];
