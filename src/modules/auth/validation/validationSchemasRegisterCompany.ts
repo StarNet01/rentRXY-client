@@ -34,33 +34,46 @@ export const form2Schema = Yup.object().shape({
   VATNumber: Yup.string().required("VAT registration number is required"),
 });
 
-export const form3Schema = Yup.object().shape({
-  firstName: Yup.string()
-    .required("first name is required")
-    .min(3, "Name must be at least 3 characters"),
-  lastName: Yup.string()
-    .required("Last name is required")
-    .min(3, "Last name must be at least 3 characters"),
-  companyName: Yup.string().min(
-    3,
-    "company name must be at least 3 characters"
+const workingHoursSchema = Yup.object().shape({
+  enabled: Yup.boolean(),
+  start: Yup.string().test(
+    "start-required",
+    "Start time is required",
+    function (value) {
+      const { enabled } = this.parent;
+      if (enabled) {
+        return !!value && value.trim() !== "";
+      }
+      return true;
+    }
   ),
-  officialID: Yup.number()
-    .required("officialID is required")
-    .integer("officialID must be an integer"),
-  emiratesID: Yup.number()
-    .required("emiratesID is required")
-    .integer("emiratesID must be an integer"),
-  officialImage: Yup.string().required("emiratesImage is required"),
-  email: Yup.string().email("Invalid email").required("Email is required"),
-  phoneNumber: Yup.string()
-    .required("Phone number is required")
-    .matches(
-      /^[0-9]{9}$/,
-      "Phone number must be exactly 9 digits (without country code)"
-    ),
+  end: Yup.string().test(
+    "end-required",
+    "End time is required",
+    function (value) {
+      const { enabled } = this.parent;
+      if (enabled) {
+        return !!value && value.trim() !== "";
+      }
+      return true;
+    }
+  ),
+});
+
+export const form3Schema = Yup.object().shape({
   logo: Yup.string().required("Logo is required"),
-  references: Yup.string(),
+  workingHours: Yup.object().shape({
+    Monday: workingHoursSchema,
+    Tuesday: workingHoursSchema,
+    Wednesday: workingHoursSchema,
+    Thursday: workingHoursSchema,
+    Friday: workingHoursSchema,
+    Saturday: workingHoursSchema,
+    Sunday: workingHoursSchema,
+  }),
+  geographicalCoverage: Yup.array()
+    .of(Yup.number())
+    .required("At least one geographical coverage is required"),
 });
 
 export const form4Schema = Yup.object().shape({

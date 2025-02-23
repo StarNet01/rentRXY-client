@@ -16,16 +16,12 @@ import ReplayIcon from "@mui/icons-material/Replay";
 import toast from "react-hot-toast";
 import FsLightbox from "fslightbox-react";
 import axios from "axios";
+import HttpClient from "../../services/httpClient/HttpClient";
 
-// eslint-disable-next-line no-unused-vars
 enum uploadStatus {
-  // eslint-disable-next-line no-unused-vars
   chooseImage,
-  // eslint-disable-next-line no-unused-vars
   uploading,
-  // eslint-disable-next-line no-unused-vars
   uploaded,
-  // eslint-disable-next-line no-unused-vars
   error,
 }
 
@@ -34,10 +30,10 @@ export interface IProps {
   fileType: "image" | "pdf" | "file" | "video";
   maxSizeFile: number;
   upload: (data: any, setProgress: (value: number) => void) => any;
-  onComplete: (status: boolean) => void;
-  showCrop: boolean;
+  onComplete: (status: any) => void;
   onDelete?: () => any;
   defaultImage?: string;
+  defaultImageID?: string;
 }
 
 const ImageUploadBox = (props: IProps) => {
@@ -46,7 +42,6 @@ const ImageUploadBox = (props: IProps) => {
   const [hasError, setHasError] = useState<boolean>(false);
   const [hasOpenLightBox, setHasOpenLightBox] = useState<boolean>(false);
   const [imageName, setImageName] = useState("");
-  //const [cropper, setCropper] = useState<Cropper>();
   const [open, setOpen] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -54,11 +49,26 @@ const ImageUploadBox = (props: IProps) => {
     props.defaultImage ? uploadStatus.uploaded : uploadStatus.chooseImage
   );
 
+  useEffect(() => {
+    if (props.defaultImageID) {
+      HttpClient.getInstance()
+        .get(`attachments/${props.defaultImageID}`)
+        .then((res: any) => {
+          setDefaultImage(
+            `data:${res.data.file_type};base64,${res.data.base64}`
+          );
+          setStatus(uploadStatus.uploaded)
+        })
+        .catch((err) => {
+          console.error("Failed to load image:", err);
+        });
+    }
+  }, [props.defaultImageID]);
+
   const handleChangeProgress = (value: number) => {
     setProgress(Math.floor(value));
   };
 
-  // handle drag events
   const handleDrag = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -69,7 +79,6 @@ const ImageUploadBox = (props: IProps) => {
     }
   };
 
-  // triggers when file is dropped
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -92,29 +101,22 @@ const ImageUploadBox = (props: IProps) => {
 
   const uploadImage = async (file: File) => {
     const formData = new FormData();
-    formData.append("file_name", file.name);
-    formData.append("file_tmp", file);
-    formData.append("file_type", file.type);
-
+    formData.append("file", file);
     try {
-      const response = await axios.post(
-        "https://techblendstudio.com/rentryx/api.php/attachments",
+      const response = await HttpClient.getInstance().post<any>(
+        "attachments",
         formData,
         {
           headers: {
             "Content-Type": "multipart/form-data",
-          },
-          onUploadProgress: (progressEvent) => {
-            const percentCompleted = Math.round(
-              (progressEvent.loaded * 100) / (progressEvent.total || 1)
-            );
-            handleChangeProgress(percentCompleted);
           },
         }
       );
 
       if (response.status === 200) {
         setStatus(uploadStatus.uploaded);
+        props.upload(response.data.uuid, handleChangeProgress);
+        props.onComplete(response.data.uuid);
         console.log("Image uploaded successfully:", response.data);
       } else {
         setStatus(uploadStatus.error);
@@ -130,6 +132,18 @@ const ImageUploadBox = (props: IProps) => {
     setOpen(false);
   };
 
+  const handleDelete = async () => {
+    try {
+      await props.onDelete?.();
+      setStatus(uploadStatus.chooseImage);
+      setDefaultImage(null);
+      setImage(null);
+      props.onComplete(false);
+    } catch (error) {
+      toast.error("Error deleting image!");
+    }
+  };
+
   function getCropData(): void {
     throw new Error("Function not implemented.");
   }
@@ -141,9 +155,6 @@ const ImageUploadBox = (props: IProps) => {
         {status === uploadStatus.chooseImage && (
           <>
             <Button
-              // onDragEnter={handleDrag}
-              // onDragOver={handleDrag}
-              // onDrop={handleDrop}
               component="label"
               sx={{
                 display: "flex",
@@ -315,11 +326,7 @@ const ImageUploadBox = (props: IProps) => {
                 onClick={() => setHasOpenLightBox(!hasOpenLightBox)}
                 alt="uploaded img"
                 sx={{ height: "150px", cursor: "pointer" }}
-                image={
-                  defaultImage
-                    ? "data:image/jpg;base64, " + defaultImage
-                    : (image as string) || ""
-                }
+                image={defaultImage ? defaultImage : (image as string) || ""}
               />
 
               <CardContent sx={{ pb: "5px !important" }}>
@@ -333,17 +340,7 @@ const ImageUploadBox = (props: IProps) => {
                       aria-label="delete"
                       size="large"
                       color="error"
-                      onClick={() => {
-                        props.onDelete &&
-                          props
-                            .onDelete()
-                            .then(() => {
-                              setStatus(uploadStatus.chooseImage);
-                              setDefaultImage(null);
-                              props.onComplete(false);
-                            })
-                            .catch(() => toast.error("error!!"));
-                      }}
+                      onClick={handleDelete}
                     >
                       <svg
                         width="24"
@@ -393,11 +390,7 @@ const ImageUploadBox = (props: IProps) => {
 
                   <a
                     download={imageName ? `${imageName}.jpg` : "image.jpg"}
-                    href={
-                      defaultImage
-                        ? "data:image/jpg;base64, " + defaultImage
-                        : (image as string) || ""
-                    }
+                    href={defaultImage ? defaultImage : (image as string) || ""}
                   >
                     <IconButton
                       aria-label="download"
@@ -461,11 +454,7 @@ const ImageUploadBox = (props: IProps) => {
             </Card>
             <FsLightbox
               toggler={hasOpenLightBox}
-              sources={[
-                defaultImage
-                  ? "data:image/jpg;base64, " + defaultImage
-                  : (image as string) || "",
-              ]}
+              sources={[defaultImage ? defaultImage : (image as string) || ""]}
             />
           </>
         )}

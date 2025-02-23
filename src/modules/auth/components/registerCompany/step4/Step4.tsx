@@ -22,6 +22,7 @@ import useCompanyRegisterForms from "@/modules/auth/store/CompanyRegisterForms";
 import Image from "next/image";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { form4Schema } from "@/modules/auth/validation/validationSchemasRegisterCompany";
+import { useEffect } from "react";
 
 const Step4 = () => {
   const { formData, setFormData, backStep } = useCompanyRegisterForms();
@@ -42,6 +43,10 @@ const Step4 = () => {
 
     router.push("/register/verifyCode");
   };
+
+  useEffect(() => {
+    console.log("sag", formData);
+  }, [formData]);
 
   return (
     <>

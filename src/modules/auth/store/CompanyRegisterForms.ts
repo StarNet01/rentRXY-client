@@ -1,7 +1,17 @@
 import { create } from "zustand";
 
+const defaultWorkingHours = {
+  Monday: { enabled: false, start: "", end: "" },
+  Tuesday: { enabled: false, start: "", end: "" },
+  Wednesday: { enabled: false, start: "", end: "" },
+  Thursday: { enabled: false, start: "", end: "" },
+  Friday: { enabled: false, start: "", end: "" },
+  Saturday: { enabled: false, start: "", end: "" },
+  Sunday: { enabled: false, start: "", end: "" },
+};
+
 const useCompanyRegisterForms = create<any>((set) => ({
-  step1Level: 2,
+  step1Level: 0,
   step2Level: -1,
   formData: {
     firstName: "",
@@ -19,7 +29,7 @@ const useCompanyRegisterForms = create<any>((set) => ({
     vehiclesCategoresID: [],
     VATNumber: "",
     logo: "",
-    WorkingHour: [],
+    workingHours: defaultWorkingHours,
     geographicalCoverage: [],
   },
   nextStep: () => set((state: any) => ({ step1Level: state.step1Level + 1 })),
