@@ -1,59 +1,84 @@
-import { ArrowBack, Edit, Instagram, LinkedIn, Web } from "@mui/icons-material";
+"use client";
+import { useState, useEffect } from "react";
+import {
+  ArrowBack,
+  Edit,
+  Facebook,
+  Instagram,
+  LinkedIn,
+} from "@mui/icons-material";
 import {
   Button,
-  FormControl,
+  FormControlLabel,
   IconButton,
   InputAdornment,
-  InputLabel,
-  MenuItem,
-  Select,
   TextField,
   Typography,
-  ListSubheader,
-  Checkbox,
-  FormControlLabel,
   Divider,
   Stack,
   Chip,
+  Checkbox,
 } from "@mui/material";
-import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import useCompanyRegisterForms from "@/modules/auth/store/CompanyRegisterForms";
-import Image from "next/image";
-import { yupResolver } from "@hookform/resolvers/yup";
-import { form4Schema } from "@/modules/auth/validation/validationSchemasRegisterCompany";
-import { useEffect } from "react";
+import useSWR from "swr";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
+
+const daysOfWeek = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
 
 const Step4 = () => {
-  const { formData, setFormData, backStep } = useCompanyRegisterForms();
+  const { formData, backStep } = useCompanyRegisterForms();
+  const [termsChecked, setTermsChecked] = useState(false);
+  const [privacyChecked, setPrivacyChecked] = useState(false);
+  const [preview, setPreview] = useState<string>("");
   const router = useRouter();
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    formState: { errors, isValid },
-  } = useForm({
-    resolver: yupResolver(form4Schema),
-  });
 
-  const onSubmit = (data: any) => {
-    // TODO type
-    console.log("formdata", data);
-    setFormData(data);
+  const { data: geoList } = useSWR("getgeographicalCoverage", (url) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+  const { data: vehiclesCategores } = useSWR("getvehiclesCategoresID", (url) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+  const geoData =
+    geoList && formData.geographicalCoverage
+      ? geoList.filter((item: any) =>
+          formData.geographicalCoverage.includes(item.id)
+        )
+      : [];
 
-    router.push("/register/verifyCode");
-  };
+  const vehiclesCategoresData =
+    vehiclesCategores && formData.vehiclesCategoresID
+      ? vehiclesCategores.filter((item: any) =>
+          formData.vehiclesCategoresID.includes(item.id)
+        )
+      : [];
 
   useEffect(() => {
-    console.log("sag", formData);
+    if (formData.logo)
+      HttpClient.getInstance()
+        .get(`/attachments/${formData.logo}`)
+        .then((res: any) => {
+          setPreview(`data:${res.data.file_type};base64,${res.data.base64}`);
+        });
+    console.log("formData", formData);
   }, [formData]);
 
   return (
     <>
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form>
         <div className="flex items-center gap-4 mb-4">
-          <Image src="/test.jpg" alt="test" width={145} height={145} priority />
-          <h1 className="text-black text-3xl font-bold">Company name</h1>
+          <img src={preview} alt="Logo" className="w-[145px] h-[145px]" />
+          <h1 className="text-black text-3xl font-bold">
+            {formData.companyName || "Company name"}
+          </h1>
         </div>
         <Divider textAlign="left">
           <Typography variant="h6" color="gray">
@@ -66,15 +91,14 @@ const Step4 = () => {
             required
             variant="outlined"
             disabled
+            value={formData.firstName || ""}
             InputProps={{
               endAdornment: (
-                <>
-                  <InputAdornment position="end">
-                    <IconButton>
-                      <Edit />
-                    </IconButton>
-                  </InputAdornment>
-                </>
+                <InputAdornment position="end">
+                  <IconButton disabled>
+                    <Edit />
+                  </IconButton>
+                </InputAdornment>
               ),
             }}
           />
@@ -83,15 +107,14 @@ const Step4 = () => {
             required
             variant="outlined"
             disabled
+            value={formData.lastName || ""}
             InputProps={{
               endAdornment: (
-                <>
-                  <InputAdornment position="end">
-                    <IconButton>
-                      <Edit />
-                    </IconButton>
-                  </InputAdornment>
-                </>
+                <InputAdornment position="end">
+                  <IconButton disabled>
+                    <Edit />
+                  </IconButton>
+                </InputAdornment>
               ),
             }}
           />
@@ -102,9 +125,8 @@ const Step4 = () => {
             required
             fullWidth
             variant="outlined"
-            // {...register("address")}
-            // error={!!errors.address}
-            // helperText={errors.address && errors.address.message}
+            disabled
+            value={formData.companyAddress || ""}
           />
           <div className="flex justify-between gap-16 mt-4">
             <TextField
@@ -112,18 +134,16 @@ const Step4 = () => {
               required
               fullWidth
               variant="outlined"
-              // {...register("city")}
-              // error={!!errors.city}
-              // helperText={errors.city && errors.city.message}
+              disabled
+              value={formData.companyCity || ""}
             />
             <TextField
               label="Postal Code"
               required
               fullWidth
               variant="outlined"
-              // {...register("postalCode")}
-              // error={!!errors.postalCode}
-              // helperText={errors.postalCode && errors.postalCode.message}
+              disabled
+              value={formData.companyPostalCode || ""}
             />
           </div>
         </div>
@@ -135,15 +155,14 @@ const Step4 = () => {
             fullWidth
             variant="outlined"
             disabled
+            value={formData.email || ""}
             InputProps={{
               endAdornment: (
-                <>
-                  <InputAdornment position="end">
-                    <IconButton>
-                      <Edit />
-                    </IconButton>
-                  </InputAdornment>
-                </>
+                <InputAdornment position="end">
+                  <IconButton disabled>
+                    <Edit />
+                  </IconButton>
+                </InputAdornment>
               ),
             }}
           />
@@ -151,41 +170,63 @@ const Step4 = () => {
             label="Phone Number"
             id="outlined-start-adornment"
             sx={{ width: "30ch" }}
+            disabled
+            value={formData.phoneNumber || ""}
             slotProps={{
               input: {
                 startAdornment: (
                   <InputAdornment position="start">+971</InputAdornment>
                 ),
                 endAdornment: (
-                  <>
-                    <InputAdornment position="end">
-                      <IconButton>
-                        <Edit />
-                      </IconButton>
-                    </InputAdornment>
-                  </>
+                  <InputAdornment position="end">
+                    <IconButton disabled>
+                      <Edit />
+                    </IconButton>
+                  </InputAdornment>
                 ),
               },
             }}
-            disabled
           />
         </div>
-        <div className="mt-6 flex flex-col gap-4">
-          <h3 className="font-bold">Website & Social Media Address</h3>
-          <div className="flex gap-4">
-            <IconButton color="primary">
-              <Instagram />
-            </IconButton>
-            <IconButton color="primary">
-              <LinkedIn />
-            </IconButton>
-            <IconButton className="ml-3">
-              <Edit />
-            </IconButton>
-          </div>
-        </div>
+        {formData.socialNetworks && formData.socialNetworks.length > 0 && (
+          <>
+            <div className="mt-6 flex flex-col gap-4">
+              <h3 className="font-bold">Website &amp; Social Media Address</h3>
+              <div className="flex gap-4">
+                {formData.socialNetworks.map((network: any, index: number) => {
+                  let icon;
+                  if (network.platform === "1") {
+                    icon = <Facebook />;
+                  } else if (network.platform === "2") {
+                    icon = <Instagram />;
+                  } else {
+                    icon = null;
+                  }
+                  return (
+                    <IconButton key={index} color="primary" disabled>
+                      {icon}
+                    </IconButton>
+                  );
+                })}
+                <IconButton className="ml-3" disabled>
+                  <Edit />
+                </IconButton>
+              </div>
+              {formData.website && (
+                <TextField
+                  label="Website"
+                  fullWidth
+                  variant="outlined"
+                  disabled
+                  value={formData.website}
+                  sx={{ marginTop: "1rem" }}
+                />
+              )}
+            </div>
+          </>
+        )}
 
-        <Divider textAlign="left">
+        <Divider textAlign="left" sx={{ marginTop: "1.5rem" }}>
           <Typography variant="h6" color="gray">
             Business Info
           </Typography>
@@ -193,18 +234,24 @@ const Step4 = () => {
 
         <div>
           <Typography variant="body1" component="span">
-            vehicles in the fleet:{" "}
+            Vehicles in the fleet:{" "}
           </Typography>
           <Typography variant="body1" component="span">
-            25
+            {formData.numberOfVehicles !== undefined &&
+            formData.numberOfVehicles !== null
+              ? formData.numberOfVehicles
+              : "0"}
           </Typography>
-          <IconButton>
+          <IconButton disabled>
             <Edit />
           </IconButton>
-          <Stack direction="row" spacing={1}>
-            <Chip label="test" color="primary" />
-            <Chip label="test" color="primary" />
-          </Stack>
+          {vehiclesCategoresData && (
+            <Stack direction="row" spacing={1}>
+              {vehiclesCategoresData.map((tag: any, index: number) => (
+                <Chip key={index} label={tag.name} color="primary" />
+              ))}
+            </Stack>
+          )}
 
           <div className="mt-4">
             <TextField
@@ -213,15 +260,14 @@ const Step4 = () => {
               fullWidth
               variant="outlined"
               disabled
+              value={formData.VATNumber || ""}
               InputProps={{
                 endAdornment: (
-                  <>
-                    <InputAdornment position="end">
-                      <IconButton>
-                        <Edit />
-                      </IconButton>
-                    </InputAdornment>
-                  </>
+                  <InputAdornment position="end">
+                    <IconButton disabled>
+                      <Edit />
+                    </IconButton>
+                  </InputAdornment>
                 ),
               }}
             />
@@ -230,55 +276,45 @@ const Step4 = () => {
             <div>
               <div className="flex justify-between">
                 <span>Available Hours</span>
-                <IconButton>
+                <IconButton disabled>
                   <Edit />
                 </IconButton>
               </div>
               <div className="border rounded-md border-gray-600 p-3 flex flex-col gap-3">
-                <div>
-                  <span className="mr-14">Mon</span>
-                  <span>7.30 am - 8.30 pm</span>
-                </div>
-                <div>
-                  <span className="mr-14">Tue</span>
-                  <span>7.30 am - 8.30 pm</span>
-                </div>
-                <div>
-                  <span className="mr-14">Mon</span>
-                  <span>7.30 am - 8.30 pm</span>
-                </div>
-                <div>
-                  <span className="mr-14">Mon</span>
-                  <span>7.30 am - 8.30 pm</span>
-                </div>
-                <div>
-                  <span className="mr-14">Mon</span>
-                  <span>7.30 am - 8.30 pm</span>
-                </div>
-                <div>
-                  <span className="mr-14">Mon</span>
-                  <span>Closed</span>
-                </div>
-                <div>
-                  <span className="mr-14">Mon</span>
-                  <span>Closed</span>
-                </div>
+                {daysOfWeek.map((day) => {
+                  console.log("kir", formData.workingHours);
+                  const dayData =
+                    formData.workingHours && formData.workingHours[day]
+                      ? formData.workingHours[day]
+                      : null;
+                  const displayHours =
+                    dayData && dayData.enabled
+                      ? `${dayData.start} - ${dayData.end}`
+                      : "Closed";
+                  return (
+                    <div key={day}>
+                      <span className="mr-14">{day}</span>
+                      <span>{displayHours}</span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
             <div>
               <div className="flex justify-between">
                 <span>Geographical Coverage</span>
-                <IconButton>
+                <IconButton disabled>
                   <Edit />
                 </IconButton>
               </div>
               <div className="border rounded-md border-gray-600 p-3 flex flex-col gap-3">
-                <ul>
-                  <li>test</li>
-                  <li>test</li>
-                  <li>test</li>
-                  <li>test</li>
-                </ul>
+                {geoData.length > 0 && (
+                  <ul>
+                    {geoData.map((item: any) => (
+                      <li key={item.id}>{item.title}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
           </div>
@@ -287,19 +323,34 @@ const Step4 = () => {
         <div className="w-full mt-5">
           <FormControlLabel
             required
-            control={<Checkbox />}
+            control={
+              <Checkbox
+                checked={termsChecked}
+                onChange={(e) => setTermsChecked(e.target.checked)}
+              />
+            }
             label="I have read and agree the website terms & conditions"
           />
           <FormControlLabel
             required
-            control={<Checkbox />}
+            control={
+              <Checkbox
+                checked={privacyChecked}
+                onChange={(e) => setPrivacyChecked(e.target.checked)}
+              />
+            }
             label="I have read and agree the website privacy policy"
           />
           <div className="flex gap-4 mt-5">
             <Button type="button" variant="outlined" onClick={() => backStep()}>
               <ArrowBack />
             </Button>
-            <Button type="submit" variant="contained" color="secondary">
+            <Button
+              type="button"
+              variant="contained"
+              color="secondary"
+              disabled={!(termsChecked && privacyChecked)}
+            >
               Confirm
             </Button>
           </div>

@@ -18,10 +18,20 @@ import { form1Schema } from "@/modules/auth/validation/validationSchemasRegister
 import useCompanyRegisterForms from "@/modules/auth/store/CompanyRegisterForms";
 import { IBrokerRegisterForm } from "@/modules/auth/interfaces/IBrokerRegisterForm";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
+import useSWR from "swr";
+
+const sociaNetworksList = [
+  { id: "1", title: "facebook" },
+  { id: "2", title: "instagram" },
+];
 
 const Step1 = () => {
   const [preview, setPreview] = useState<string>("");
   const { formData, setFormData, nextStep } = useCompanyRegisterForms();
+
+  // const { data: sociaNetworksList } = useSWR("getsociaNetworks", (url) =>
+  //   HttpClient.getInstance().fetcher(url)
+  // );
 
   const [socialMediaLinks, setSocialMediaLinks] = useState([
     { platform: "", id: "" },
@@ -87,7 +97,7 @@ const Step1 = () => {
   const onSubmit = (data: any) => {
     data.socialNetworks = socialMediaLinks;
     setFormData(data);
-    console.log('sag',formData)
+    console.log("sag", formData);
     nextStep();
   };
 
@@ -284,11 +294,13 @@ const Step1 = () => {
                       handleSocialMediaChange(index, "platform", e.target.value)
                     }
                   >
-                    <MenuItem value="Instagram">Instagram</MenuItem>
-                    <MenuItem value="Linkedin">Linkedin</MenuItem>
-                    <MenuItem value="X">X</MenuItem>
-                    <MenuItem value="Telegram">Telegram</MenuItem>
-                    <MenuItem value="Facebook">Facebook</MenuItem>
+                    {sociaNetworksList.map((item: any) => {
+                      return (
+                        <MenuItem value={item.id} key={item.id}>
+                          {item.title}
+                        </MenuItem>
+                      );
+                    })}
                   </Select>
                 </FormControl>
                 <TextField
