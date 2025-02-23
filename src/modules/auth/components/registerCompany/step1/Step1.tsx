@@ -23,6 +23,30 @@ const Step1 = () => {
   const [preview, setPreview] = useState<string>("");
   const { formData, setFormData, nextStep } = useCompanyRegisterForms();
 
+  const [socialMediaLinks, setSocialMediaLinks] = useState([
+    { platform: "", id: "" },
+  ]);
+
+  const handleAddSocialMediaLink = () => {
+    setSocialMediaLinks([...socialMediaLinks, { platform: "", id: "" }]);
+  };
+
+  const handleRemoveSocialMediaLink = (index: number) => {
+    const newLinks = socialMediaLinks.filter((_, i) => i !== index);
+    setSocialMediaLinks(newLinks);
+  };
+
+  const handleSocialMediaChange = (
+    index: number,
+    field: string,
+    value: string
+  ) => {
+    const newLinks = socialMediaLinks.map((link, i) =>
+      i === index ? { ...link, [field]: value } : link
+    );
+    setSocialMediaLinks(newLinks);
+  };
+
   const {
     register,
     handleSubmit,
@@ -243,22 +267,53 @@ const Step1 = () => {
           </div>
           <div className="mt-12 flex flex-col gap-4">
             <h3>Website / Social Media Address</h3>
-            <div className="flex gap-4 ">
-              <FormControl fullWidth>
-                <InputLabel id="select-id">Select</InputLabel>
-                <Select labelId="select-id" id="slect-link" label="Select">
-                  <MenuItem value="Instagram">Instagram</MenuItem>
-                  <MenuItem value="Linkedin">Linkedin</MenuItem>
-                  <MenuItem value="X">X</MenuItem>
-                  <MenuItem value="Telegram">Telegram</MenuItem>
-                  <MenuItem value="Facebook">Facebook</MenuItem>
-                </Select>
-              </FormControl>
-              <TextField fullWidth label="ID" />
-              <Button variant="contained" color="secondary">
-                Save
-              </Button>
-            </div>
+            {socialMediaLinks.map((link, index) => (
+              <div key={index} className="flex gap-4">
+                <FormControl fullWidth>
+                  <InputLabel id={`select-id-${index}`}>Select</InputLabel>
+                  <Select
+                    labelId={`select-id-${index}`}
+                    id={`select-link-${index}`}
+                    label="Select"
+                    value={link.platform}
+                    onChange={(e) =>
+                      handleSocialMediaChange(index, "platform", e.target.value)
+                    }
+                  >
+                    <MenuItem value="1">Instagram</MenuItem>
+                    <MenuItem value="2">Linkedin</MenuItem>
+                    <MenuItem value="3">X</MenuItem>
+                    <MenuItem value="4">Telegram</MenuItem>
+                    <MenuItem value="5">Facebook</MenuItem>
+                  </Select>
+                </FormControl>
+                <TextField
+                  fullWidth
+                  label="ID"
+                  value={link.id}
+                  onChange={(e) =>
+                    handleSocialMediaChange(index, "id", e.target.value)
+                  }
+                />
+                {index === socialMediaLinks.length - 1 ? (
+                  <Button
+                    variant="contained"
+                    color="secondary"
+                    onClick={handleAddSocialMediaLink}
+                  >
+                    Add
+                  </Button>
+                ) : (
+                  <Button
+                    variant="contained"
+                    color="secondary"
+                    onClick={() => handleRemoveSocialMediaLink(index)}
+                  >
+                    Delete
+                  </Button>
+                )}
+              </div>
+            ))}
           </div>
           <div className="w-full text-right mt-5">
             <Button type="submit" variant="contained" disabled={!isValid}>

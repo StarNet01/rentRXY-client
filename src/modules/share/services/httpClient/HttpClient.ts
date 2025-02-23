@@ -83,4 +83,13 @@ export default class HttpClient {
   ): Promise<R> {
     return this.instance.delete(endpoint, config);
   }
+
+  fetcher = async (url: string) => {
+    try {
+      const response = await this.get(url);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  };
 }
