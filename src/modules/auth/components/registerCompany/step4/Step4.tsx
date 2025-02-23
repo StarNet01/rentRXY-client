@@ -35,7 +35,7 @@ const daysOfWeek = [
 ];
 
 const Step4 = () => {
-  const { formData, backStep } = useCompanyRegisterForms();
+  const { formData, backStep, goToStep } = useCompanyRegisterForms();
   const [termsChecked, setTermsChecked] = useState(false);
   const [privacyChecked, setPrivacyChecked] = useState(false);
   const [preview, setPreview] = useState<string>("");
@@ -71,6 +71,39 @@ const Step4 = () => {
     console.log("formData", formData);
   }, [formData]);
 
+  const confirm = () => {
+    HttpClient.getInstance()
+      .post("companies", {
+        firstName: formData.firstName,
+        lastName: formData.lastName,
+        companyName: formData.companyName,
+        tradeLicenseNumber: formData.tradeLicenseNumber,
+        companyLicenseImageID: formData.companyLicenseImageID,
+        companyAddress: formData.companyAddress,
+        companyCity: formData.companyCity,
+        companyPostalCode: formData.companyPostalCode,
+        email: formData.email,
+        phoneNumber: formData.phoneNumber,
+        numberOfVehicles: formData.numberOfVehicles,
+        VATNumber: formData.VATNumber,
+        logoImgID: formData.logo,
+
+        vehiclesCategoresID: formData.vehiclesCategoresID,
+        sociaNetworks: formData.socialNetworks,
+        workingHours: formData.workingHours,
+        geographicalCoverage: formData.geographicalCoverage,
+      })
+      .then((res: any) => {
+        if (res.data.id) {
+          localStorage.setItem("registerCompanyID", res.data.id);
+          router.push("register/verifyCode");
+        }
+      })
+      .catch((e) => {
+        console.error("error", e);
+      });
+  };
+
   return (
     <>
       <form>
@@ -95,7 +128,7 @@ const Step4 = () => {
             InputProps={{
               endAdornment: (
                 <InputAdornment position="end">
-                  <IconButton disabled>
+                  <IconButton onClick={() => goToStep(0)}>
                     <Edit />
                   </IconButton>
                 </InputAdornment>
@@ -111,7 +144,7 @@ const Step4 = () => {
             InputProps={{
               endAdornment: (
                 <InputAdornment position="end">
-                  <IconButton disabled>
+                  <IconButton onClick={() => goToStep(0)}>
                     <Edit />
                   </IconButton>
                 </InputAdornment>
@@ -127,6 +160,15 @@ const Step4 = () => {
             variant="outlined"
             disabled
             value={formData.companyAddress || ""}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton onClick={() => goToStep(0)}>
+                    <Edit />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
           />
           <div className="flex justify-between gap-16 mt-4">
             <TextField
@@ -136,6 +178,15 @@ const Step4 = () => {
               variant="outlined"
               disabled
               value={formData.companyCity || ""}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={() => goToStep(0)}>
+                      <Edit />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
             />
             <TextField
               label="Postal Code"
@@ -144,6 +195,15 @@ const Step4 = () => {
               variant="outlined"
               disabled
               value={formData.companyPostalCode || ""}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton onClick={() => goToStep(0)}>
+                      <Edit />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              }}
             />
           </div>
         </div>
@@ -159,7 +219,7 @@ const Step4 = () => {
             InputProps={{
               endAdornment: (
                 <InputAdornment position="end">
-                  <IconButton disabled>
+                  <IconButton onClick={() => goToStep(0)}>
                     <Edit />
                   </IconButton>
                 </InputAdornment>
@@ -179,7 +239,7 @@ const Step4 = () => {
                 ),
                 endAdornment: (
                   <InputAdornment position="end">
-                    <IconButton disabled>
+                    <IconButton onClick={() => goToStep(0)}>
                       <Edit />
                     </IconButton>
                   </InputAdornment>
@@ -203,12 +263,16 @@ const Step4 = () => {
                     icon = null;
                   }
                   return (
-                    <IconButton key={index} color="primary" disabled>
+                    <IconButton
+                      key={index}
+                      color="primary"
+                      onClick={() => goToStep(0)}
+                    >
                       {icon}
                     </IconButton>
                   );
                 })}
-                <IconButton className="ml-3" disabled>
+                <IconButton className="ml-3" onClick={() => goToStep(0)}>
                   <Edit />
                 </IconButton>
               </div>
@@ -220,6 +284,15 @@ const Step4 = () => {
                   disabled
                   value={formData.website}
                   sx={{ marginTop: "1rem" }}
+                  InputProps={{
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton onClick={() => goToStep(0)}>
+                          <Edit />
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }}
                 />
               )}
             </div>
@@ -242,7 +315,7 @@ const Step4 = () => {
               ? formData.numberOfVehicles
               : "0"}
           </Typography>
-          <IconButton disabled>
+          <IconButton onClick={() => goToStep(1)}>
             <Edit />
           </IconButton>
           {vehiclesCategoresData && (
@@ -264,7 +337,7 @@ const Step4 = () => {
               InputProps={{
                 endAdornment: (
                   <InputAdornment position="end">
-                    <IconButton disabled>
+                    <IconButton onClick={() => goToStep(1)}>
                       <Edit />
                     </IconButton>
                   </InputAdornment>
@@ -276,13 +349,12 @@ const Step4 = () => {
             <div>
               <div className="flex justify-between">
                 <span>Available Hours</span>
-                <IconButton disabled>
+                <IconButton onClick={() => goToStep(2)}>
                   <Edit />
                 </IconButton>
               </div>
               <div className="border rounded-md border-gray-600 p-3 flex flex-col gap-3">
                 {daysOfWeek.map((day) => {
-                  console.log("kir", formData.workingHours);
                   const dayData =
                     formData.workingHours && formData.workingHours[day]
                       ? formData.workingHours[day]
@@ -303,7 +375,7 @@ const Step4 = () => {
             <div>
               <div className="flex justify-between">
                 <span>Geographical Coverage</span>
-                <IconButton disabled>
+                <IconButton onClick={() => goToStep(2)}>
                   <Edit />
                 </IconButton>
               </div>
@@ -349,6 +421,7 @@ const Step4 = () => {
               type="button"
               variant="contained"
               color="secondary"
+              onClick={() => confirm()}
               disabled={!(termsChecked && privacyChecked)}
             >
               Confirm
