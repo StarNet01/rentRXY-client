@@ -1,14 +1,14 @@
 import { create } from "zustand";
 
 const useCompanyRegisterForms = create<any>((set) => ({
-  step1Level: 0,
+  step1Level: 2,
   step2Level: -1,
   formData: {
     firstName: "",
     lastName: "",
     companyName: "",
     tradeLicenseNumber: "",
-    companyLicenseImage: "",
+    companyLicenseImageID: "",
     companyAddress: "",
     companyCity: "",
     companyPostalCode: "",
@@ -22,8 +22,8 @@ const useCompanyRegisterForms = create<any>((set) => ({
     WorkingHour: [],
     geographicalCoverage: [],
   },
-  nextStep: () => set((state: any) => ({ step: state.step + 1 })),
-  backStep: () => set((state: any) => ({ step: state.step - 1 })),
+  nextStep: () => set((state: any) => ({ step1Level: state.step1Level + 1 })),
+  backStep: () => set((state: any) => ({ step1Level: state.step1Level - 1 })),
   setFormData: (data: any) =>
     set((state: any) => ({
       formData: {

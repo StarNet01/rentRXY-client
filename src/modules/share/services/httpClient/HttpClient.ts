@@ -86,7 +86,7 @@ export default class HttpClient {
 
   fetcher = async (url: string) => {
     try {
-      const response = await this.get(url);
+      const response = await this.get<any>(url);
       return response.data;
     } catch (error) {
       throw error;
