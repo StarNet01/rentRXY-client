@@ -10,6 +10,9 @@ import {
   BarElement,
   Tooltip,
 } from "chart.js";
+import useSWR from "swr";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
+import { Grid2 } from "@mui/material";
 
 ChartJS.register(
   LineElement,
@@ -22,31 +25,46 @@ ChartJS.register(
 );
 
 export const TopBoxReview = () => {
+  const { data: summaryData, isLoading } = useSWR("adminsummary", (url) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+  if (isLoading) return <></>;
   return (
     <>
-      <div className="bg-[#F1F2F3] border rounded-3xl p-5 border-[#A0A0A0] flex flex-col gap-2">
-        <span>revenue</span>
-        <div className="flex items-end gap-1">
-          <span>12</span>
-          <ArrowCircleUpIcon color="success" />
-          <span className="text-[#20CF10]">25%</span>
-          <LineChart />
-        </div>
-        <span>Compared to last Month</span>
-      </div>
+      <Grid2 container rowSpacing={1} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
+        {summaryData.map((item: any, i: number) => (
+          <Grid2 size={3} key={i}>
+            <div className="bg-[#F1F2F3] border rounded-3xl p-5 border-[#A0A0A0] flex flex-col gap-2">
+              <span>{item.title}</span>
+              <div className="flex items-end gap-1">
+                <span>{item.number}</span>
+
+                <ArrowCircleUpIcon color={item.isUp ? "success" : "error"} />
+                <span
+                  className={item.isUp ? "text-[#20CF10]" : "text-[#CF0506]"}
+                >
+                  {item.percentage}%
+                </span>
+                <LineChart isUp={item.isUp} chartData={item.chartData} />
+              </div>
+              <span>Compared to last {item.unit}</span>
+            </div>
+          </Grid2>
+        ))}
+      </Grid2>
     </>
   );
 };
 
-const LineChart = () => {
+const LineChart = ({ isUp, chartData }: any) => {
   const data = {
     labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
     datasets: [
       {
         label: "Sales",
-        data: [10, 20, 15, 25, 30, 35],
-        borderColor: "#20CF10",
-        backgroundColor: "#20CF1033",
+        data: chartData,
+        borderColor: isUp ? "#20CF10" : "#CF0506",
+        backgroundColor: isUp ? "#20CF1033" : "#CF050633",
         fill: "start",
         tension: 0.4,
         borderWidth: 3,

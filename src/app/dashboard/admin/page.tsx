@@ -1,6 +1,7 @@
 "use client";
 import { TopBoxReview } from "@/modules/dashboard/admin/components/TopBoxReview";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 import { Divider, Grid2 } from "@mui/material";
 import {
   Chart as ChartJS,
@@ -12,7 +13,9 @@ import {
   BarElement,
   Tooltip,
 } from "chart.js";
+import { useState } from "react";
 import { Bar, Line } from "react-chartjs-2";
+import useSWR from "swr";
 
 ChartJS.register(
   LineElement,
@@ -25,60 +28,137 @@ ChartJS.register(
 );
 
 const page = () => {
+  const [isMonthly, setIsMonthly] = useState(true);
+  const {
+    data: HorizontalBarChartData,
+    isLoading: isLoadingHorizontalBarChartData,
+  } = useSWR("getpackagechart", (url) => HttpClient.getInstance().fetcher(url));
+
+  const { data: MonthlyChartData, isLoading: isLoadingMonthlyChartData } =
+    useSWR(
+      `getvehiclechart?type=${isMonthly ? "month" : "day"}`,
+      (url: string) => HttpClient.getInstance().fetcher(url)
+    );
+
+  const {
+    data: getvehiclecategorycountData,
+    isLoading: isLoadingGetvehiclecategorycount,
+  } = useSWR("getvehiclecategorycount", (url: string) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+  const {
+    data: getsuccessfulreservationsData,
+    isLoading: isLoadingGetsuccessfulreservations,
+  } = useSWR("getvehiclecategorycount", (url: string) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+
   return (
     <>
       <DashboardLayout panelType="admin">
-        <Grid2 container rowSpacing={1} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
-          <Grid2 size={3}>
-            <TopBoxReview />
-          </Grid2>
-          <Grid2 size={3}>
-            <TopBoxReview />
-          </Grid2>
-          <Grid2 size={3}>
-            <TopBoxReview />
-          </Grid2>
-          <Grid2 size={3}>
-            <TopBoxReview />
-          </Grid2>
-        </Grid2>
+        <TopBoxReview />
         <div className="flex my-5">
           <div className="w-3/6 mt-5">
-            <HorizontalBarChart />
+            {!isLoadingHorizontalBarChartData && (
+              <HorizontalBarChart
+                HorizontalBarChartData={HorizontalBarChartData.data}
+                HorizontalBarChartLebels={HorizontalBarChartData.labels}
+              />
+            )}
           </div>
         </div>
         <Divider />
-        <div className="flex justify-between items-center">
-          <div className="w-1/2">
-            <MonthlyChart />
+        {!isLoadingMonthlyChartData && (
+          <>
+            <div className="flex justify-between items-center">
+              <div className="w-2/12 flex flex-col gap-3 items-start justify-start h-full">
+                <h2
+                  className={isMonthly ? "font-bold" : "cursor-pointer"}
+                  onClick={() => setIsMonthly(true)}
+                >
+                  <svg
+                    className={
+                      !isMonthly
+                        ? "hidden"
+                        : "w-6 h-6 text-gray-800 inline-block"
+                    }
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M10.271 5.575C8.967 4.501 7 5.43 7 7.12v9.762c0 1.69 1.967 2.618 3.271 1.544l5.927-4.881a2 2 0 0 0 0-3.088l-5.927-4.88Z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  Monthly chart
+                </h2>
+                <h2
+                  className={!isMonthly ? "font-bold" : "cursor-pointer"}
+                  onClick={() => setIsMonthly(false)}
+                >
+                  <svg
+                    className={
+                      isMonthly
+                        ? "hidden"
+                        : "w-6 h-6 text-gray-800 inline-block"
+                    }
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M10.271 5.575C8.967 4.501 7 5.43 7 7.12v9.762c0 1.69 1.967 2.618 3.271 1.544l5.927-4.881a2 2 0 0 0 0-3.088l-5.927-4.88Z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  Daily Chart
+                </h2>
+              </div>
+              <div className="w-7/12">
+                <MonthlyChart
+                  MonthlyChartData={MonthlyChartData}
+                  isMonthly={isMonthly}
+                />
+              </div>
+              {!isLoadingGetvehiclecategorycount && (
+                <Grid2 container spacing={2} className="w-3/12">
+                  {getvehiclecategorycountData.map((item: any, i: number) => (
+                    <Grid2
+                      size={6}
+                      textAlign={i % 2 == 0 ? "right" : "left"}
+                      key={i}
+                    >
+                      <SummeryCar data={item} />
+                    </Grid2>
+                  ))}
+                </Grid2>
+              )}
+            </div>
+          </>
+        )}
+        {!isLoadingGetsuccessfulreservations && (
+          <div>
+            <h1>Successful Reserves</h1>
+            <div className="relative overflow-x-auto mt-5">
+              <table className="w-full text-sm text-left rtl:text-right text-gray-500 ">
+                <tbody>
+                  {getsuccessfulreservationsData.map((item: any, i: number) => (
+                    <RowItem data={item} key={i} />
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <Grid2 container spacing={2} className="w-1/2">
-            <Grid2 size={6} textAlign="right">
-              <SummeryCar />
-            </Grid2>
-            <Grid2 size={6}>
-              <SummeryCar />
-            </Grid2>
-            <Grid2 size={6} textAlign="right">
-              <SummeryCar />
-            </Grid2>
-            <Grid2 size={6}>
-              <SummeryCar />
-            </Grid2>
-          </Grid2>
-        </div>
-        <div>
-          <h1>Successful Reserves</h1>
-          <div className="relative overflow-x-auto mt-5">
-            <table className="w-full text-sm text-left rtl:text-right text-gray-500 ">
-              <tbody>
-                <RowItem />
-                <RowItem />
-                <RowItem />
-              </tbody>
-            </table>
-          </div>
-        </div>
+        )}
       </DashboardLayout>
     </>
   );
@@ -86,23 +166,16 @@ const page = () => {
 
 export default page;
 
-
-
-
-
-const HorizontalBarChart = () => {
+const HorizontalBarChart = ({
+  HorizontalBarChartData,
+  HorizontalBarChartLebels,
+}: any) => {
   const data = {
-    labels: [
-      "Standard Package",
-      "Premium Package",
-      "VIP Package",
-      "Yearly",
-      "3 Months Free",
-    ],
+    labels: HorizontalBarChartLebels,
     datasets: [
       {
         label: "Subscription Packages",
-        data: [27, 11, 19, 7, 64],
+        data: HorizontalBarChartData,
         backgroundColor: [
           "#2BDFD2",
           "#F70008",
@@ -159,51 +232,45 @@ const HorizontalBarChart = () => {
   );
 };
 
-const MonthlyChart = () => {
+const MonthlyChart = ({ MonthlyChartData, isMonthly }: any) => {
   const data = {
-    labels: [
-      "Jan",
-      "Feb",
-      "Mar",
-      "Apr",
-      "May",
-      "Jun",
-      "Jul",
-      "Aug",
-      "Sep",
-      "Oct",
-      "Nov",
-      "Dec",
-    ],
+    labels: isMonthly
+      ? [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ]
+      : ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"],
     datasets: [
-      {
-        label: "Business",
-        data: [30, 25, 40, 35, 50, 55, 60, 45, 60, 70, 80, 90],
-        borderColor: "#059344",
-        tension: 0,
-        fill: false,
-      },
-      {
-        label: "Economy",
-        data: [40, 45, 50, 55, 45, 60, 75, 85, 95, 80, 70, 60],
-        borderColor: "#EC004F",
-        tension: 0,
-        fill: false,
-      },
-      {
-        label: "Luxury",
-        data: [25, 35, 55, 60, 65, 75, 85, 95, 100, 95, 80, 70],
-        borderColor: "#14A2F7",
-        tension: 0,
-        fill: false,
-      },
-      {
-        label: "Supercar",
-        data: [60, 50, 40, 30, 20, 30, 50, 70, 90, 110, 130, 150],
-        borderColor: "#F98E10",
-        tension: 0,
-        fill: false,
-      },
+      ...MonthlyChartData.map((item: any, i: number) => {
+        return {
+          label: item.label,
+          data: item.data,
+          borderColor: () => {
+            switch (i) {
+              case 1:
+                return "#059344";
+              case 2:
+                return "#EC004F";
+              case 3:
+                return "#14A2F7";
+              case 4:
+                return "#F98E10";
+            }
+          },
+          tension: 0,
+          fill: false,
+        };
+      }),
     ],
   };
 
@@ -238,23 +305,23 @@ const MonthlyChart = () => {
   return <Line data={data} options={options} />;
 };
 
-const SummeryCar = () => {
+const SummeryCar = ({ data }: any) => {
   return (
     <>
       <div className="bg-[#F0F2F6] rounded-3xl text-center p-5 max-w-[100px] inline-block">
-        <h1 className="font-bold">Business</h1>
-        <h1 className="text-[#8313B2] font-bold text-[32px]">81</h1>
-        <h1>Total Cars</h1>
+        <h1 className="font-bold">{data.title}</h1>
+        <h1 className="text-[#8313B2] font-bold text-[32px]">{data.count}</h1>
+        <h1 className="text-nowrap">Total Cars</h1>
       </div>
     </>
   );
 };
 
-const RowItem = () => {
+const RowItem = ({ data }: any) => {
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
-        <td className="px-6 py-4">02/12/2025</td>
+        <td className="px-6 py-4">{}</td>
         <td className="px-6 py-4">Dave watson</td>
         <td className="px-6 py-4">Mersedes Gclass</td>
         <td className="px-6 py-4">Supercar</td>
