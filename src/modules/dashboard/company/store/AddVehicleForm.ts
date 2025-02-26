@@ -10,7 +10,7 @@ export interface IAddVehicleStore {
 }
 
 const useAddVehicleFormStore = create<IAddVehicleStore>((set) => ({
-  step: 5,
+  step: 1,
   formData: {
     firstName: "",
     lastName: "",

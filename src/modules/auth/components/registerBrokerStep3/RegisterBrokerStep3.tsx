@@ -54,8 +54,14 @@ const RegisterBrokerStep3 = () => {
   const onSubmit = async () => {
     try {
       console.log(formData);
+      const formattedData = {
+        ...formData,
+        refrenceCompany: formData.refrenceCompany.map((ref: any) => ({
+          company_id: ref.id,
+        })),
+      };
       HttpClient.getInstance()
-        .post("brokers", formData)
+        .post("brokers", formattedData)
         .then((res: any) => {
           if (res.data.success) {
             router.push("verifyCode");
