@@ -12,11 +12,11 @@ export default function BrokerRegister() {
 
   const renderStep = (step: number) => {
     switch (step) {
-      case 1:
+      case 0:
         return <RegisterBrokerStep1 />;
-      case 2:
+      case 1:
         return <RegisterBrokerStep2 />;
-      case 3:
+      case 2:
         return <RegisterBrokerStep3 />;
     }
   };

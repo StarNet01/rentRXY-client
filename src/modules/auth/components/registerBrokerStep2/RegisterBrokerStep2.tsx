@@ -74,7 +74,6 @@ const RegisterBrokerStep2 = () => {
             onComplete={function (status: boolean): void {
               throw new Error("Function not implemented.");
             }}
-            showCrop={false}
           />
         </div>
         <div className="mt-3">

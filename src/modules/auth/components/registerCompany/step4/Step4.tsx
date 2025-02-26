@@ -94,9 +94,8 @@ const Step4 = () => {
         geographicalCoverage: formData.geographicalCoverage,
       })
       .then((res: any) => {
-        if (res.data.id) {
-          localStorage.setItem("registerCompanyID", res.data.id);
-          router.push("register/verifyCode");
+        if (res.data.success) {
+          router.push("verifyCode");
         }
       })
       .catch((e) => {

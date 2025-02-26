@@ -7,7 +7,7 @@ export interface IBrokerRegisterForm {
   emiratesID: string;
   email: string;
   phoneNumber: string;
-  sociaNetworks: ISocialNetwork[];
+  socialNetworks: ISocialNetwork[];
   logo: string;
   refrenceCompany: IReferenceCompany[];
 }

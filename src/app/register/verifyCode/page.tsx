@@ -6,6 +6,7 @@ import InputVerificationCode from "@/modules/share/components/inputVerificationC
 import Typography from "@mui/material/Typography";
 import { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
 const resendCodeMinutesInSeconds = 3; // 2 minutes in seconds
 
@@ -17,6 +18,17 @@ export default function VerifyCode() {
     resendCodeMinutesInSeconds
   );
   const [resendPhoneVisible, setResendPhoneVisible] = useState(false);
+
+  useEffect(() => {
+    HttpClient.getInstance().post("verify", {
+      type: "phone",
+      contact: "09123456789",
+    });
+    HttpClient.getInstance().post("verify", {
+      type: "email",
+      contact: "teset@test547658.com",
+    });
+  }, []);
 
   useEffect(() => {
     if (timeLeft > 0) {

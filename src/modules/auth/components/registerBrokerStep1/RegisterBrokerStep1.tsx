@@ -2,10 +2,13 @@ import { AddPhotoAlternateOutlined } from "@mui/icons-material";
 import {
   Button,
   FormControl,
+  FormControlLabel,
   IconButton,
   InputAdornment,
   InputLabel,
   MenuItem,
+  Radio,
+  RadioGroup,
   Select,
   TextField,
   Typography,
@@ -14,12 +17,46 @@ import useBrokerRegisterFormStore from "../../store/BrokerRegisterForms";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { form1Schema } from "../../validation/validationSchemasRegisterBroker";
 import { useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { Key, useEffect, useState } from "react";
 import { IBrokerRegisterForm } from "../../interfaces/IBrokerRegisterForm";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
+
+const sociaNetworksList = [
+  { id: "1", title: "facebook" },
+  { id: "2", title: "instagram" },
+];
 
 const RegisterBrokerStep1 = () => {
+  const [idType, setIdType] = useState("emirates"); // 'emirates' or 'passport'
   const [preview, setPreview] = useState<string>("");
-  const { formData, setFormData , nextStep } = useBrokerRegisterFormStore();
+  const { formData, setFormData, nextStep } = useBrokerRegisterFormStore();
+  const [socialMediaLinks, setSocialMediaLinks] = useState<any>([
+    { platform: "", id: "" },
+  ]);
+
+  // const { data: sociaNetworksList } = useSWR("getsociaNetworks", (url) =>
+  //   HttpClient.getInstance().fetcher(url)
+  // );
+
+  const handleAddSocialMediaLink = () => {
+    setSocialMediaLinks([...socialMediaLinks, { platform: "", id: "" }]);
+  };
+
+  const handleRemoveSocialMediaLink = (index: number) => {
+    const newLinks = socialMediaLinks.filter((_: any, i: number) => i !== index);
+    setSocialMediaLinks(newLinks);
+  };
+
+  const handleSocialMediaChange = (
+    index: number,
+    field: string,
+    value: string
+  ) => {
+    const newLinks = socialMediaLinks.map((link: any, i: number) =>
+      i === index ? { ...link, [field]: value } : link
+    );
+    setSocialMediaLinks(newLinks);
+  };
 
   const {
     register,
@@ -30,27 +67,31 @@ const RegisterBrokerStep1 = () => {
     resolver: yupResolver(form1Schema),
   });
 
-  useEffect(() => {
-    // Set form values from store data
-    for (const key in formData) {
-      setValue(
-        key as keyof IBrokerRegisterForm as any,
-        formData[key as keyof IBrokerRegisterForm],
-        { shouldValidate: true }
-      );
-      if (
-        key === "officialImage" &&
-        formData[key as keyof IBrokerRegisterForm]
-      ) {
-        const officialImage = formData[key as keyof IBrokerRegisterForm];
-        if (officialImage instanceof File) {
-          setPreview(URL.createObjectURL(officialImage));
-        } else if (typeof officialImage === "string") {
-          setPreview(officialImage);
+   useEffect(() => {
+      // Set form values from store data
+      for (const key in formData) {
+        setValue(
+          key as keyof IBrokerRegisterForm as any,
+          formData[key as keyof IBrokerRegisterForm],
+          { shouldValidate: true }
+        );
+        if (
+          key === "officialImage" &&
+          formData[key as keyof IBrokerRegisterForm]
+        ) {
+          const officialImage =
+            formData[key as keyof IBrokerRegisterForm];
+          HttpClient.getInstance()
+            .get(`/attachments/${officialImage}`)
+            .then((res: any) => {
+              setPreview(`data:${res.data.file_type};base64,${res.data.base64}`);
+            });
         }
       }
-    }
-  }, [formData, setValue]);
+      if (formData.socialNetworks) {
+        setSocialMediaLinks(formData.socialNetworks);
+      }
+    }, [formData, setValue]);
 
   const onSubmit = (data: any) => {
     // TODO type
@@ -73,6 +114,10 @@ const RegisterBrokerStep1 = () => {
     <>
       <form onSubmit={handleSubmit(onSubmit)}>
         <h1 className="text-black text-3xl font-bold">Broker</h1>
+        <Typography variant="caption" color="gray">
+          *Full Name as Per the{" "}
+          {idType === "emirates" ? "Emirates ID" : "Passport"}
+        </Typography>
         <div className="flex gap-6 mt-3">
           <TextField
             label="First Name"
@@ -102,18 +147,32 @@ const RegisterBrokerStep1 = () => {
           />
         </div>
         <div className="flex flex-col gap-1 mt-6">
-          <Typography variant="caption" color="gray">
-            *Full Name as Per the Official ID
-          </Typography>
+          <h3>Identification</h3>
+          <RadioGroup
+            row
+            value={idType}
+            onChange={(e: any) => setIdType(e.target.value)}
+          >
+            <FormControlLabel
+              value="emirates"
+              control={<Radio />}
+              label="Emirates ID"
+            />
+            <FormControlLabel
+              value="passport"
+              control={<Radio />}
+              label="Passport Number"
+            />
+          </RadioGroup>
           <div className="flex gap-4">
             <TextField
-              label="Official ID"
+              label={idType === "emirates" ? "Emirates ID" : "Passport Number"}
               required
               fullWidth
               variant="outlined"
-              {...register("emiratesID")}
-              error={!!errors.emiratesID}
-              helperText={errors.emiratesID && errors.emiratesID.message}
+              {...register("officialID")}
+              error={!!errors.officialID}
+              helperText={errors.officialID && errors.officialID.message}
             />
             <IconButton
               className="flex flex-col hover:rounded"
@@ -155,18 +214,6 @@ const RegisterBrokerStep1 = () => {
             </div>
           )}
         </div>
-        <div>
-          <h3>Identification</h3>
-          <TextField
-            label="Emirates ID"
-            required
-            fullWidth
-            variant="outlined"
-            {...register("officialID")}
-            error={!!errors.officialID}
-            helperText={errors.officialID && errors.officialID.message}
-          />
-        </div>
         <div className="mt-6 flex flex-col gap-4">
           <h3>Contact Info</h3>
           <TextField
@@ -194,24 +241,57 @@ const RegisterBrokerStep1 = () => {
             }}
           />
         </div>
-        <div className="mt-6 flex flex-col gap-4">
+        <div className="mt-12 flex flex-col gap-4">
           <h3>Website / Social Media Address</h3>
-          <div className="flex gap-4">
-            <FormControl fullWidth>
-              <InputLabel id="select-id">Select</InputLabel>
-              <Select labelId="select-id" id="slect-link" label="Select">
-                <MenuItem value="Instagram">Instagram</MenuItem>
-                <MenuItem value="Linkedin">Linkedin</MenuItem>
-                <MenuItem value="X">X</MenuItem>
-                <MenuItem value="Telegram">Telegram</MenuItem>
-                <MenuItem value="Facebook">Facebook</MenuItem>
-              </Select>
-            </FormControl>
-            <TextField fullWidth label="ID" />
-            <Button variant="contained" color="secondary">
-              Save
-            </Button>
-          </div>
+          {socialMediaLinks.map((link: { platform: any; id: any; }, index: any) => (
+            <div key={index} className="flex gap-4">
+              <FormControl fullWidth>
+                <InputLabel id={`select-id-${index}`}>Select</InputLabel>
+                <Select
+                  labelId={`select-id-${index}`}
+                  id={`select-link-${index}`}
+                  label="Select"
+                  value={link.platform}
+                  onChange={(e) =>
+                    handleSocialMediaChange(index, "platform", e.target.value)
+                  }
+                >
+                  {sociaNetworksList.map((item: any) => {
+                    return (
+                      <MenuItem value={item.id} key={item.id}>
+                        {item.title}
+                      </MenuItem>
+                    );
+                  })}
+                </Select>
+              </FormControl>
+              <TextField
+                fullWidth
+                label="ID"
+                value={link.id}
+                onChange={(e) =>
+                  handleSocialMediaChange(index, "id", e.target.value)
+                }
+              />
+              {index === socialMediaLinks.length - 1 ? (
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  onClick={handleAddSocialMediaLink}
+                >
+                  Add
+                </Button>
+              ) : (
+                <Button
+                  variant="contained"
+                  color="secondary"
+                  onClick={() => handleRemoveSocialMediaLink(index)}
+                >
+                  Delete
+                </Button>
+              )}
+            </div>
+          ))}
         </div>
         <div className="w-full text-right mt-5">
           <Button type="submit" variant="contained" disabled={!isValid}>
