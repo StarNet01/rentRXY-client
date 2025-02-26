@@ -27,23 +27,115 @@ const sociaNetworksList = [
 ];
 
 const RegisterBrokerStep1 = () => {
-  const [idType, setIdType] = useState("emirates"); // 'emirates' or 'passport'
+  const [idType, setIdType] = useState("emirates");
   const [preview, setPreview] = useState<string>("");
   const { formData, setFormData, nextStep } = useBrokerRegisterFormStore();
-  const [socialMediaLinks, setSocialMediaLinks] = useState<any>([
-    { platform: "", id: "" },
+  const [socialMediaLinks, setSocialMediaLinks] = useState<any[]>([
+    { platform: "", url: "" },
   ]);
 
-  // const { data: sociaNetworksList } = useSWR("getsociaNetworks", (url) =>
-  //   HttpClient.getInstance().fetcher(url)
-  // );
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors, isValid },
+  } = useForm({
+    mode: "all",
+    reValidateMode: "onChange",
+    resolver: yupResolver(form1Schema),
+    defaultValues: {
+      idType: "emirates",
+      ...formData,
+    },
+  });
+
+  const handleFileChange = (event: any) => {
+    const file = event.target.files[0];
+    if (file) {
+      const formData = new FormData();
+      formData.append("file", file);
+      HttpClient.getInstance()
+        .post("attachments", formData, {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        })
+        .then((res: any) => {
+          setValue("officialImage", res.data.uuid, {
+            shouldValidate: true,
+          });
+          setPreview(URL.createObjectURL(file));
+        })
+        .catch((error) => {
+          console.error("Error uploading file:", error);
+        });
+    }
+  };
+
+  const onSubmit = async (data: any) => {
+    try {
+      const formattedData = {
+        ...data,
+        socialNetworks: socialMediaLinks,
+        [idType === "emirates" ? "emiratesID" : "passport"]: data.officialID,
+      };
+
+      setFormData(formattedData);
+      nextStep();
+    } catch (error) {
+      console.error("Form submission error:", error);
+    }
+  };
+
+  useEffect(() => {
+    // Set form values from store data
+    for (const key in formData) {
+      setValue(
+        key as keyof IBrokerRegisterForm as any,
+        formData[key as keyof IBrokerRegisterForm],
+        { shouldValidate: true }
+      );
+
+      // Set idType from formData
+      if (formData.emiratesID) {
+        setIdType("emirates");
+      } else if (formData.passport) {
+        setIdType("passport");
+      }
+
+      if (
+        key === "officialImage" &&
+        formData[key as keyof IBrokerRegisterForm]
+      ) {
+        const officialImage = formData[key as keyof IBrokerRegisterForm];
+        HttpClient.getInstance()
+          .get(`/attachments/${officialImage}`)
+          .then((res: any) => {
+            if (res?.data?.base64) {
+              setPreview(
+                `data:${res.data.file_type};base64,${res.data.base64}`
+              );
+            }
+          })
+          .catch((error) => {
+            console.error("Error loading image:", error);
+          });
+      }
+    }
+    if (formData.socialNetworks?.length > 0) {
+      setSocialMediaLinks(formData.socialNetworks);
+    }
+  }, [formData, setValue]);
 
   const handleAddSocialMediaLink = () => {
-    setSocialMediaLinks([...socialMediaLinks, { platform: "", id: "" }]);
+    setSocialMediaLinks([...socialMediaLinks, { platform: "", url: "" }]);
   };
 
   const handleRemoveSocialMediaLink = (index: number) => {
-    const newLinks = socialMediaLinks.filter((_: any, i: number) => i !== index);
+    const newLinks = socialMediaLinks.filter(
+      (_: any, i: number) => i !== index
+    );
     setSocialMediaLinks(newLinks);
   };
 
@@ -52,62 +144,10 @@ const RegisterBrokerStep1 = () => {
     field: string,
     value: string
   ) => {
-    const newLinks = socialMediaLinks.map((link: any, i: number) =>
+    const newLinks = socialMediaLinks.map((link, i) =>
       i === index ? { ...link, [field]: value } : link
     );
     setSocialMediaLinks(newLinks);
-  };
-
-  const {
-    register,
-    handleSubmit,
-    setValue,
-    formState: { errors, isValid },
-  } = useForm({
-    resolver: yupResolver(form1Schema),
-  });
-
-   useEffect(() => {
-      // Set form values from store data
-      for (const key in formData) {
-        setValue(
-          key as keyof IBrokerRegisterForm as any,
-          formData[key as keyof IBrokerRegisterForm],
-          { shouldValidate: true }
-        );
-        if (
-          key === "officialImage" &&
-          formData[key as keyof IBrokerRegisterForm]
-        ) {
-          const officialImage =
-            formData[key as keyof IBrokerRegisterForm];
-          HttpClient.getInstance()
-            .get(`/attachments/${officialImage}`)
-            .then((res: any) => {
-              setPreview(`data:${res.data.file_type};base64,${res.data.base64}`);
-            });
-        }
-      }
-      if (formData.socialNetworks) {
-        setSocialMediaLinks(formData.socialNetworks);
-      }
-    }, [formData, setValue]);
-
-  const onSubmit = (data: any) => {
-    // TODO type
-    console.log("formdata", data);
-    setFormData(data);
-    nextStep();
-  };
-
-  const handleFileChange = (event: any) => {
-    const file = event.target.files[0];
-    if (file) {
-      setPreview(URL.createObjectURL(file));
-      setValue("officialImage", URL.createObjectURL(file), {
-        shouldValidate: true,
-      });
-    }
   };
 
   return (
@@ -151,7 +191,10 @@ const RegisterBrokerStep1 = () => {
           <RadioGroup
             row
             value={idType}
-            onChange={(e: any) => setIdType(e.target.value)}
+            onChange={(e) => {
+              setIdType(e.target.value);
+              setValue("idType", e.target.value);
+            }}
           >
             <FormControlLabel
               value="emirates"
@@ -243,34 +286,32 @@ const RegisterBrokerStep1 = () => {
         </div>
         <div className="mt-12 flex flex-col gap-4">
           <h3>Website / Social Media Address</h3>
-          {socialMediaLinks.map((link: { platform: any; id: any; }, index: any) => (
+          {socialMediaLinks.map((link, index) => (
             <div key={index} className="flex gap-4">
               <FormControl fullWidth>
-                <InputLabel id={`select-id-${index}`}>Select</InputLabel>
+                <InputLabel id={`select-id-${index}`}>Platform</InputLabel>
                 <Select
                   labelId={`select-id-${index}`}
                   id={`select-link-${index}`}
-                  label="Select"
+                  label="Platform"
                   value={link.platform}
                   onChange={(e) =>
                     handleSocialMediaChange(index, "platform", e.target.value)
                   }
                 >
-                  {sociaNetworksList.map((item: any) => {
-                    return (
-                      <MenuItem value={item.id} key={item.id}>
-                        {item.title}
-                      </MenuItem>
-                    );
-                  })}
+                  {sociaNetworksList.map((item) => (
+                    <MenuItem value={item.title} key={item.id}>
+                      {item.title}
+                    </MenuItem>
+                  ))}
                 </Select>
               </FormControl>
               <TextField
                 fullWidth
-                label="ID"
-                value={link.id}
+                label="URL"
+                value={link.url}
                 onChange={(e) =>
-                  handleSocialMediaChange(index, "id", e.target.value)
+                  handleSocialMediaChange(index, "url", e.target.value)
                 }
               />
               {index === socialMediaLinks.length - 1 ? (
