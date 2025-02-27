@@ -1,5 +1,14 @@
-import { Divider, Button, Container, Grid2 } from "@mui/material";
-import React from "react";
+import {
+  Divider,
+  Button,
+  Container,
+  Grid2,
+  Accordion,
+  AccordionSummary,
+  Typography,
+  AccordionDetails,
+} from "@mui/material";
+import ExpandMoreIcon from "@mui/icons-material/AddBox";
 
 const Main = () => {
   return (
@@ -80,9 +89,9 @@ const Main = () => {
               >
                 <path
                   stroke="currentColor"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
                   d="M19 12H5m14 0-4 4m4-4-4-4"
                 />
               </svg>
@@ -187,9 +196,9 @@ const Main = () => {
                 >
                   <path
                     stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
                     d="M19 12H5m14 0-4 4m4-4-4-4"
                   />
                 </svg>
@@ -293,9 +302,9 @@ const Main = () => {
                 >
                   <path
                     stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
                     d="M19 12H5m14 0-4 4m4-4-4-4"
                   />
                 </svg>
@@ -326,9 +335,9 @@ const Main = () => {
             >
               <path
                 stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
                 d="M19 12H5m14 0-4 4m4-4-4-4"
               />
             </svg>
@@ -355,16 +364,16 @@ const Main = () => {
             >
               <path
                 stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
                 d="M19 12H5m14 0-4 4m4-4-4-4"
               />
             </svg>
           </h3>
         </div>
       </div>
-      <div className="mt-10">
+      <div className="my-10">
         <Grid2 container px={10} spacing={6} mt={10}>
           <Grid2 size={12}>
             <h2 className="text-[#111] text-[36px]">
@@ -372,14 +381,20 @@ const Main = () => {
             </h2>
           </Grid2>
           <Grid2 size={6}>
-            <h2 className="text-[#111] text-[36px]">
-              Frequently Asked Question
-            </h2>
+            <div className="text-[#111] text-[36px] flex flex-col gap-4">
+              <FAQItem />
+              <FAQItem />
+              <FAQItem />
+              <FAQItem />
+            </div>
           </Grid2>
           <Grid2 size={6}>
-            <h2 className="text-[#111] text-[36px]">
-              Frequently Asked Question
-            </h2>
+            <div className="text-[#111] text-[36px] flex flex-col gap-4">
+              <FAQItem />
+              <FAQItem />
+              <FAQItem />
+              <FAQItem />
+            </div>
           </Grid2>
         </Grid2>
       </div>
@@ -388,3 +403,54 @@ const Main = () => {
 };
 
 export default Main;
+
+const FAQItem = () => {
+  return (
+    <Accordion
+      sx={{
+        backgroundColor: "rgba(151, 175, 222, 0.2)",
+        borderRadius: "10px !important",
+        py: 1,
+        boxShadow: "none !important",
+        border: "1px solid #97AFDE",
+      }}
+    >
+      <AccordionSummary
+        expandIcon={
+          <svg
+            width="40"
+            height="40"
+            viewBox="0 0 40 40"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M0.5 10C0.5 4.7533 4.7533 0.5 10 0.5H30C35.2467 0.5 39.5 4.7533 39.5 10V30C39.5 35.2467 35.2467 39.5 30 39.5H10C4.7533 39.5 0.5 35.2467 0.5 30V10Z"
+              fill="#97AFDE"
+            />
+            <path
+              d="M0.5 10C0.5 4.7533 4.7533 0.5 10 0.5H30C35.2467 0.5 39.5 4.7533 39.5 10V30C39.5 35.2467 35.2467 39.5 30 39.5H10C4.7533 39.5 0.5 35.2467 0.5 30V10Z"
+              stroke="#97AFDE"
+            />
+            <path
+              d="M31 20C31 20.1862 30.926 20.3648 30.7944 20.4965C30.6627 20.6282 30.4841 20.7021 30.2979 20.7021H20.7021V30.2979C20.7021 30.4841 20.6282 30.6627 20.4965 30.7944C20.3648 30.926 20.1862 31 20 31C19.8138 31 19.6352 30.926 19.5035 30.7944C19.3718 30.6627 19.2979 30.4841 19.2979 30.2979V20.7021H9.70213C9.51591 20.7021 9.33732 20.6282 9.20565 20.4965C9.07397 20.3648 9 20.1862 9 20C9 19.8138 9.07397 19.6352 9.20565 19.5035C9.33732 19.3718 9.51591 19.2979 9.70213 19.2979H19.2979V9.70213C19.2979 9.51591 19.3718 9.33732 19.5035 9.20565C19.6352 9.07397 19.8138 9 20 9C20.1862 9 20.3648 9.07397 20.4965 9.20565C20.6282 9.33732 20.7021 9.51591 20.7021 9.70213V19.2979H30.2979C30.4841 19.2979 30.6627 19.3718 30.7944 19.5035C30.926 19.6352 31 19.8138 31 20Z"
+              fill="#151413"
+            />
+          </svg>
+        }
+        aria-controls="panel1-content"
+        id="panel1-header"
+      >
+        <Typography component="span">
+          Lorem ipsum dolor sit amet consectetur ?
+        </Typography>
+      </AccordionSummary>
+      <AccordionDetails>
+        <Typography>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
+          malesuada lacus ex, sit amet blandit leo lobortis eget.
+        </Typography>
+      </AccordionDetails>
+    </Accordion>
+  );
+};
