@@ -50,3 +50,20 @@ body {
 .box-category li {
   cursor: pointer;
 }
+
+.shadow-custom {
+  box-shadow: 0px 9px 11px 0px rgba(67, 88, 130, 0.5);
+}
+
+.about-header {
+  background-image: url("/lycan-hypersport-concept-isolated-white-background2.png");
+  background-repeat: no-repeat;
+  background-position: right;
+  background-size: contain;
+}
+.about-footer {
+  background-image: url("/lycan-hypersport-concept-isolated-white-background3.png");
+  background-repeat: no-repeat;
+  background-position: left;
+  background-size: contain;
+}
