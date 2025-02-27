@@ -40,9 +40,13 @@ body {
   background-size: contain;
 }
 
-.sec-main-2{
+.sec-main-2 {
   background-image: url("/Frame1707482084.png");
   background-repeat: no-repeat;
   background-position: left;
   background-size: contain;
+}
+
+.box-category li {
+  cursor: pointer;
 }
