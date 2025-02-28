@@ -10,24 +10,35 @@ import {
 } from "@mui/material";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
-import LightGallery from "lightgallery/react";
+const LightGallery = dynamic(() => import("lightgallery/react"), {
+  ssr: false,
+});
 import "lightgallery/css/lightgallery.css";
 import "lightgallery/css/lg-zoom.css";
 import "lightgallery/css/lg-thumbnail.css";
 import lgThumbnail from "lightgallery/plugins/thumbnail";
 import lgZoom from "lightgallery/plugins/zoom";
-import fjGallery from "flickr-justified-gallery";
 import Grid from "@mui/material/Grid2";
-import {
-  MapContainer,
-  TileLayer,
-} from "react-leaflet";
-import L, { LatLngTuple } from "leaflet";
+const MapContainer = dynamic(
+  () => import("react-leaflet").then((mod) => mod.MapContainer),
+  {
+    ssr: false,
+  }
+);
+const TileLayer = dynamic(
+  () => import("react-leaflet").then((mod) => mod.TileLayer),
+  {
+    ssr: false,
+  }
+);
+
+import { LatLngTuple } from "leaflet";
 import "leaflet/dist/leaflet.css";
 import Header from "@/modules/landing/layouts/Header";
 import Footer from "@/modules/landing/layouts/Footer";
 import { CarCardType1 } from "@/modules/landing/pages/Home";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import dynamic from "next/dynamic";
 
 const PricingTabContent = () => {
   return (
@@ -53,17 +64,82 @@ const PricingTabContent = () => {
 const page = () => {
   const defaultPosition: LatLngTuple = [23.4241, 53.8478];
   const [activeTab, setActiveTab] = useState("daily");
+
+  // Add state to track if we're on client side
+  const [isClient, setIsClient] = useState(false);
+  const [origin, setOrigin] = useState("");
+
   useEffect(() => {
-    fjGallery(document.querySelectorAll(".gallery"), {
-      itemSelector: ".gallery__item",
-      rowHeight: 180,
-      lastRow: "start",
-      maxRowsCount: 2,
-      gutter: 2,
-      rowHeightTolerance: 0,
-      calculateItemsHeight: false,
-    });
+    // Set isClient to true when component mounts
+    setIsClient(true);
+    setOrigin(window.location.origin);
   }, []);
+
+  useEffect(() => {
+    // Only run fjGallery if we're on client side
+    if (isClient) {
+      const galleryElements = document.querySelectorAll(".gallery");
+      if (galleryElements.length > 0) {
+        // Import fjGallery dynamically
+        import("flickr-justified-gallery").then((fjGalleryModule) => {
+          const fjGallery = fjGalleryModule.default;
+          fjGallery(galleryElements, {
+            itemSelector: ".gallery__item",
+            rowHeight: 180,
+            lastRow: "start",
+            maxRowsCount: 2,
+            gutter: 2,
+            rowHeightTolerance: 0,
+            calculateItemsHeight: false,
+          });
+        });
+      }
+    }
+  }, [isClient]); // Run effect when isClient changes
+
+  const photos = [
+    {
+      src: "/car/test1.jpg",
+      width: 4,
+      height: 3,
+      title: "Car Image 1",
+    },
+    {
+      src: "/car/test2.jpg",
+      width: 4,
+      height: 3,
+      title: "Car Image 2",
+    },
+    {
+      src: "/car/test3.jpg",
+      width: 4,
+      height: 3,
+      title: "Car Image 3",
+    },
+  ];
+
+  const renderPhoto = ({ photo, index }: any) => (
+    <a
+      key={index}
+      data-src={photo.src}
+      className="gallery-item"
+      style={{
+        width: photo.width * 100,
+        height: photo.height * 100,
+        display: "block",
+      }}
+    >
+      <img
+        src={photo.src}
+        alt={photo.title}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+        }}
+      />
+    </a>
+  );
 
   return (
     <>
@@ -109,22 +185,47 @@ const page = () => {
                   </div>
                   <div className="py-4">
                     <LightGallery
+                      speed={500}
                       plugins={[lgZoom, lgThumbnail]}
                       mode="lg-fade"
+                      selector=".gallery-item"
                       pager={false}
                       thumbnail={true}
-                      galleryId={"nature"}
-                      elementClassNames={"gallery"}
+                      galleryId="nature"
                     >
-                      <a href="/car/test1.jpg" className="gallery__item">
-                        <img alt="img1" src="/car/test1.jpg" />
-                      </a>
-                      <a href="/car/test2.jpg" className="gallery__item">
-                        <img alt="img2" src="/car/test2.jpg" />
-                      </a>
-                      <a href="/car/test3.jpg" className="gallery__item">
-                        <img alt="img2" src="/car/test3.jpg" />
-                      </a>
+                      <div className="grid grid-cols-3 gap-2">
+                        {/* Main large image */}
+                        <div className="col-span-2 row-span-2">
+                          <a
+                            className="gallery-item"
+                            href={photos[0].src}
+                            data-src={photos[0].src}
+                          >
+                            <img
+                              src={photos[0].src}
+                              alt={photos[0].title}
+                              className="w-full h-full object-cover rounded-lg"
+                            />
+                          </a>
+                        </div>
+                        {/* Side images */}
+                        <div className="grid gap-2">
+                          {photos.slice(1).map((photo, index) => (
+                            <a
+                              key={index}
+                              className="gallery-item"
+                              href={photo.src}
+                              data-src={photo.src}
+                            >
+                              <img
+                                alt={photo.title}
+                                src={photo.src}
+                                className="w-full h-48 object-cover rounded-lg"
+                              />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
                     </LightGallery>
                   </div>
                   <div className="mb-3">
