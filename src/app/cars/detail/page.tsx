@@ -10,7 +10,7 @@ import {
   TextField,
 } from "@mui/material";
 import Image from "next/image";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import LightGallery from "lightgallery/react";
 import "lightgallery/css/lightgallery.css";
 import "lightgallery/css/lg-zoom.css";
@@ -33,8 +33,30 @@ import Footer from "@/modules/landing/layouts/Footer";
 import { CarCardType1 } from "@/modules/landing/pages/Home";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 
+const PricingTabContent = () => {
+  return (
+    <div className="bg-[#97AFDE] w-full text-white p-5 flex flex-col gap-3">
+      <div className="flex justify-between">
+        <span>Included mileage limit</span>
+        <span>200km</span>
+      </div>
+      <Divider variant="fullWidth" flexItem className="bg-white" />
+      <div className="flex justify-between">
+        <span>Insurance</span>
+        <span>Basic Comprehensive</span>
+      </div>
+      <Divider variant="fullWidth" flexItem className="bg-white" />
+      <div className="flex justify-between">
+        <span>Additional mileage charge</span>
+        <span>AED 15 / Per km</span>
+      </div>
+    </div>
+  );
+};
+
 const page = () => {
   const defaultPosition: LatLngTuple = [23.4241, 53.8478];
+  const [activeTab, setActiveTab] = useState("daily");
   useEffect(() => {
     fjGallery(document.querySelectorAll(".gallery"), {
       itemSelector: ".gallery__item",
@@ -349,7 +371,15 @@ const page = () => {
                   <li className="me-2 w-full">
                     <a
                       href="#"
-                      className="inline-block w-full p-4 text-white bg-[#97AFDE] rounded-t-lg active"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setActiveTab("daily");
+                      }}
+                      className={`inline-block w-full p-4 ${
+                        activeTab === "daily"
+                          ? "text-white bg-[#97AFDE]"
+                          : "hover:text-gray-600 hover:bg-gray-50"
+                      } rounded-t-lg`}
                     >
                       Daily
                     </a>
@@ -357,7 +387,15 @@ const page = () => {
                   <li className="me-2 w-full">
                     <a
                       href="#"
-                      className="inline-block w-full p-4 rounded-t-lg hover:text-gray-600 hover:bg-gray-50"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setActiveTab("weekly");
+                      }}
+                      className={`inline-block w-full p-4 ${
+                        activeTab === "weekly"
+                          ? "text-white bg-[#97AFDE]"
+                          : "hover:text-gray-600 hover:bg-gray-50"
+                      } rounded-t-lg`}
                     >
                       Weekly
                     </a>
@@ -365,29 +403,24 @@ const page = () => {
                   <li className="me-2 w-full">
                     <a
                       href="#"
-                      className="inline-block w-full p-4 rounded-t-lg hover:text-gray-600 hover:bg-gray-50"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setActiveTab("monthly");
+                      }}
+                      className={`inline-block w-full p-4 ${
+                        activeTab === "monthly"
+                          ? "text-white bg-[#97AFDE]"
+                          : "hover:text-gray-600 hover:bg-gray-50"
+                      } rounded-t-lg`}
                     >
                       Monthly
                     </a>
                   </li>
                 </ul>
 
-                <div className="bg-[#97AFDE] w-full text-white p-5 flex flex-col gap-3">
-                  <div className="flex justify-between">
-                    <span>Included mileage limit</span>
-                    <span>200km</span>
-                  </div>
-                  <Divider variant="fullWidth" flexItem className="bg-white" />
-                  <div className="flex justify-between">
-                    <span>Insurance</span>
-                    <span>Basic Comprehensive</span>
-                  </div>
-                  <Divider variant="fullWidth" flexItem className="bg-white" />
-                  <div className="flex justify-between">
-                    <span>Additional mileage charge</span>
-                    <span>AED 15 / Per km</span>
-                  </div>
-                </div>
+                {activeTab === "daily" && <PricingTabContent />}
+                {activeTab === "weekly" && <PricingTabContent />}
+                {activeTab === "monthly" && <PricingTabContent />}
               </Card>
               <div className="text-center w-full my-5">
                 <span>BOOK DIRECTLY FROM SUPPLIER</span>
@@ -408,9 +441,9 @@ const page = () => {
                     >
                       <path
                         fill="currentColor"
-                        fill-rule="evenodd"
+                        fillRule="evenodd"
                         d="M12 4a8 8 0 0 0-6.895 12.06l.569.718-.697 2.359 2.32-.648.379.243A8 8 0 1 0 12 4ZM2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10a9.96 9.96 0 0 1-5.016-1.347l-4.948 1.382 1.426-4.829-.006-.007-.033-.055A9.958 9.958 0 0 1 2 12Z"
-                        clip-rule="evenodd"
+                        clipRule="evenodd"
                       />
                       <path
                         fill="currentColor"
@@ -446,12 +479,34 @@ const page = () => {
                   Message
                 </Button>
               </div>
+              <div className="flex justify-end mt-4">
+                <a href="#" className="text-[#BC1508] flex gap-2 text-[14px]">
+                  <svg
+                    className="w-6 h-6 text-[#BC1508]"
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke="currentColor"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth="2"
+                      d="M5 14v7M5 4.971v9.541c5.6-5.538 8.4 2.64 14-.086v-9.54C13.4 7.61 10.6-.568 5 4.97Z"
+                    />
+                  </svg>
+                  Report Ad
+                </a>
+              </div>
             </Grid>
           </Grid>
           <div>
             <div className="flex gap-1 items-center">
               <svg
-                className="w-4 h-4 text-[#b61919]"
+                className="w-3 h-3 text-[#b61919]"
                 aria-hidden="true"
                 xmlns="http://www.w3.org/2000/svg"
                 width="24"
