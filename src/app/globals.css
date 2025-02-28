@@ -67,3 +67,9 @@ body {
   background-position: left;
   background-size: contain;
 }
+
+.ul-feat li {
+  display: flex;
+  gap: 3px;
+  font-size: 14px;
+}

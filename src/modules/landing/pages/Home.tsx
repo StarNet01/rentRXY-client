@@ -240,7 +240,7 @@ export const CarCardType1 = () => {
   return (
     <>
       <div className="bg-[#ECF2F3] border border-[#A0A0A0] rounded-xl cursor-pointer">
-        <img src="/car/test32.jpg" alt="car img" />
+        <img src="/car/test32.jpg" alt="car img" className="w-full" />
         <div className="py-4 px-5">
           <span>Mercedes-Benz G63 AMG </span>
           <span>2022</span>
