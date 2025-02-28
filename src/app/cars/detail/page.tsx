@@ -1,11 +1,17 @@
 "use client";
+import CloseIcon from "@mui/icons-material/Close";
 import {
   Button,
   ButtonGroup,
   Card,
   Container,
+  Dialog,
+  DialogContent,
   Divider,
   Grid2,
+  IconButton,
+  Rating,
+  styled,
   TextField,
 } from "@mui/material";
 import Image from "next/image";
@@ -64,6 +70,14 @@ const PricingTabContent = () => {
 const page = () => {
   const defaultPosition: LatLngTuple = [23.4241, 53.8478];
   const [activeTab, setActiveTab] = useState("daily");
+  const [openAdd, setOpenAdd] = React.useState(false);
+
+  const handleClickOpenAdd = () => {
+    setOpenAdd(true);
+  };
+  const handleCloseAdd = () => {
+    setOpenAdd(false);
+  };
 
   // Add state to track if we're on client side
   const [isClient, setIsClient] = useState(false);
@@ -667,6 +681,7 @@ const page = () => {
                 variant="contained"
                 color="primary"
                 sx={{ color: "#fff", px: 6 }}
+                onClick={handleClickOpenAdd}
               >
                 Write Review & Rating
               </Button>
@@ -698,6 +713,70 @@ const page = () => {
         </Container>
       </div>
       <Footer />
+
+      <BootstrapDialog
+        onClose={handleCloseAdd}
+        open={openAdd}
+        maxWidth={"sm"}
+        fullWidth
+      >
+        <IconButton
+          aria-label="close"
+          onClick={handleCloseAdd}
+          sx={(theme) => ({
+            position: "absolute",
+            right: 8,
+            top: 8,
+            color: theme.palette.grey[500],
+          })}
+        >
+          <CloseIcon />
+        </IconButton>
+        <DialogContent dividers>
+          <div className="flex flex-col gap-5">
+            <div className="flex gap-10">
+              <span className="w-[200px]">Value for price</span>
+              <Rating name="size-medium" defaultValue={0} />
+            </div>
+            <div className="flex gap-10">
+              <span className="w-[200px]">Easy to find</span>
+              <Rating name="size-medium" defaultValue={0} />
+            </div>
+            <div className="flex gap-10">
+              <span className="w-[200px]">Car cleanliness</span>
+              <Rating name="size-medium" defaultValue={0} />
+            </div>
+            <div className="flex gap-10">
+              <span className="w-[200px]">Helpfulness</span>
+              <Rating name="size-medium" defaultValue={0} />
+            </div>
+            <div className="flex gap-10">
+              <span className="w-[200px]">Car condition</span>
+              <Rating name="size-medium" defaultValue={0} />
+            </div>
+            <span>Write Your Review</span>
+            <TextField
+              sx={{
+                "& .MuiInputBase-root": {
+                  height: "100%",
+                  backgroundColor: "#F0F2F6",
+                  borderRadius: "8px",
+                  border: "1px solid #A0A0A0",
+                },
+              }}
+              fullWidth
+              placeholder="Write your viewpoint here..."
+              multiline
+              rows={10}
+            />
+          </div>
+          <div className="flex justify-end gap-4 mt-5">
+            <Button variant="contained" color="secondary">
+              Send
+            </Button>
+          </div>
+        </DialogContent>
+      </BootstrapDialog>
     </>
   );
 };
@@ -777,3 +856,12 @@ const ReviewItem = () => {
     </Grid2>
   );
 };
+
+const BootstrapDialog = styled(Dialog)(({ theme }) => ({
+  "& .MuiDialogContent-root": {
+    padding: theme.spacing(2),
+  },
+  "& .MuiDialogActions-root": {
+    padding: theme.spacing(1),
+  },
+}));

@@ -36,63 +36,65 @@ const Login: React.FC = () => {
 
   return (
     <Layout blueBackground={true}>
-      <Container maxWidth="lg">
-        <div className="max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-sm text-center">
-          <Typography
-            variant="h4"
-            component="h1"
-            gutterBottom
-            fontWeight="bold"
-          >
-            Login
-          </Typography>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <TextField
-              label="Email"
-              variant="outlined"
-              fullWidth
-              margin="normal"
-              {...register("email", { required: "Email is required" })}
-              error={!!errors.email}
-              helperText={errors.email ? errors.email.message : ""}
-            />
-            <TextField
-              label="Password"
-              type="password"
-              variant="outlined"
-              fullWidth
-              margin="normal"
-              {...register("password", { required: "Password is required" })}
-              error={!!errors.password}
-              helperText={errors.password ? errors.password.message : ""}
-            />
-            <div className="flex justify-between items-center">
-              <FormControlLabel
-                control={<Checkbox {...register("rememberMe")} />}
-                label="Remember me"
-              />
-              <Link href="#" variant="body2" color="#000">
-                Forgot password?
-              </Link>
-            </div>
-            <Button
-              type="submit"
-              variant="contained"
-              color="primary"
-              fullWidth
-              sx={{ color: "#fff" }}
+      <div className="box-login min-h-[700px]">
+        <Container maxWidth="lg">
+          <div className="max-w-sm p-6 bg-white border border-gray-200 rounded-lg shadow-sm text-center">
+            <Typography
+              variant="h4"
+              component="h1"
+              gutterBottom
+              fontWeight="bold"
             >
               Login
-            </Button>
+            </Typography>
+            <form onSubmit={handleSubmit(onSubmit)}>
+              <TextField
+                label="Email"
+                variant="outlined"
+                fullWidth
+                margin="normal"
+                {...register("email", { required: "Email is required" })}
+                error={!!errors.email}
+                helperText={errors.email ? errors.email.message : ""}
+              />
+              <TextField
+                label="Password"
+                type="password"
+                variant="outlined"
+                fullWidth
+                margin="normal"
+                {...register("password", { required: "Password is required" })}
+                error={!!errors.password}
+                helperText={errors.password ? errors.password.message : ""}
+              />
+              <div className="flex justify-between items-center">
+                <FormControlLabel
+                  control={<Checkbox {...register("rememberMe")} />}
+                  label="Remember me"
+                />
+                <Link href="#" variant="body2" color="#000">
+                  Forgot password?
+                </Link>
+              </div>
+              <Button
+                type="submit"
+                variant="contained"
+                color="primary"
+                fullWidth
+                sx={{ color: "#fff" }}
+              >
+                Login
+              </Button>
 
-            <div className="mt-2">
-              <Link href="#" variant="body2" color="#14A2F7">
-                Create Account
-              </Link>
-            </div>
-          </form>
-        </div>
-      </Container>
+              <div className="mt-2">
+                <Link href="#" variant="body2" color="#14A2F7">
+                  Create Account
+                </Link>
+              </div>
+            </form>
+          </div>
+        </Container>
+      </div>
     </Layout>
   );
 };
