@@ -104,7 +104,7 @@ const RegisterBrokerStep2 = () => {
     }
     if (formData.refrenceCompany?.length > 0) {
       // Make sure the data is in the correct format
-      const formattedReferences = formData.refrenceCompany.map((ref) => {
+      const formattedReferences = formData.refrenceCompany.map((ref: any) => {
         // If ref is already in the correct format, return it as is
         if (typeof ref === "object" && "name" in ref && "id" in ref) {
           return ref;

@@ -1,5 +1,4 @@
 "use client";
-import Layout from "@/modules/landing/layouts/Layout";
 import {
   Button,
   ButtonGroup,
@@ -22,9 +21,6 @@ import Grid from "@mui/material/Grid2";
 import {
   MapContainer,
   TileLayer,
-  Marker,
-  Popup,
-  useMapEvents,
 } from "react-leaflet";
 import L, { LatLngTuple } from "leaflet";
 import "leaflet/dist/leaflet.css";

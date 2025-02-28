@@ -165,7 +165,7 @@ const RegisterBrokerStep1 = () => {
             variant="outlined"
             {...register("firstName")}
             error={!!errors.firstName}
-            helperText={errors.firstName && errors.firstName.message}
+            helperText={errors.firstName && (errors.firstName.message as any)}
           />
           <TextField
             label="Last Name"
@@ -173,7 +173,7 @@ const RegisterBrokerStep1 = () => {
             variant="outlined"
             {...register("lastName")}
             error={!!errors.lastName}
-            helperText={errors.lastName && errors.lastName.message}
+            helperText={errors.lastName && (errors.lastName.message as any)}
           />
         </div>
         <div className="flex gap-6 mt-3">
@@ -183,7 +183,9 @@ const RegisterBrokerStep1 = () => {
             variant="outlined"
             {...register("companyName")}
             error={!!errors.companyName}
-            helperText={errors.companyName && errors.companyName.message}
+            helperText={
+              errors.companyName && (errors.companyName.message as any)
+            }
           />
         </div>
         <div className="flex flex-col gap-1 mt-6">
@@ -215,7 +217,9 @@ const RegisterBrokerStep1 = () => {
               variant="outlined"
               {...register("officialID")}
               error={!!errors.officialID}
-              helperText={errors.officialID && errors.officialID.message}
+              helperText={
+                errors.officialID && (errors.officialID.message as any)
+              }
             />
             <IconButton
               className="flex flex-col hover:rounded"
@@ -242,7 +246,9 @@ const RegisterBrokerStep1 = () => {
               onChange={handleFileChange}
             />
             {errors.officialImage && (
-              <p className="text-red-800">{errors.officialImage.message}</p>
+              <p className="text-red-800">
+                {errors.officialImage.message as any}
+              </p>
             )}
           </div>
 
@@ -266,7 +272,7 @@ const RegisterBrokerStep1 = () => {
             variant="outlined"
             {...register("email")}
             error={!!errors.email}
-            helperText={errors.email && errors.email.message}
+            helperText={errors.email && (errors.email.message as any)}
           />
           <TextField
             label="Phone Number"
@@ -274,7 +280,9 @@ const RegisterBrokerStep1 = () => {
             sx={{ width: "30ch" }}
             {...register("phoneNumber")}
             error={!!errors.phoneNumber}
-            helperText={errors.phoneNumber && errors.phoneNumber.message}
+            helperText={
+              errors.phoneNumber && (errors.phoneNumber.message as any)
+            }
             slotProps={{
               input: {
                 startAdornment: (
