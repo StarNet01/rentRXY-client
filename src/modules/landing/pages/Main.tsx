@@ -8,7 +8,6 @@ import {
   Typography,
   AccordionDetails,
 } from "@mui/material";
-import ExpandMoreIcon from "@mui/icons-material/AddBox";
 
 const Main = () => {
   return (
@@ -404,7 +403,7 @@ const Main = () => {
 
 export default Main;
 
-const FAQItem = () => {
+export const FAQItem = () => {
   return (
     <Accordion
       sx={{

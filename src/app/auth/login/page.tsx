@@ -12,6 +12,8 @@ import {
 } from "@mui/material";
 import Layout from "@/modules/landing/layouts/Layout";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
+import { useAuthStore } from "@/modules/auth/store/auth";
+import { useRouter } from "next/navigation";
 
 interface IFormInput {
   email: string;
@@ -20,6 +22,9 @@ interface IFormInput {
 }
 
 const Login: React.FC = () => {
+  const { login } = useAuthStore();
+  const router = useRouter();
+
   const {
     register,
     handleSubmit,
@@ -28,10 +33,20 @@ const Login: React.FC = () => {
 
   const onSubmit: SubmitHandler<IFormInput> = (data) => {
     console.log(data);
-    HttpClient.getInstance().post("login", {
-      email: data.email,
-      password: data.password,
-    });
+    HttpClient.getInstance()
+      .post("login", {
+        email: data.email,
+        password: data.password,
+      })
+      .then((res: any) => {
+        login({ role: res.data.role, roleName: res.data.role_name || "" });
+
+        if (res.data.role === "admin") {
+          router.push("/dashboard/admin");
+        } else {
+          router.push("/home");
+        }
+      });
   };
 
   return (

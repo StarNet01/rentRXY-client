@@ -93,3 +93,15 @@ body {
   font-size: 14px;
   color: #151413;
 }
+
+.company-header {
+  background-image: url("/Rectangle3137.jpg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  min-height: 260px;
+  position: relative;
+  display: flex;
+  justify-content: left;
+  align-items: start;
+}

@@ -1,4 +1,4 @@
-'use client'
+"use client";
 import Image from "next/image";
 import React from "react";
 
@@ -29,7 +29,7 @@ const Footer = () => {
           <div>
             <ul className="space-y-2">
               <li>
-                <a href="">About Us</a>
+                <a href="/aboutUs">About Us</a>
               </li>
               <li>
                 <a href="">Privacy Policy</a>
@@ -41,7 +41,7 @@ const Footer = () => {
                 <a href="">Terms & Condition</a>
               </li>
               <li>
-                <a href="">FAQ</a>
+                <a href="/faq">FAQ</a>
               </li>
             </ul>
           </div>

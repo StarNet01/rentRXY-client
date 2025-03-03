@@ -591,7 +591,7 @@ const page = () => {
                 </Button>
               </div>
               <div className="flex justify-end mt-4">
-                <a href="#" className="text-[#BC1508] flex gap-2 text-[14px]">
+                <a href="/report" className="text-[#BC1508] flex gap-2 text-[14px]">
                   <svg
                     className="w-6 h-6 text-[#BC1508]"
                     aria-hidden="true"

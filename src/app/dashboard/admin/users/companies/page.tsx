@@ -1,6 +1,6 @@
 "use client";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
-import { Box, Divider, Grid2, IconButton, Tab, Tabs } from "@mui/material";
+import { Box, Divider, Grid2, Tab, Tabs } from "@mui/material";
 import React from "react";
 import { Line } from "react-chartjs-2";
 import ArrowCircleUpIcon from "@mui/icons-material/ArrowCircleUp";
@@ -469,13 +469,13 @@ const UserItem = () => {
   );
 };
 
-interface TabPanelProps {
+export interface TabPanelProps {
   children?: React.ReactNode;
   index: number;
   value: number;
 }
 
-function CustomTabPanel(props: TabPanelProps) {
+export function CustomTabPanel(props: TabPanelProps) {
   const { children, value, index, ...other } = props;
 
   return (
@@ -491,7 +491,7 @@ function CustomTabPanel(props: TabPanelProps) {
   );
 }
 
-function a11yProps(index: number) {
+export function a11yProps(index: number) {
   return {
     id: `simple-tab-${index}`,
     "aria-controls": `simple-tabpanel-${index}`,
@@ -562,7 +562,7 @@ const LineChart = () => {
   );
 };
 
-const AdItem = () => {
+export const AdItem = () => {
   return (
     <div className="max-w-sm bg-white border border-gray-200 rounded-3xl shadow-sm">
       <a href="#" className="block w-full">

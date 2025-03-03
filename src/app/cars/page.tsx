@@ -344,7 +344,7 @@ const ClosedMapType2 = () => {
 const CarCardType2 = () => {
   return (
     <a
-      href="#"
+      href="/cars/detail"
       className="flex flex-col items-center bg-white border border-gray-200 rounded-lg shadow-sm md:flex-row md:max-w-xl hover:bg-gray-100 min-w-[713px]"
     >
       <img

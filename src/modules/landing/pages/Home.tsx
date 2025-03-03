@@ -12,6 +12,7 @@ import {
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { LocalizationProvider, DatePicker } from "@mui/x-date-pickers";
 import dayjs from "dayjs";
+import { useRouter } from "next/navigation";
 
 const Home = () => {
   const [pickUpDate, setPickUpDate] = useState(null);
@@ -237,9 +238,15 @@ const Home = () => {
 export default Home;
 
 export const CarCardType1 = () => {
+  const router = useRouter();
   return (
     <>
-      <div className="bg-[#ECF2F3] border border-[#A0A0A0] rounded-xl cursor-pointer">
+      <div
+        className="bg-[#ECF2F3] border border-[#A0A0A0] rounded-xl cursor-pointer"
+        onClick={() => {
+          router.push("cars/detail");
+        }}
+      >
         <img src="/car/test32.jpg" alt="car img" className="w-full" />
         <div className="py-4 px-5">
           <span>Mercedes-Benz G63 AMG </span>

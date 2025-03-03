@@ -15,6 +15,8 @@ import MenuItem from "@mui/material/MenuItem";
 import Image from "next/image";
 import { Divider } from "@mui/material";
 import Link from "next/link";
+import { useAuthStore } from "../../auth/store/auth";
+import { useRouter } from "next/navigation";
 
 const pages = [
   { name: "Companies", link: "/register/company" },
@@ -32,13 +34,18 @@ const pagesLogin = [
 const settings = ["Profile", "Logout"];
 
 const Header = () => {
-  const [IsLogin, setIsLogin] = React.useState(true);
+  const { logout, isAuthenticated: IsLogin, user } = useAuthStore();
+  const router = useRouter();
   const [anchorElNav, setAnchorElNav] = React.useState<null | HTMLElement>(
     null
   );
   const [anchorElUser, setAnchorElUser] = React.useState<null | HTMLElement>(
     null
   );
+  const handleLogout = () => {
+    logout();
+    router.push("/");
+  };
 
   const handleOpenNavMenu = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorElNav(event.currentTarget);
@@ -54,6 +61,24 @@ const Header = () => {
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
   };
+
+  const handleSettingClick = (setting: string) => {
+    handleCloseUserMenu();
+
+    switch (setting) {
+      case "Profile":
+        if (user?.role === "admin") router.push("/dashboard/admin");
+        if (user?.role === "broker") router.push("/dashboard/broker/profile");
+        if (user?.role === "company") router.push("/dashboard/company/profile");
+        break;
+      case "Logout":
+        handleLogout(); // Use existing logout handler
+        break;
+      default:
+        break;
+    }
+  };
+
   return (
     <>
       <AppBar
@@ -224,7 +249,10 @@ const Header = () => {
                     onClose={handleCloseUserMenu}
                   >
                     {settings.map((setting) => (
-                      <MenuItem key={setting} onClick={handleCloseUserMenu}>
+                      <MenuItem
+                        key={setting}
+                        onClick={() => handleSettingClick(setting)}
+                      >
                         <Typography sx={{ textAlign: "center" }}>
                           {setting}
                         </Typography>
