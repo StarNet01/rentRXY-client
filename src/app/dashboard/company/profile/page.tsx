@@ -3,10 +3,19 @@ import React, { useState } from "react";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
 import { Divider, IconButton, InputAdornment, TextField } from "@mui/material";
 import { Edit, Instagram, LinkedIn } from "@mui/icons-material";
+import useSWR from "swr";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
 const page = () => {
   const [image, setImage] = useState<string | ArrayBuffer | null>(null);
   const [onEdit, setOnEdit] = useState<boolean>(false);
+
+  const { data: ProfileData } = useSWR(
+    `companies/${1}`,
+    (
+      url // TODO get id form valid data
+    ) => HttpClient.getInstance().fetcher(url)
+  );
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -18,6 +27,8 @@ const page = () => {
       reader.readAsDataURL(file);
     }
   };
+
+  if (ProfileData) console.log(ProfileData);
 
   return (
     <>

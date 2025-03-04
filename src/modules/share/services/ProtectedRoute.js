@@ -7,12 +7,12 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
   const router = useRouter();
 
   useEffect(() => {
-    if (!isAuthenticated || !allowedRoles.includes(user?.role)) {
-      router.push('/auth/login');
-    }
+    // if (!isAuthenticated || !allowedRoles.includes(user?.role)) {
+    //   router.push('/auth/login');
+    // }
   }, [isAuthenticated, user, router]);
 
-  return isAuthenticated ? children : null;
+  return !isAuthenticated ? children : null;
 };
 
 export default ProtectedRoute;

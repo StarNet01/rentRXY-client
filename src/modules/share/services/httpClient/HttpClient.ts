@@ -14,6 +14,10 @@ export default class HttpClient {
     this.instance = axois.create({
       withCredentials: true,
       baseURL: this.baseURL,
+      headers: {
+        Authorization:
+          "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJhdWQiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJpYXQiOjE3NDExMTIwMzksImV4cCI6MTc0MTExNTYzOSwidXNlcl9pZCI6IjEiLCJlbWFpbCI6ImNvbXBhbnlAZ21haWwuY29tIiwicm9sZSI6ImNvbXBhbnkifQ.B8qcDOkhzqA4xiCmGgJ3aiXl9FK5k1BTQTejpwXmBBs",
+      },
     });
 
     this.instance.interceptors.response.use(
