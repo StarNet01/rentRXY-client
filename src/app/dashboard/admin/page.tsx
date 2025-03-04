@@ -232,7 +232,7 @@ const HorizontalBarChart = ({
   );
 };
 
-const MonthlyChart = ({ MonthlyChartData, isMonthly }: any) => {
+export const MonthlyChart = ({ MonthlyChartData, isMonthly }: any) => {
   const data = {
     labels: isMonthly
       ? [
