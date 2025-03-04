@@ -21,7 +21,7 @@ import { Key, useEffect, useState } from "react";
 import { IBrokerRegisterForm } from "../../interfaces/IBrokerRegisterForm";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
-const sociaNetworksList = [
+const sociaNetworksList = [ // TODO get from api
   { id: "1", title: "facebook" },
   { id: "2", title: "instagram" },
 ];

@@ -1,20 +1,34 @@
 "use client";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
 import { Divider, IconButton, InputAdornment, TextField } from "@mui/material";
 import { Edit, Instagram, LinkedIn } from "@mui/icons-material";
 import useSWR from "swr";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
+const sociaNetworksList = [
+  // TODO get from api
+  { id: "1", title: "facebook" },
+  { id: "2", title: "instagram" },
+];
+
 const page = () => {
   const [image, setImage] = useState<string | ArrayBuffer | null>(null);
+  const [logoPreview, setLogoPreview] = useState<string>("");
+  const [licensePreview, setLicensePreview] = useState<string>("");
   const [onEdit, setOnEdit] = useState<boolean>(false);
 
-  const { data: ProfileData } = useSWR(
-    `companies/${1}`,
-    (
-      url // TODO get id form valid data
-    ) => HttpClient.getInstance().fetcher(url)
+  const { data: geographicalCoverage } = useSWR(
+    "getgeographicalCoverage",
+    (url) => HttpClient.getInstance().fetcher(url)
+  );
+
+  const { data: vehicleCategories } = useSWR("getvehiclesCategoresID", (url) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+
+  const { data: ProfileData } = useSWR(`companies/${1}`, (url) =>
+    HttpClient.getInstance().fetcher(url)
   );
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -28,6 +42,42 @@ const page = () => {
     }
   };
 
+  // Load company logo
+  useEffect(() => {
+    if (ProfileData?.company_logo_id) {
+      HttpClient.getInstance()
+        .get(`/attachments/${ProfileData.company_logo_id}`)
+        .then((res: any) => {
+          if (res?.data?.base64) {
+            setLogoPreview(
+              `data:${res.data.file_type};base64,${res.data.base64}`
+            );
+          }
+        })
+        .catch((error) => {
+          console.error("Error loading company logo:", error);
+        });
+    }
+  }, [ProfileData?.company_logo_id]);
+
+  // Load license photo
+  useEffect(() => {
+    if (ProfileData?.trade_license_photo_id) {
+      HttpClient.getInstance()
+        .get(`/attachments/${ProfileData.trade_license_photo_id}`)
+        .then((res: any) => {
+          if (res?.data?.base64) {
+            setLicensePreview(
+              `data:${res.data.file_type};base64,${res.data.base64}`
+            );
+          }
+        })
+        .catch((error) => {
+          console.error("Error loading license photo:", error);
+        });
+    }
+  }, [ProfileData?.trade_license_photo_id]);
+
   if (ProfileData) console.log(ProfileData);
 
   return (
@@ -39,6 +89,12 @@ const page = () => {
               {image ? (
                 <img
                   src={image as string}
+                  alt="Profile"
+                  className="w-full rounded-3xl h-full object-cover"
+                />
+              ) : logoPreview ? (
+                <img
+                  src={logoPreview}
                   alt="Profile"
                   className="w-full rounded-3xl h-full object-cover"
                 />
@@ -72,19 +128,27 @@ const page = () => {
                 />
               </label>
             </div>
-            <h1 className="text-black text-2xl font-bold">Company Name</h1>
+            <h1 className="text-black text-2xl font-bold">
+              {ProfileData?.company_name}
+            </h1>
           </div>
           <div className="flex gap-3">
             <div className="rounded-3xl border-[#97AFDE] border-[3px] text-center p-5 max-h-[104px]">
-              <h2 className="text-[#8313B2] text-2xl font-bold">55</h2>
+              <h2 className="text-[#8313B2] text-2xl font-bold">
+                {ProfileData?.TotalCars || 0}
+              </h2>
               <p>Total Cars</p>
             </div>
             <div className="rounded-3xl border-[#97AFDE] border-[3px] text-center p-5 max-h-[104px]">
-              <h2 className="text-[#8313B2] text-2xl font-bold">135</h2>
+              <h2 className="text-[#8313B2] text-2xl font-bold">
+                {ProfileData?.TotalReserve || 0}
+              </h2>
               <p>Total Reserve</p>
             </div>
             <div className="rounded-3xl border-[#97AFDE] border-[3px] text-center p-5 max-h-[104px]">
-              <h2 className="text-[#8313B2] text-2xl font-bold">25</h2>
+              <h2 className="text-[#8313B2] text-2xl font-bold">
+                {ProfileData?.Subscription || 0}
+              </h2>
               <p>Subscription</p>
             </div>
           </div>
@@ -98,34 +162,39 @@ const page = () => {
               <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg">
                 <h4 className="text-[#a0a0a0]">Description</h4>
                 <p className="text-[#151413]">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                  do eiusmod tempor incididunt ut labore et dolore magna aliqua.
-                  Ut enim ad minim veniam, quis nostrud exercitation ullamco
-                  laboris nisi ut aliquip ex ea commodo consequat. Duis aute
-                  irure dolor in reprehenderit in voluptate velit esse cillum
-                  dolore eu fugiat nulla pariatur.
+                  {/* Add description field when available */}
                 </p>
               </div>
               <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg flex gap-10 items-center">
                 <div className="flex flex-col gap-3">
                   <div>
                     <h4 className="text-[#a0a0a0]">Full Name</h4>
-                    <p className="text-[#151413]">Jerad Whitt</p>
+                    <p className="text-[#151413]">{`${ProfileData?.first_name} ${ProfileData?.last_name}`}</p>
                   </div>
                   <div>
                     <h4 className="text-[#a0a0a0]">Company Name</h4>
-                    <p className="text-[#151413]">Test</p>
+                    <p className="text-[#151413]">
+                      {ProfileData?.company_name}
+                    </p>
                   </div>
                   <div>
                     <h4 className="text-[#a0a0a0]">Email Address</h4>
-                    <p className="text-[#151413]">Test@test.com</p>
+                    <p className="text-[#151413]">{ProfileData?.email}</p>
                   </div>
                   <div className="flex justify-between items-center gap-4">
                     <div>
                       <h4 className="text-[#a0a0a0]">License Number</h4>
-                      <p className="text-[#151413]">56465df654</p>
+                      <p className="text-[#151413]">
+                        {ProfileData?.trade_license_number}
+                      </p>
                     </div>
-                    <img src="/testLice.jpg" alt="license" />
+                    {licensePreview && (
+                      <img
+                        src={licensePreview}
+                        alt="license"
+                        className="max-w-[200px] object-contain"
+                      />
+                    )}
                   </div>
                 </div>
                 <Divider
@@ -137,67 +206,112 @@ const page = () => {
                 <div className="flex flex-col gap-3">
                   <div>
                     <h4 className="text-[#a0a0a0]">Company Address</h4>
-                    <p className="text-[#151413]">P.O. Box: 52546 , Dubai </p>
+                    <p className="text-[#151413]">
+                      {`${ProfileData?.address}, ${ProfileData?.city}`}
+                      {ProfileData?.postal_code &&
+                        `, P.O. Box: ${ProfileData.postal_code}`}
+                    </p>
                   </div>
                   <div>
                     <h4 className="text-[#a0a0a0]">Phone Number</h4>
-                    <p className="text-[#151413]">+ 971-2823591</p>
+                    <p className="text-[#151413]">{`+ ${ProfileData?.phone_number}`}</p>
                   </div>
                   <div>
                     <h4 className="text-[#a0a0a0]">Categories car</h4>
-                    <p className="text-[#151413]">Luxury</p>
-                    <p className="text-[#151413]">Economy</p>
+                    {ProfileData?.categories_of_vehicles_id &&
+                      JSON.parse(ProfileData.categories_of_vehicles_id).map(
+                        (categoryId: string) => {
+                          const category = vehicleCategories?.find(
+                            (c: any) => c.id === categoryId
+                          );
+                          return (
+                            <p key={categoryId} className="text-[#151413]">
+                              {category?.name || ""}
+                            </p>
+                          );
+                        }
+                      )}
                   </div>
                 </div>
               </div>
               <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg flex gap-16 items-start">
                 <div>
                   <h4 className="text-[#a0a0a0] mb-5">Available Hours</h4>
-                  <div className="flex gap-5 ">
-                    <div className="flex flex-col gap-5">
-                      <h4 className="text-[#a0a0a0]">Mon</h4>
-                      <h4 className="text-[#a0a0a0]">Tue</h4>
-                      <h4 className="text-[#a0a0a0]">Wed</h4>
-                      <h4 className="text-[#a0a0a0]">Thu</h4>
-                      <h4 className="text-[#a0a0a0]">Fri</h4>
-                      <h4 className="text-[#a0a0a0]">Sat</h4>
-                      <h4 className="text-[#a0a0a0]">Sun</h4>
+                  {ProfileData?.working_hours && (
+                    <div className="flex gap-5">
+                      <div className="flex flex-col gap-5">
+                        {Object.keys(JSON.parse(ProfileData.working_hours)).map(
+                          (day) => (
+                            <h4 key={day} className="text-[#a0a0a0]">
+                              {day}
+                            </h4>
+                          )
+                        )}
+                      </div>
+                      <Divider
+                        variant="fullWidth"
+                        flexItem
+                        orientation="vertical"
+                        sx={{ color: "#A0A0A0" }}
+                      />
+                      <div className="flex flex-col gap-5">
+                        {Object.values(
+                          JSON.parse(ProfileData.working_hours)
+                        ).map((hours: any, index) => (
+                          <p key={index} className="text-[#151413]">
+                            {hours.enabled
+                              ? `${hours.start} - ${hours.end}`
+                              : "Closed"}
+                          </p>
+                        ))}
+                      </div>
                     </div>
-                    <Divider
-                      variant="fullWidth"
-                      flexItem
-                      orientation="vertical"
-                      sx={{ color: "#A0A0A0" }}
-                    />
-                    <div className="flex flex-col gap-5">
-                      <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                      <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                      <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                      <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                      <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                      <p className="text-[#151413]">Closed</p>
-                      <p className="text-[#151413]">Closed</p>
-                    </div>
-                  </div>
+                  )}
                 </div>
                 <div className="flex flex-col gap-3">
-                  <h4 className="text-[#a0a0a0] mb-5">Coverage</h4>
                   <div>
-                    <p className="text-[#151413]">Dubai</p>
-                    <p className="text-[#151413]">Fujairah</p>
-                    <p className="text-[#151413]">Sharjah</p>
+                    <h4 className="text-[#a0a0a0] mb-5">Coverage</h4>
+                    <div>
+                      {ProfileData?.geographical_coverage &&
+                        JSON.parse(ProfileData.geographical_coverage).map(
+                          (areaId: string) => {
+                            const area = geographicalCoverage?.find(
+                              (g: any) => g.id === areaId
+                            );
+                            return (
+                              <p key={areaId} className="text-[#151413]">
+                                {area?.title || areaId}
+                              </p>
+                            );
+                          }
+                        )}
+                    </div>
                   </div>
+
                   <div>
                     <h4 className="text-[#a0a0a0]">Website & social media</h4>
-                    <IconButton color="primary">
-                      <Instagram />
-                    </IconButton>
-                    <IconButton color="primary">
-                      <LinkedIn />
-                    </IconButton>
-                    <IconButton className="ml-3">
-                      <Edit />
-                    </IconButton>
+                    {ProfileData?.sociaNetworks &&
+                      JSON.parse(ProfileData.sociaNetworks).map(
+                        (networkId: string) => {
+                          const network = sociaNetworksList?.find(
+                            (s: any) => s.id === networkId
+                          );
+                          if (network?.title === "instagram") {
+                            return (
+                              <IconButton key={networkId} color="primary">
+                                <Instagram />
+                              </IconButton>
+                            );
+                          } else if (network?.title === "linkedin") {
+                            return (
+                              <IconButton key={networkId} color="primary">
+                                <LinkedIn />
+                              </IconButton>
+                            );
+                          }
+                          return null;
+                        }
+                      )}
                   </div>
                 </div>
               </div>
