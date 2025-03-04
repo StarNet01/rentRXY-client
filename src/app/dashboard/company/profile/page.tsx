@@ -5,6 +5,7 @@ import { Divider, IconButton, InputAdornment, TextField } from "@mui/material";
 import { Edit, Instagram, LinkedIn } from "@mui/icons-material";
 import useSWR from "swr";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
+import EditModProfile from "@/modules/dashboard/company/components/editProfile/EditProfileCompany";
 
 const sociaNetworksList = [
   // TODO get from api
@@ -27,7 +28,7 @@ const page = () => {
     HttpClient.getInstance().fetcher(url)
   );
 
-  const { data: ProfileData } = useSWR(`companies/${1}`, (url) =>
+  const { data: ProfileData } = useSWR(`companies/${2}`, (url) =>
     HttpClient.getInstance().fetcher(url)
   );
 
@@ -155,10 +156,25 @@ const page = () => {
         </div>
 
         {onEdit ? (
-          <EditModProfile />
+          <EditModProfile
+            profileData={ProfileData}
+            onCancel={() => setOnEdit(false)}
+            onSubmit={(data) => {
+              setOnEdit(false);
+              // Optionally refetch profile data
+              // mutate(`companies/${1}`);
+            }}
+          />
         ) : (
           <>
             <div className="flex flex-col gap-5">
+              <IconButton
+                onClick={() => setOnEdit(!onEdit)}
+                className="ml-4"
+                color="primary"
+              >
+                <Edit />
+              </IconButton>
               <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg">
                 <h4 className="text-[#a0a0a0]">Description</h4>
                 <p className="text-[#151413]">
@@ -324,205 +340,3 @@ const page = () => {
 };
 
 export default page;
-
-const EditModProfile = () => {
-  return (
-    <>
-      <div className="lg:max-w-[50%]">
-        <div className="flex gap-6 mt-3">
-          <TextField
-            label="First Name"
-            required
-            variant="outlined"
-            disabled
-            InputProps={{
-              endAdornment: (
-                <>
-                  <InputAdornment position="end">
-                    <IconButton>
-                      <Edit />
-                    </IconButton>
-                  </InputAdornment>
-                </>
-              ),
-            }}
-          />
-          <TextField
-            label="Last Name"
-            required
-            variant="outlined"
-            disabled
-            InputProps={{
-              endAdornment: (
-                <>
-                  <InputAdornment position="end">
-                    <IconButton>
-                      <Edit />
-                    </IconButton>
-                  </InputAdornment>
-                </>
-              ),
-            }}
-          />
-        </div>
-
-        <div className="mt-6 flex flex-col gap-4">
-          <TextField
-            label="Email Address"
-            required
-            fullWidth
-            variant="outlined"
-            disabled
-            InputProps={{
-              endAdornment: (
-                <>
-                  <InputAdornment position="end">
-                    <IconButton>
-                      <Edit />
-                    </IconButton>
-                  </InputAdornment>
-                </>
-              ),
-            }}
-          />
-        </div>
-
-        <div className="flex flex-col gap-1 my-6">
-          <div className="flex gap-4">
-            <TextField
-              label="License Number"
-              required
-              fullWidth
-              disabled
-              variant="outlined"
-              InputProps={{
-                endAdornment: (
-                  <>
-                    <InputAdornment position="end">
-                      <IconButton>
-                        <Edit />
-                      </IconButton>
-                    </InputAdornment>
-                  </>
-                ),
-              }}
-            />
-          </div>
-        </div>
-        <div className="mt-6 flex flex-col gap-4">
-          <TextField
-            label="Address"
-            required
-            fullWidth
-            variant="outlined"
-            disabled
-            InputProps={{
-              endAdornment: (
-                <>
-                  <InputAdornment position="end">
-                    <IconButton>
-                      <Edit />
-                    </IconButton>
-                  </InputAdornment>
-                </>
-              ),
-            }}
-          />
-          <div className="flex gap-5">
-            <TextField
-              label="Postal Code"
-              id="outlined-start-adornment"
-              sx={{ width: "30ch" }}
-              slotProps={{
-                input: {
-                  endAdornment: (
-                    <>
-                      <InputAdornment position="end">
-                        <IconButton>
-                          <Edit />
-                        </IconButton>
-                      </InputAdornment>
-                    </>
-                  ),
-                },
-              }}
-              disabled
-            />
-            <TextField
-              label="Phone Number"
-              id="outlined-start-adornment"
-              sx={{ width: "30ch" }}
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">+971</InputAdornment>
-                  ),
-                  endAdornment: (
-                    <>
-                      <InputAdornment position="end">
-                        <IconButton>
-                          <Edit />
-                        </IconButton>
-                      </InputAdornment>
-                    </>
-                  ),
-                },
-              }}
-              disabled
-            />
-          </div>
-        </div>
-        <div className="flex flex-col gap-1 my-6">
-          <h3 className="text-black my-3 font-bold">Description</h3>
-          <TextField
-            label="Write about yourself ...."
-            placeholder=""
-            multiline
-            fullWidth
-            rows={4}
-          />
-        </div>
-
-        <Divider />
-
-        <div className="mt-6 flex flex-col gap-4">
-          <h3 className="font-bold">Website & Social Media Address</h3>
-          <div className="flex gap-4">
-            <IconButton color="primary">
-              <Instagram />
-            </IconButton>
-            <IconButton color="primary">
-              <LinkedIn />
-            </IconButton>
-            <IconButton className="ml-3">
-              <Edit />
-            </IconButton>
-          </div>
-        </div>
-        <Divider />
-        <div className="flex flex-col gap-1 my-6">
-          <div className="flex gap-4">
-            <TextField
-              label="VAT Registration"
-              required
-              fullWidth
-              disabled
-              variant="outlined"
-              InputProps={{
-                endAdornment: (
-                  <>
-                    <InputAdornment position="end">
-                      <IconButton>
-                        <Edit />
-                      </IconButton>
-                    </InputAdornment>
-                  </>
-                ),
-              }}
-            />
-          </div>
-        </div>
-      </div>
-    </>
-  );
-};
