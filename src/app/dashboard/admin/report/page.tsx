@@ -1,22 +1,24 @@
+// TODO handle status and open modal
+
 "use client";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
 import {
   Button,
   Dialog,
   DialogContent,
-  DialogTitle,
-  FormControl,
   IconButton,
-  InputLabel,
-  MenuItem,
-  Select,
   styled,
-  TextField,
 } from "@mui/material";
 import React from "react";
 import CloseIcon from "@mui/icons-material/Close";
+import useSWR from "swr";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
 const page = () => {
+  const { data: Reports } = useSWR("user_reports", (url) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+
   return (
     <DashboardLayout panelType="admin">
       <div className="relative overflow-x-auto">
@@ -41,9 +43,10 @@ const page = () => {
             </tr>
           </thead>
           <tbody>
-            <RowItem />
-            <RowItem />
-            <RowItem />
+            {Reports &&
+              Reports.map((item: any, i: number) => (
+                <RowItem key={i} data={item} />
+              ))}
           </tbody>
         </table>
       </div>
@@ -53,7 +56,7 @@ const page = () => {
 
 export default page;
 
-const RowItem = () => {
+const RowItem = ({ data }: any) => {
   const [open, setOpen] = React.useState(false);
 
   const handleClickOpen = () => {
@@ -63,13 +66,14 @@ const RowItem = () => {
     setOpen(false);
   };
 
+  console.log(data);
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
-        <td className="px-6 py-4">01/05/2025</td>
-        <td className="px-6 py-4">Rental Car 14</td>
-        <td className="px-6 py-4">Customer support</td>
-        <td className="px-6 py-4">Lorem ipsum dolor ... </td>
+        <td className="px-6 py-4">{data.report_date}</td>
+        <td className="px-6 py-4">{data.name}</td>
+        <td className="px-6 py-4">{data.query}</td>
+        <td className="px-6 py-4">{data.message}</td>
         <td className="px-6 py-4 flex gap-3">
           <a
             href="#"

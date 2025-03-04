@@ -1,5 +1,6 @@
 "use client";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 import {
   FormControl,
   FormControlLabel,
@@ -7,9 +8,16 @@ import {
   RadioGroup,
 } from "@mui/material";
 import React, { useState } from "react";
+import useSWR from "swr";
 
 const page = () => {
-  const [activeTab, setActiveTab] = useState(2);
+  const [activeTab, setActiveTab] = useState(1);
+
+  const { data: RequestList, error } = useSWR(
+    `company_reservations/${1}`,
+    (url) => HttpClient.getInstance().fetcher(url)
+  );
+
   return (
     <div>
       <DashboardLayout panelType="company">
@@ -68,9 +76,8 @@ const page = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  <RowItem />
-                  <RowItem />
-                  <RowItem />
+                  {RequestList &&
+                    RequestList.map((item: any) => <RowItem data={item} />)}
                 </tbody>
               </table>
             </div>
@@ -165,7 +172,8 @@ const page = () => {
 
 export default page;
 
-const RowItem = () => {
+const RowItem = ({ data }: any) => {
+  console.log(data)
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
