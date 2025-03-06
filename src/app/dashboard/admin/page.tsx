@@ -49,7 +49,7 @@ const page = () => {
   const {
     data: getsuccessfulreservationsData,
     isLoading: isLoadingGetsuccessfulreservations,
-  } = useSWR("getvehiclecategorycount", (url: string) =>
+  } = useSWR("getsuccessfulreservations", (url: string) =>
     HttpClient.getInstance().fetcher(url)
   );
 
@@ -318,16 +318,17 @@ const SummeryCar = ({ data }: any) => {
 };
 
 const RowItem = ({ data }: any) => {
+  console.log("first", data);
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
-        <td className="px-6 py-4">{}</td>
-        <td className="px-6 py-4">Dave watson</td>
-        <td className="px-6 py-4">Mersedes Gclass</td>
-        <td className="px-6 py-4">Supercar</td>
-        <td className="px-6 py-4">01, feb, 2025</td>
-        <td className="px-6 py-4">21,mar, 2025</td>
-        <td className="px-6 py-4">63 Days</td>
+        <td className="px-6 py-4">{data.ReservationID}</td>
+        <td className="px-6 py-4">{data.CustomerName}</td>
+        <td className="px-6 py-4">{data.CarModel}</td>
+        <td className="px-6 py-4">{data.Date}</td>
+        <td className="px-6 py-4">{data.Duration}</td>
+        <td className="px-6 py-4">{data.TotalAmount}</td>
+        <td className="px-6 py-4">{data.Status}</td>
       </tr>
     </>
   );

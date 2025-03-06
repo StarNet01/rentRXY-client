@@ -108,19 +108,19 @@ const MenuAdmin = () => {
           <ul className="pl-4 pt-2 space-y-2">
             <li
               className={
-                isActive("/dashboard/admin/request/cars") ? activeClassName : ""
+                isActive("/dashboard/admin/request/registration") ? activeClassName : ""
               }
             >
-              <Link href="/dashboard/admin/request/cars">Registration</Link>
+              <Link href="/dashboard/admin/request/registration">Registration</Link>
             </li>
             <li
               className={
-                isActive("/dashboard/admin/request/registration")
+                isActive("/dashboard/admin/request/cars")
                   ? activeClassName
                   : ""
               }
             >
-              <Link href="/dashboard/admin/request/registration">Cars</Link>
+              <Link href="/dashboard/admin/request/cars">Cars</Link>
             </li>
           </ul>
         )}

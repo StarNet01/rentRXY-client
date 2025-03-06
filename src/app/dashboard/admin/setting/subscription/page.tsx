@@ -46,7 +46,7 @@ const page = () => {
                     Purchase Date
                   </th>
                   <th scope="col" className="px-6 py-3">
-                    Company Name
+                    {IsCompany ? "Company Name" : "Broker Name"}
                   </th>
                   <th scope="col" className="px-6 py-3">
                     Expration Date
@@ -62,8 +62,9 @@ const page = () => {
               </thead>
               <tbody>
                 {subscriptions.map((item: any, i: number) => (
-                  <RowItem data={item} />
+                  <RowItem data={item} key={i} />
                 ))}
+                
               </tbody>
             </table>
           </div>
@@ -79,11 +80,13 @@ const RowItem = ({ data }: any) => {
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
-        <td className="px-6 py-4">{}</td>
-        <td className="px-6 py-4">Rental Car 14</td>
-        <td className="px-6 py-4">06/01/2026</td>
-        <td className="px-6 py-4">125 Days</td>
-        <td className="px-6 py-4">Basic Package</td>
+        <td className="px-6 py-4">{data["Purchase Date"]}</td>
+        <td className="px-6 py-4">
+          {data["Company Name"] || data["Broker Name"]}
+        </td>
+        <td className="px-6 py-4">{data["Expiration Date"]}</td>
+        <td className="px-6 py-4">{data["Package Validity"]}</td>
+        <td className="px-6 py-4">{data["Package Type"]}</td>
         <td className="px-6 py-4 flex gap-3">
           <a href="">
             <svg

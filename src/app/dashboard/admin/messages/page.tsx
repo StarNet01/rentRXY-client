@@ -16,16 +16,23 @@ import {
   Send,
   Star,
 } from "@mui/icons-material";
+import useSWR from "swr";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
-const chats = [
-  { id: 1, title: "Chat 1", time: "10:00 AM" },
-  { id: 2, title: "Chat 2", time: "11:00 AM" },
-  { id: 3, title: "Chat 3", time: "12:00 PM" },
-];
+// const chats = [
+//   { id: 1, title: "Chat 1", time: "10:00 AM" },
+//   { id: 2, title: "Chat 2", time: "11:00 AM" },
+//   { id: 3, title: "Chat 3", time: "12:00 PM" },
+// ];
 
 const page = () => {
   const [alignment, setAlignment] = useState("all");
   const [message, setMessage] = useState(""); //TODO this for test
+
+  const { data: chats, isLoading: isLoading } = useSWR(
+    "getchatmessages/1",
+    (url: string) => HttpClient.getInstance().fetcher(url)
+  );
 
   const handleChange = (
     event: React.MouseEvent<HTMLElement>,

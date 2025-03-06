@@ -2,17 +2,7 @@
 import RequestDetail from "@/modules/dashboard/admin/components/RequestDetail";
 import { TopBoxReview } from "@/modules/dashboard/admin/components/TopBoxReview";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
-import { Edit, Instagram, LinkedIn } from "@mui/icons-material";
-import {
-  Button,
-  Chip,
-  Container,
-  Divider,
-  Grid2,
-  IconButton,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Button } from "@mui/material";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -23,9 +13,7 @@ import {
   BarElement,
   Tooltip,
 } from "chart.js";
-import Image from "next/image";
 import { useState } from "react";
-import { Bar, Line } from "react-chartjs-2";
 
 ChartJS.register(
   LineElement,
@@ -44,24 +32,8 @@ const page = () => {
     return (
       <>
         <DashboardLayout panelType="admin">
-          <Grid2
-            container
-            rowSpacing={1}
-            columnSpacing={{ xs: 1, sm: 2, md: 3 }}
-          >
-            <Grid2 size={3}>
-              <TopBoxReview />
-            </Grid2>
-            <Grid2 size={3}>
-              <TopBoxReview />
-            </Grid2>
-            <Grid2 size={3}>
-              <TopBoxReview />
-            </Grid2>
-            <Grid2 size={3}>
-              <TopBoxReview />
-            </Grid2>
-          </Grid2>
+          <TopBoxReview />
+
           <div className="mt-10">
             <h1 className="font-bold text-[16px]">New Registration</h1>
             <div className="mt-5 flex gap-3">
