@@ -168,166 +168,190 @@ const page = () => {
         ) : (
           <>
             <div className="flex flex-col gap-5">
-              <IconButton
-                onClick={() => setOnEdit(!onEdit)}
-                className="ml-4"
-                color="primary"
-              >
-                <Edit />
-              </IconButton>
               <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg">
-                <h4 className="text-[#a0a0a0]">Description</h4>
+                <div className="flex justify-between">
+                  <h4 className="text-[#a0a0a0]">Description</h4>
+                  <IconButton
+                    onClick={() => setOnEdit(!onEdit)}
+                    className="ml-4"
+                    color="primary"
+                  >
+                    <Edit />
+                  </IconButton>
+                </div>
                 <p className="text-[#151413]">
                   {/* Add description field when available */}
                 </p>
               </div>
-              <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg flex gap-10 items-center">
-                <div className="flex flex-col gap-3">
-                  <div>
-                    <h4 className="text-[#a0a0a0]">Full Name</h4>
-                    <p className="text-[#151413]">{`${ProfileData?.first_name} ${ProfileData?.last_name}`}</p>
-                  </div>
-                  <div>
-                    <h4 className="text-[#a0a0a0]">Company Name</h4>
-                    <p className="text-[#151413]">
-                      {ProfileData?.company_name}
-                    </p>
-                  </div>
-                  <div>
-                    <h4 className="text-[#a0a0a0]">Email Address</h4>
-                    <p className="text-[#151413]">{ProfileData?.email}</p>
-                  </div>
-                  <div className="flex justify-between items-center gap-4">
+              <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg">
+                <div className="flex justify-end">
+                  <IconButton
+                    onClick={() => setOnEdit(!onEdit)}
+                    className="ml-4"
+                    color="primary"
+                  >
+                    <Edit />
+                  </IconButton>
+                </div>
+                <div className="flex gap-10 items-center">
+                  <div className="flex flex-col gap-3">
                     <div>
-                      <h4 className="text-[#a0a0a0]">License Number</h4>
+                      <h4 className="text-[#a0a0a0]">Full Name</h4>
+                      <p className="text-[#151413]">{`${ProfileData?.first_name} ${ProfileData?.last_name}`}</p>
+                    </div>
+                    <div>
+                      <h4 className="text-[#a0a0a0]">Company Name</h4>
                       <p className="text-[#151413]">
-                        {ProfileData?.trade_license_number}
+                        {ProfileData?.company_name}
                       </p>
                     </div>
-                    {licensePreview && (
-                      <img
-                        src={licensePreview}
-                        alt="license"
-                        className="max-w-[200px] object-contain"
-                      />
-                    )}
-                  </div>
-                </div>
-                <Divider
-                  variant="fullWidth"
-                  flexItem
-                  orientation="vertical"
-                  sx={{ color: "#A0A0A0" }}
-                />
-                <div className="flex flex-col gap-3">
-                  <div>
-                    <h4 className="text-[#a0a0a0]">Company Address</h4>
-                    <p className="text-[#151413]">
-                      {`${ProfileData?.address}, ${ProfileData?.city}`}
-                      {ProfileData?.postal_code &&
-                        `, P.O. Box: ${ProfileData.postal_code}`}
-                    </p>
-                  </div>
-                  <div>
-                    <h4 className="text-[#a0a0a0]">Phone Number</h4>
-                    <p className="text-[#151413]">{`+ ${ProfileData?.phone_number}`}</p>
-                  </div>
-                  <div>
-                    <h4 className="text-[#a0a0a0]">Categories car</h4>
-                    {ProfileData?.categories_of_vehicles_id &&
-                      JSON.parse(ProfileData.categories_of_vehicles_id).map(
-                        (categoryId: string) => {
-                          const category = vehicleCategories?.find(
-                            (c: any) => c.id === categoryId
-                          );
-                          return (
-                            <p key={categoryId} className="text-[#151413]">
-                              {category?.name || ""}
-                            </p>
-                          );
-                        }
-                      )}
-                  </div>
-                </div>
-              </div>
-              <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg flex gap-16 items-start">
-                <div>
-                  <h4 className="text-[#a0a0a0] mb-5">Available Hours</h4>
-                  {ProfileData?.working_hours && (
-                    <div className="flex gap-5">
-                      <div className="flex flex-col gap-5">
-                        {Object.keys(JSON.parse(ProfileData.working_hours)).map(
-                          (day) => (
-                            <h4 key={day} className="text-[#a0a0a0]">
-                              {day}
-                            </h4>
-                          )
-                        )}
-                      </div>
-                      <Divider
-                        variant="fullWidth"
-                        flexItem
-                        orientation="vertical"
-                        sx={{ color: "#A0A0A0" }}
-                      />
-                      <div className="flex flex-col gap-5">
-                        {Object.values(
-                          JSON.parse(ProfileData.working_hours)
-                        ).map((hours: any, index) => (
-                          <p key={index} className="text-[#151413]">
-                            {hours.enabled
-                              ? `${hours.start} - ${hours.end}`
-                              : "Closed"}
-                          </p>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <div className="flex flex-col gap-3">
-                  <div>
-                    <h4 className="text-[#a0a0a0] mb-5">Coverage</h4>
                     <div>
-                      {ProfileData?.geographical_coverage &&
-                        JSON.parse(ProfileData.geographical_coverage).map(
-                          (areaId: string) => {
-                            const area = geographicalCoverage?.find(
-                              (g: any) => g.id === areaId
+                      <h4 className="text-[#a0a0a0]">Email Address</h4>
+                      <p className="text-[#151413]">{ProfileData?.email}</p>
+                    </div>
+                    <div className="flex justify-between items-center gap-4">
+                      <div>
+                        <h4 className="text-[#a0a0a0]">License Number</h4>
+                        <p className="text-[#151413]">
+                          {ProfileData?.trade_license_number}
+                        </p>
+                      </div>
+                      {licensePreview && (
+                        <img
+                          src={licensePreview}
+                          alt="license"
+                          className="max-w-[200px] object-contain"
+                        />
+                      )}
+                    </div>
+                  </div>
+                  <Divider
+                    variant="fullWidth"
+                    flexItem
+                    orientation="vertical"
+                    sx={{ color: "#A0A0A0" }}
+                  />
+                  <div className="flex flex-col gap-3">
+                    <div>
+                      <h4 className="text-[#a0a0a0]">Company Address</h4>
+                      <p className="text-[#151413]">
+                        {`${ProfileData?.address}, ${ProfileData?.city}`}
+                        {ProfileData?.postal_code &&
+                          `, P.O. Box: ${ProfileData.postal_code}`}
+                      </p>
+                    </div>
+                    <div>
+                      <h4 className="text-[#a0a0a0]">Phone Number</h4>
+                      <p className="text-[#151413]">{`+ ${ProfileData?.phone_number}`}</p>
+                    </div>
+                    <div>
+                      <h4 className="text-[#a0a0a0]">Categories car</h4>
+                      {ProfileData?.categories_of_vehicles_id &&
+                        JSON.parse(ProfileData.categories_of_vehicles_id).map(
+                          (categoryId: string) => {
+                            const category = vehicleCategories?.find(
+                              (c: any) => c.id === categoryId
                             );
                             return (
-                              <p key={areaId} className="text-[#151413]">
-                                {area?.title || areaId}
+                              <p key={categoryId} className="text-[#151413]">
+                                {category?.name || ""}
                               </p>
                             );
                           }
                         )}
                     </div>
                   </div>
-
+                </div>
+              </div>
+              <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg">
+                <div className="flex justify-end">
+                  <IconButton
+                    onClick={() => setOnEdit(!onEdit)}
+                    className="ml-4"
+                    color="primary"
+                  >
+                    <Edit />
+                  </IconButton>
+                </div>
+                <div className="flex gap-16 items-start">
                   <div>
-                    <h4 className="text-[#a0a0a0]">Website & social media</h4>
-                    {ProfileData?.sociaNetworks &&
-                      JSON.parse(ProfileData.sociaNetworks).map(
-                        (networkId: string) => {
-                          const network = sociaNetworksList?.find(
-                            (s: any) => s.id === networkId
-                          );
-                          if (network?.title === "instagram") {
-                            return (
-                              <IconButton key={networkId} color="primary">
-                                <Instagram />
-                              </IconButton>
+                    <h4 className="text-[#a0a0a0] mb-5">Available Hours</h4>
+                    {ProfileData?.working_hours && (
+                      <div className="flex gap-5">
+                        <div className="flex flex-col gap-5">
+                          {Object.keys(
+                            JSON.parse(ProfileData.working_hours)
+                          ).map((day) => (
+                            <h4 key={day} className="text-[#a0a0a0]">
+                              {day}
+                            </h4>
+                          ))}
+                        </div>
+                        <Divider
+                          variant="fullWidth"
+                          flexItem
+                          orientation="vertical"
+                          sx={{ color: "#A0A0A0" }}
+                        />
+                        <div className="flex flex-col gap-5">
+                          {Object.values(
+                            JSON.parse(ProfileData.working_hours)
+                          ).map((hours: any, index) => (
+                            <p key={index} className="text-[#151413]">
+                              {hours.enabled
+                                ? `${hours.start} - ${hours.end}`
+                                : "Closed"}
+                            </p>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-3">
+                    <div>
+                      <h4 className="text-[#a0a0a0] mb-5">Coverage</h4>
+                      <div>
+                        {ProfileData?.geographical_coverage &&
+                          JSON.parse(ProfileData.geographical_coverage).map(
+                            (areaId: string) => {
+                              const area = geographicalCoverage?.find(
+                                (g: any) => g.id === areaId
+                              );
+                              return (
+                                <p key={areaId} className="text-[#151413]">
+                                  {area?.title || areaId}
+                                </p>
+                              );
+                            }
+                          )}
+                      </div>
+                    </div>
+
+                    <div>
+                      <h4 className="text-[#a0a0a0]">Website & social media</h4>
+                      {ProfileData?.sociaNetworks &&
+                        JSON.parse(ProfileData.sociaNetworks).map(
+                          (networkId: string) => {
+                            const network = sociaNetworksList?.find(
+                              (s: any) => s.id === networkId
                             );
-                          } else if (network?.title === "linkedin") {
-                            return (
-                              <IconButton key={networkId} color="primary">
-                                <LinkedIn />
-                              </IconButton>
-                            );
+                            if (network?.title === "instagram") {
+                              return (
+                                <IconButton key={networkId} color="primary">
+                                  <Instagram />
+                                </IconButton>
+                              );
+                            } else if (network?.title === "linkedin") {
+                              return (
+                                <IconButton key={networkId} color="primary">
+                                  <LinkedIn />
+                                </IconButton>
+                              );
+                            }
+                            return null;
                           }
-                          return null;
-                        }
-                      )}
+                        )}
+                    </div>
                   </div>
                 </div>
               </div>

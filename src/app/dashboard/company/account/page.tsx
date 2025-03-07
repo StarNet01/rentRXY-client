@@ -86,7 +86,7 @@ const page = () => {
 
   return (
     <div>
-      <DashboardLayout panelType="admin">
+      <DashboardLayout panelType="company">
         <div className="w-full">
           <Box sx={{ width: "100%" }}>
             <Box sx={{ borderBottom: 1, borderColor: "divider" }}>

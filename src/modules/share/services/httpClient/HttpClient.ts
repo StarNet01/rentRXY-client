@@ -16,7 +16,7 @@ export default class HttpClient {
       baseURL: this.baseURL,
       headers: {
         Authorization:
-          "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJhdWQiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJpYXQiOjE3NDEzMDMyOTgsImV4cCI6MTc0MTMwNjg5OCwidXNlcl9pZCI6IjEiLCJlbWFpbCI6ImNvbXBhbnlAZ21haWwuY29tIiwicm9sZSI6ImNvbXBhbnkifQ.h1OC6ErtlTgnh4FQcIdLNJbvfcE3Mxkug6hJULLJev4",
+          "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJhdWQiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJpYXQiOjE3NDEzMDY5NjksImV4cCI6MTc0MTMxMDU2OSwidXNlcl9pZCI6IjEiLCJlbWFpbCI6ImNvbXBhbnlAZ21haWwuY29tIiwicm9sZSI6ImNvbXBhbnkifQ.rCkymBzDpsD92WEy2xZ0QZvarKsNA5nSmj_wtNIit-A",
         //"Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJhdWQiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJpYXQiOjE3NDEyOTgzNDcsImV4cCI6MTc0MTMwMTk0NywidXNlcl9pZCI6IjIiLCJlbWFpbCI6ImFkbWluQGdtYWlsLmNvbSIsInJvbGUiOiJhZG1pbiIsInJvbGVfaWQiOiIxIn0.G32qUxbEomyv4B3crk3wKjy-9mZXcez42D26KkJdKj0",
       },
     });

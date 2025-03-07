@@ -16,6 +16,7 @@ import { useState } from "react";
 import { MonthlyChart } from "../../admin/page";
 import useSWR from "swr";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
+import { useRouter } from "next/navigation";
 
 ChartJS.register(
   CategoryScale,
@@ -105,6 +106,8 @@ const options = {
 
 const page = () => {
   const [isMonthly, setIsMonthly] = useState(true);
+
+  const router = useRouter();
 
   const { data: MonthlyChartData, isLoading: isLoadingMonthlyChartData } =
     useSWR(
@@ -224,6 +227,9 @@ const page = () => {
           </div>
 
           <Button
+            onClick={() => {
+              router.push("/dashboard/company/vehicle/add");
+            }}
             variant="contained"
             color="secondary"
             fullWidth

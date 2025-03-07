@@ -234,7 +234,7 @@ const MenuCompany = () => {
       </li>
       <li
         className={
-          isActive("/dashboard/company/reservation") ? activeClassName : ""
+          isActive("/dashboard/company/ads") ? activeClassName : ""
         }
       >
         <Link href="/dashboard/company/ads">Ads Detail</Link>
