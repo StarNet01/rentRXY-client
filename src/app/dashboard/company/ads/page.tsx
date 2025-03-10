@@ -13,10 +13,10 @@ import {
 } from "chart.js";
 import { Button, Divider, Grid2 } from "@mui/material";
 import { useState } from "react";
-import { MonthlyChart } from "../../admin/page";
 import useSWR from "swr";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 import { useRouter } from "next/navigation";
+import MonthlyChart from "@/modules/share/components/MChart/MChart";
 
 ChartJS.register(
   CategoryScale,

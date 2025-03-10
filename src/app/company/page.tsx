@@ -12,12 +12,9 @@ import {
 } from "@mui/material";
 import StarIcon from "@mui/icons-material/Star";
 import { Instagram, LinkedIn, Language } from "@mui/icons-material";
-import {
-  a11yProps,
-  AdItem,
-  CustomTabPanel,
-} from "../dashboard/admin/users/companies/page";
 import { useState } from "react";
+import CustomTabPanel from "@/modules/share/components/ctp/CTP";
+import AdItem from "@/modules/share/components/adItem/AdItem";
 
 const CompanyPage = () => {
   const [value, setValue] = useState(0);
@@ -260,3 +257,17 @@ const CompanyPage = () => {
 };
 
 export default CompanyPage;
+
+
+ interface TabPanelProps {
+  children?: React.ReactNode;
+  index: number;
+  value: number;
+}
+
+ function a11yProps(index: number) {
+  return {
+    id: `simple-tab-${index}`,
+    "aria-controls": `simple-tabpanel-${index}`,
+  };
+}

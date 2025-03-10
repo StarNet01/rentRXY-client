@@ -23,27 +23,12 @@ import {
 import React from "react";
 import useSWR from "swr";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
+import CustomTabPanel from "@/modules/share/components/ctp/CTP";
 
 interface TabPanelProps {
   children?: React.ReactNode;
   index: number;
   value: number;
-}
-
-function CustomTabPanel(props: TabPanelProps) {
-  const { children, value, index, ...other } = props;
-
-  return (
-    <div
-      role="tabpanel"
-      hidden={value !== index}
-      id={`simple-tabpanel-${index}`}
-      aria-labelledby={`simple-tab-${index}`}
-      {...other}
-    >
-      {value === index && <Box sx={{ p: 3 }}>{children}</Box>}
-    </div>
-  );
 }
 
 function a11yProps(index: number) {
