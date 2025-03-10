@@ -1,6 +1,7 @@
 "use client";
 import Footer from "@/modules/landing/layouts/Footer";
 import Header from "@/modules/landing/layouts/Header";
+import ProtectedRoute from "@/modules/share/services/ProtectedRoute";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import React, { useState } from "react";
@@ -15,18 +16,20 @@ const DashboardLayout = ({
   panelType: "admin" | "broker" | "company";
 }) => {
   return (
-    <div className="flex flex-col min-h-screen">
-      <Header />
-      <div className="flex flex-1">
-        <aside className="w-48 bg-[#97AFDE] p-4">
-          {panelType === "admin" && <MenuAdmin />}
-          {panelType === "broker" && <MenuBroker />}
-          {panelType === "company" && <MenuCompany />}
-        </aside>
-        <main className="flex-1 p-10">{children}</main>
+    <ProtectedRoute allowedRoles={[panelType]}>
+      <div className="flex flex-col min-h-screen">
+        <Header />
+        <div className="flex flex-1">
+          <aside className="w-48 bg-[#97AFDE] p-4">
+            {panelType === "admin" && <MenuAdmin />}
+            {panelType === "broker" && <MenuBroker />}
+            {panelType === "company" && <MenuCompany />}
+          </aside>
+          <main className="flex-1 p-10">{children}</main>
+        </div>
+        <Footer />
       </div>
-      <Footer />
-    </div>
+    </ProtectedRoute>
   );
 };
 
@@ -105,19 +108,19 @@ const MenuAdmin = () => {
           <ul className="pl-4 pt-2 space-y-2">
             <li
               className={
-                isActive("/dashboard/admin/request/cars") ? activeClassName : ""
+                isActive("/dashboard/admin/request/registration") ? activeClassName : ""
               }
             >
-              <Link href="/dashboard/admin/request/cars">Registration</Link>
+              <Link href="/dashboard/admin/request/registration">Registration</Link>
             </li>
             <li
               className={
-                isActive("/dashboard/admin/request/registration")
+                isActive("/dashboard/admin/request/cars")
                   ? activeClassName
                   : ""
               }
             >
-              <Link href="/dashboard/admin/request/registration">Cars</Link>
+              <Link href="/dashboard/admin/request/cars">Cars</Link>
             </li>
           </ul>
         )}
@@ -231,7 +234,7 @@ const MenuCompany = () => {
       </li>
       <li
         className={
-          isActive("/dashboard/company/reservation") ? activeClassName : ""
+          isActive("/dashboard/company/ads") ? activeClassName : ""
         }
       >
         <Link href="/dashboard/company/ads">Ads Detail</Link>

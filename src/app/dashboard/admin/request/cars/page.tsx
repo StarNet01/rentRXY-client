@@ -1,8 +1,14 @@
+'use client'
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
-import { Dashboard } from "@mui/icons-material";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 import React from "react";
+import useSWR from "swr";
 
 const page = () => {
+  const { data: ADSLIst, isLoading: isLoading } = useSWR("companies/1", (url: string) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+
   return (
     <>
       <DashboardLayout panelType="admin">
@@ -33,9 +39,10 @@ const page = () => {
               </tr>
             </thead>
             <tbody>
-              <RowItem />
-              <RowItem />
-              <RowItem />
+              {ADSLIst &&
+                ADSLIst.map((item: any, i: any) => (
+                  <RowItem data={item} key={i} />
+                ))}
             </tbody>
           </table>
         </div>
@@ -46,18 +53,20 @@ const page = () => {
 
 export default page;
 
-const RowItem = () => {
+const RowItem = ({ data }: any) => {
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
-        <td className="px-6 py-4">02/12/2025</td>
+        <td className="px-6 py-4">{}</td>
         <td className="px-6 py-4">Dave watson</td>
         <td className="px-6 py-4">Mersedes Gclass</td>
         <td className="px-6 py-4">Supercar</td>
         <td className="px-6 py-4">01, feb, 2025</td>
         <td className="px-6 py-4">21,mar, 2025</td>
         <td className="px-6 py-4 flex gap-3">
-            <a href="#" className="text-blue-500 underline">View</a>
+          <a href="#" className="text-blue-500 underline">
+            View
+          </a>
         </td>
       </tr>
     </>

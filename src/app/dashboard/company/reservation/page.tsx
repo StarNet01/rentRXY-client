@@ -1,5 +1,6 @@
 "use client";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 import {
   FormControl,
   FormControlLabel,
@@ -7,9 +8,18 @@ import {
   RadioGroup,
 } from "@mui/material";
 import React, { useState } from "react";
+import toast from "react-hot-toast";
+import useSWR from "swr";
 
 const page = () => {
-  const [activeTab, setActiveTab] = useState(2);
+  const [activeTab, setActiveTab] = useState(1);
+  const [filter, setFilter] = useState("All");
+
+  const { data: RequestList, mutate } = useSWR(
+    `company_reservations/${1}`,
+    (url) => HttpClient.getInstance().fetcher(url)
+  );
+
   return (
     <div>
       <DashboardLayout panelType="company">
@@ -20,7 +30,15 @@ const page = () => {
             <li className="me-2">
               <a
                 href="#"
-                className="inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-30"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActiveTab(1);
+                }}
+                className={
+                  activeTab === 1
+                    ? "inline-block p-4 text-[#8313B2] border-b-2 border-[#8313B2] rounded-t-lg active"
+                    : "inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-30"
+                }
               >
                 Request
               </a>
@@ -28,7 +46,15 @@ const page = () => {
             <li className="me-2">
               <a
                 href="#"
-                className="inline-block p-4 text-[#8313B2] border-b-2 border-[#8313B2] rounded-t-lg active"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActiveTab(2);
+                }}
+                className={
+                  activeTab !== 1
+                    ? "inline-block p-4 text-[#8313B2] border-b-2 border-[#8313B2] rounded-t-lg active"
+                    : "inline-block p-4 border-b-2 border-transparent rounded-t-lg hover:text-gray-600 hover:border-gray-30"
+                }
                 aria-current="page"
               >
                 History
@@ -68,9 +94,12 @@ const page = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  <RowItem />
-                  <RowItem />
-                  <RowItem />
+                  {RequestList &&
+                    RequestList.reservations
+                      .filter((x: any) => x.status === "Pending")
+                      .map((item: any, i: number) => (
+                        <RowItem data={item} key={i} mutate={mutate} />
+                      ))}
                 </tbody>
               </table>
             </div>
@@ -86,12 +115,14 @@ const page = () => {
                 >
                   <FormControlLabel
                     value="All"
+                    onClick={() => setFilter("All")}
                     control={<Radio />}
                     label="All"
                     defaultChecked
                   />
                   <FormControlLabel
-                    value="Accepted"
+                    value="Approved"
+                    onClick={() => setFilter("Approved")}
                     sx={{
                       color: "#79F6A7",
                       "&.Mui-checked": {
@@ -99,10 +130,11 @@ const page = () => {
                       },
                     }}
                     control={<Radio />}
-                    label="Accepted"
+                    label="Approved"
                   />
                   <FormControlLabel
                     value="Rejected"
+                    onClick={() => setFilter("Rejected")}
                     control={<Radio />}
                     label="Rejected"
                     sx={{
@@ -113,9 +145,10 @@ const page = () => {
                     }}
                   />
                   <FormControlLabel
-                    value="Waiting"
+                    value="Expired"
+                    onClick={() => setFilter("Expired")}
                     control={<Radio />}
-                    label="Waiting"
+                    label="Expired"
                   />
                 </RadioGroup>
               </FormControl>
@@ -150,9 +183,26 @@ const page = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  <RowItemHistory />
-                  <RowItemHistory />
-                  <RowItemHistory />
+                  {RequestList &&
+                    RequestList.reservations
+                      .filter((x: any) => x.status !== "Pending")
+                      .filter((y: any) => {
+                        switch (filter) {
+                          case "All":
+                            return y;
+                          case "Approved":
+                            return y.status === "Approved";
+                          case "Rejected":
+                            return y.status === "Rejected";
+                          case "Expired":
+                            return y.status === "Expired";
+                          default:
+                            return y;
+                        }
+                      })
+                      .map((item: any, i: number) => (
+                        <RowItemHistory data={item} key={i} />
+                      ))}
                 </tbody>
               </table>
             </div>
@@ -165,19 +215,50 @@ const page = () => {
 
 export default page;
 
-const RowItem = () => {
+const RowItem = ({ data, mutate }: any) => {
+  const handleApprove = (e: any) => {
+    e.preventDefault();
+    HttpClient.getInstance()
+      .put(`company_reservations/${data.id}`, {
+        status: "Approved",
+      })
+      .then(() => {
+        mutate();
+        toast.success("Reservation Approved successfully");
+      })
+      .catch(() => toast.error("This didn't work."));
+  };
+  const handleReject = (e: any) => {
+    e.preventDefault();
+    HttpClient.getInstance()
+      .put(`company_reservations/${data.id}`, {
+        status: "Rejected",
+      })
+      .then(() => {
+        mutate();
+        toast.success("Reservation Rejected successfully");
+      })
+      .catch(() => toast.error("This didn't work."));
+  };
+  const handleMakeChat = (e: any) => {
+    e.preventDefault();
+    HttpClient.getInstance().post(`create_chat`, {
+      status: "Rejected",
+    });
+  };
+
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
-        <td className="px-6 py-4">02/12/2025</td>
-        <td className="px-6 py-4">Dave watson</td>
-        <td className="px-6 py-4">Mersedes Gclass</td>
-        <td className="px-6 py-4">Supercar</td>
-        <td className="px-6 py-4">01, feb, 2025</td>
-        <td className="px-6 py-4">21,mar, 2025</td>
-        <td className="px-6 py-4">63 Days</td>
+        <td className="px-6 py-4">{data.request_date}</td>
+        <td className="px-6 py-4">{data.broker}</td>
+        <td className="px-6 py-4">{data.car_model}</td>
+        <td className="px-6 py-4">{data.car_type}</td>
+        <td className="px-6 py-4">{data.pickup_date}</td>
+        <td className="px-6 py-4">{data.drop_off_date}</td>
+        <td className="px-6 py-4">{data.booking_duration}</td>
         <td className="px-6 py-4 flex gap-3">
-          <a href="">
+          <a href="#" onClick={handleApprove}>
             <svg
               className="w-6 h-6 text-[#79F6A7]"
               aria-hidden="true"
@@ -196,7 +277,7 @@ const RowItem = () => {
               />
             </svg>
           </a>
-          <a href="">
+          <a href="#" onClick={handleReject}>
             <svg
               className="w-6 h-6 text-[#EB5858]"
               aria-hidden="true"
@@ -215,7 +296,7 @@ const RowItem = () => {
               />
             </svg>
           </a>
-          <a href="">
+          <a href="#" onClick={handleMakeChat}>
             <svg
               width="20"
               height="20"
@@ -235,48 +316,59 @@ const RowItem = () => {
   );
 };
 
-const RowItemHistory = () => {
+const RowItemHistory = ({ data }: any) => {
   return (
     <>
-      <tr className="bg-[#79F6A7] border-b-2  border-[#A0A0A0]">
-        <td className="px-6 py-4">02/12/2025</td>
-        <td className="px-6 py-4">Dave watson</td>
-        <td className="px-6 py-4">Mersedes Gclass</td>
-        <td className="px-6 py-4">Supercar</td>
-        <td className="px-6 py-4">01, feb, 2025</td>
-        <td className="px-6 py-4">21,mar, 2025</td>
-        <td className="px-6 py-4">63 Days</td>
+      <tr
+        className={`border-b-2 border-[#A0A0A0] ${
+          data.status === "Approved"
+            ? "bg-[#79F6A7]"
+            : data.status === "Rejected"
+            ? "bg-[#EB5858]"
+            : "bg-white"
+        }`}
+      >
+        <td className="px-6 py-4">{data.request_date}</td>
+        <td className="px-6 py-4">{data.broker}</td>
+        <td className="px-6 py-4">{data.car_model}</td>
+        <td className="px-6 py-4">{data.car_type}</td>
+        <td className="px-6 py-4">{data.pickup_date}</td>
+        <td className="px-6 py-4">{data.drop_off_date}</td>
+        <td className="px-6 py-4">{data.booking_duration}</td>
         <td className="px-6 py-4 flex gap-3">
-          <a href="">
-            <svg
-              className="w-6 h-6 text-gray-800"
-              aria-hidden="true"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke="currentColor"
-                stroke-width="2"
-                d="M11.083 5.104c.35-.8 1.485-.8 1.834 0l1.752 4.022a1 1 0 0 0 .84.597l4.463.342c.9.069 1.255 1.2.556 1.771l-3.33 2.723a1 1 0 0 0-.337 1.016l1.03 4.119c.214.858-.71 1.552-1.474 1.106l-3.913-2.281a1 1 0 0 0-1.008 0L7.583 20.8c-.764.446-1.688-.248-1.474-1.106l1.03-4.119A1 1 0 0 0 6.8 14.56l-3.33-2.723c-.698-.571-.342-1.702.557-1.771l4.462-.342a1 1 0 0 0 .84-.597l1.753-4.022Z"
-              />
-            </svg>
-          </a>
-          <a href="">
-            <svg
-              className="w-6 h-6 text-[#EAAB4E]"
-              aria-hidden="true"
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path d="M13.849 4.22c-.684-1.626-3.014-1.626-3.698 0L8.397 8.387l-4.552.361c-1.775.14-2.495 2.331-1.142 3.477l3.468 2.937-1.06 4.392c-.413 1.713 1.472 3.067 2.992 2.149L12 19.35l3.897 2.354c1.52.918 3.405-.436 2.992-2.15l-1.06-4.39 3.468-2.938c1.353-1.146.633-3.336-1.142-3.477l-4.552-.36-1.754-4.17Z" />
-            </svg>
-          </a>
+          {data.hasReview ? (
+            <span>
+              <svg
+                className="w-6 h-6 text-[#EAAB4E]"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                fill="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path d="M13.849 4.22c-.684-1.626-3.014-1.626-3.698 0L8.397 8.387l-4.552.361c-1.775.14-2.495 2.331-1.142 3.477l3.468 2.937-1.06 4.392c-.413 1.713 1.472 3.067 2.992 2.149L12 19.35l3.897 2.354c1.52.918 3.405-.436 2.992-2.15l-1.06-4.39 3.468-2.938c1.353-1.146.633-3.336-1.142-3.477l-4.552-.36-1.754-4.17Z" />
+              </svg>
+            </span>
+          ) : (
+            <span>
+              <svg
+                className="w-6 h-6 text-gray-800"
+                aria-hidden="true"
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  d="M11.083 5.104c.35-.8 1.485-.8 1.834 0l1.752 4.022a1 1 0 0 0 .84.597l4.463.342c.9.069 1.255 1.2.556 1.771l-3.33 2.723a1 1 0 0 0-.337 1.016l1.03 4.119c.214.858-.71 1.552-1.474 1.106l-3.913-2.281a1 1 0 0 0-1.008 0L7.583 20.8c-.764.446-1.688-.248-1.474-1.106l1.03-4.119A1 1 0 0 0 6.8 14.56l-3.33-2.723c-.698-.571-.342-1.702.557-1.771l4.462-.342a1 1 0 0 0 .84-.597l1.753-4.022Z"
+                />
+              </svg>
+            </span>
+          )}
         </td>
       </tr>
     </>

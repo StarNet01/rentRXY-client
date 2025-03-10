@@ -10,18 +10,9 @@ import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 import useSWR from "swr";
 
 export default function CompanyRegister() {
-  const httpClient = HttpClient.getInstance();
-  const fetcher = async (url: string) => {
-    const httpClient = HttpClient.getInstance();
-    try {
-      const response = await httpClient.get(url);
-      return response.data;
-    } catch (error) {
-      throw error;
-    }
-  };
-
-  const { data, error, isLoading } = useSWR(`getvehiclesCategoresID`, fetcher);
+  // const httpClient = HttpClient.getInstance();
+  // const { data, error, isLoading } = useSWR(`getvehiclesCategoresID`, fetcher);
+  
   const { step1Level, step2Level } = useCompanyRegisterForms();
 
   const renderStep = (step: number) => {

@@ -1,21 +1,46 @@
 "use client";
-
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
+import useSWR from "swr";
 
 const page = () => {
+  const { data: BrokerTransaction } = useSWR("broker_transactions", (url) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+  const { data: CompanyTransaction } = useSWR("company_transactions", (url) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+  const { data: paymentList } = useSWR("payment_list", (url) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+
   return (
     <DashboardLayout panelType="admin">
       <div className="flex items-center gap-10">
         <h1>Broker Packages</h1>
-        <SemiCircularProgressBar percentage={38} label="Yearly" />
-        <SemiCircularProgressBar percentage={25} label="3 Month Free" />
+        {BrokerTransaction &&
+          BrokerTransaction.map((item: any, i: number) => {
+            return (
+              <SemiCircularProgressBar
+                key={i}
+                percentage={item.percentage.toString().replace("%", "")}
+                label={item.title}
+              />
+            );
+          })}
       </div>
       <div className="flex items-center gap-10 my-7">
         <h1>Company Packages</h1>
-        <SemiCircularProgressBar percentage={38} label="Standard Package" />
-        <SemiCircularProgressBar percentage={25} label="Premium Package" />
-        <SemiCircularProgressBar percentage={65} label="VIP Package" />
-        <SemiCircularProgressBar percentage={25} label="3 Month Free" />
+        {CompanyTransaction &&
+          CompanyTransaction.map((item: any, i: number) => {
+            return (
+              <SemiCircularProgressBar
+                key={i}
+                percentage={item.percentage.toString().replace("%", "")}
+                label={item.title}
+              />
+            );
+          })}
       </div>
 
       <h1 className="font-bold text-2xl">Payment List</h1>
@@ -47,9 +72,10 @@ const page = () => {
             </tr>
           </thead>
           <tbody>
-            <RowItem />
-            <RowItem />
-            <RowItem />
+            {paymentList &&
+              paymentList.map((item: any, i: number) => (
+                <RowItem key={i} data={item} />
+              ))}
           </tbody>
         </table>
       </div>
@@ -63,7 +89,7 @@ const SemiCircularProgressBar = ({ percentage, label }: any) => {
   const radius = 45;
   const stroke = 8;
   const normalizedRadius = radius - stroke / 2;
-  const circumference = Math.PI * normalizedRadius; // نیم‌دایره
+  const circumference = Math.PI * normalizedRadius;
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
 
   return (
@@ -106,20 +132,22 @@ const SemiCircularProgressBar = ({ percentage, label }: any) => {
   );
 };
 
-const RowItem = () => {
+const RowItem = ({ data }: any) => {
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
         <td className="px-6 py-4">
-          <img src="/visa.png" alt="icon" />
+          {data.circuir}
+          {/* <img src="/visa.png" alt="icon" /> */}
         </td>
-        <td className="px-6 py-4">01/05/2025</td>
-        <td className="px-6 py-4">First Abu Dhabi Bank</td>
-        <td className="px-6 py-4">**** **** **** 6783</td>
-        <td className="px-6 py-4">James Watson</td>
-        <td className="px-6 py-4">Broker</td>
+        <td className="px-6 py-4">{data.date}</td>
+        <td className="px-6 py-4">{data.bank}</td>
+        <td className="px-6 py-4">{data.card_number}</td>
+        <td className="px-6 py-4">{data.name_in_card}</td>
+        <td className="px-6 py-4">{data.subscriber}</td>
         <td className="px-6 py-4">
-          200.000 <span className="text-[#928B83]">AED</span>
+          {data.price}
+          {/* 200 <span className="text-[#928B83]">AED</span> */}
         </td>
       </tr>
     </>

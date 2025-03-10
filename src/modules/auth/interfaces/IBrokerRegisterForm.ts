@@ -3,21 +3,17 @@ export interface IBrokerRegisterForm {
   lastName: string;
   companyName: string;
   officialID: string;
+  passport: string;
   officialImage: string;
   emiratesID: string;
   email: string;
   phoneNumber: string;
-  sociaNetworks: ISocialNetwork[];
+  socialNetworks: ISocialNetwork[];
   logo: string;
-  refrenceCompany: IReferenceCompany[];
+  refrenceCompany: string[];
 }
 
 interface ISocialNetwork {
   platform: string;
   url: string;
-}
-
-interface IReferenceCompany {
-  name: string;
-  contact: string;
 }

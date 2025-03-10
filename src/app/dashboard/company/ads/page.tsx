@@ -12,6 +12,11 @@ import {
   Legend,
 } from "chart.js";
 import { Button, Divider, Grid2 } from "@mui/material";
+import { useState } from "react";
+import { MonthlyChart } from "../../admin/page";
+import useSWR from "swr";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
+import { useRouter } from "next/navigation";
 
 ChartJS.register(
   CategoryScale,
@@ -100,19 +105,110 @@ const options = {
 };
 
 const page = () => {
+  const [isMonthly, setIsMonthly] = useState(true);
+
+  const router = useRouter();
+
+  const { data: MonthlyChartData, isLoading: isLoadingMonthlyChartData } =
+    useSWR(
+      `company_vehicle_chart?type=${isMonthly ? "month" : "day"}`,
+      (url: string) => HttpClient.getInstance().fetcher(url)
+    );
+
+  const { data: company_vehicle_category_count } = useSWR(
+    `company_vehicle_category_count`,
+    (url: string) => HttpClient.getInstance().fetcher(url)
+  );
+  const { data: company_cars } = useSWR(
+    `company_cars/${1}`, // TODO handle ID
+    (url: string) => HttpClient.getInstance().fetcher(url)
+  );
+
   return (
     <DashboardLayout panelType="company">
       <div className="flex justify-between items-center mb-8">
-        <div className="flex gap-3 min-w-[600px]">
-          <Line data={data} options={options} />
+        <div className="flex justify-between items-center">
+          {!isLoadingMonthlyChartData && (
+            <>
+              <div className="flex flex-col gap-3 items-start justify-start h-full">
+                <h2
+                  className={isMonthly ? "font-bold" : "cursor-pointer"}
+                  onClick={() => setIsMonthly(true)}
+                >
+                  <svg
+                    className={
+                      !isMonthly
+                        ? "hidden"
+                        : "w-6 h-6 text-gray-800 inline-block"
+                    }
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M10.271 5.575C8.967 4.501 7 5.43 7 7.12v9.762c0 1.69 1.967 2.618 3.271 1.544l5.927-4.881a2 2 0 0 0 0-3.088l-5.927-4.88Z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  Monthly chart
+                </h2>
+                <h2
+                  className={!isMonthly ? "font-bold" : "cursor-pointer"}
+                  onClick={() => setIsMonthly(false)}
+                >
+                  <svg
+                    className={
+                      isMonthly
+                        ? "hidden"
+                        : "w-6 h-6 text-gray-800 inline-block"
+                    }
+                    aria-hidden="true"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M10.271 5.575C8.967 4.501 7 5.43 7 7.12v9.762c0 1.69 1.967 2.618 3.271 1.544l5.927-4.881a2 2 0 0 0 0-3.088l-5.927-4.88Z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  Daily Chart
+                </h2>
+              </div>
+              <div>
+                {MonthlyChartData && (
+                  <MonthlyChart
+                    MonthlyChartData={MonthlyChartData}
+                    isMonthly={isMonthly}
+                  />
+                )}
+              </div>
+            </>
+          )}
         </div>
         <div>
           <div className="flex gap-3">
-            <div className="rounded-3xl border-[#97AFDE] border-[3px] text-center p-5 max-h-[104px]">
-              <p>Business</p>
-              <h2 className="text-[#8313B2] text-2xl font-bold">55</h2>
-              <p className="text-[10px]">Total Cars</p>
-            </div>
+            {company_vehicle_category_count &&
+              company_vehicle_category_count.map((item: any, i: number) => {
+                return (
+                  <div
+                    key={i}
+                    className="rounded-3xl border-[#97AFDE] border-[3px] text-center p-5 max-h-[104px]"
+                  >
+                    <p>Business</p>
+                    <h2 className="text-[#8313B2] text-2xl font-bold">55</h2>
+                    <p className="text-[10px]">Total Cars</p>
+                  </div>
+                );
+              })}
+
             <div className="rounded-3xl border-[#97AFDE] border-[3px] text-center p-5 max-h-[104px]">
               <p>Luxury</p>
               <h2 className="text-[#8313B2] text-2xl font-bold">135</h2>
@@ -131,6 +227,9 @@ const page = () => {
           </div>
 
           <Button
+            onClick={() => {
+              router.push("/dashboard/company/vehicle/add");
+            }}
             variant="contained"
             color="secondary"
             fullWidth
@@ -142,24 +241,14 @@ const page = () => {
       </div>
       <div>
         <Grid2 container rowSpacing={3}>
-          <Grid2 size={4}>
-            <AdItem />
-          </Grid2>
-          <Grid2 size={4}>
-            <AdItem />
-          </Grid2>
-          <Grid2 size={4}>
-            <AdItem />
-          </Grid2>
-          <Grid2 size={4}>
-            <AdItem />
-          </Grid2>
-          <Grid2 size={4}>
-            <AdItem />
-          </Grid2>
-          <Grid2 size={4}>
-            <AdItem />
-          </Grid2>
+          {company_cars &&
+            company_cars.cars.map((item: any, i: number) => {
+              return (
+                <Grid2 size={4} key={i}>
+                  <AdItem data={item} />
+                </Grid2>
+              );
+            })}
         </Grid2>
       </div>
     </DashboardLayout>
@@ -168,35 +257,35 @@ const page = () => {
 
 export default page;
 
-const AdItem = () => {
+const AdItem = ({ data }: any) => {
   return (
     <div className="max-w-sm bg-white border border-gray-200 rounded-3xl shadow-sm">
       <a href="#" className="block w-full">
-        <img className="rounded-t-3xl w-full" src="/testAd.jpg" alt="Img" />
+        <img className="rounded-t-3xl w-full" src={data.car_image} alt="Img" />
       </a>
       <div className="p-7">
         <a href="#" className="flex items-center gap-4">
           <h5 className="mb-2 text-2xl font-bold tracking-tight text-gray-900">
-            Range Rover Vogue V6
+            {data.car_title}
           </h5>
-          <span>2023</span>
+          <span>{data.manufacture_year}</span>
         </a>
         <p className="mb-3 font-normal text-gray-700 dark:text-gray-400">
-          1 Street 8A, Za'abeel 2, Dubai, ARE
+          {data.address}
         </p>
         <Divider />
         <div className="flex items-center justify-between gap-5">
-          <div className="text-center">
+          {/* <div className="text-center">
             <h6 className="text-[#928B83] text-[14px]">View</h6>
             <h6 className="text-[20px]">56</h6>
-          </div>
+          </div> */}
           <div className="text-center">
             <h6 className="text-[#928B83] text-[14px]">Reserve</h6>
-            <h6 className="text-[20px]">34</h6>
+            <h6 className="text-[20px]">{data.reservations_count}</h6>
           </div>
           <div className="text-center">
             <h6 className="text-[#928B83] text-[14px]">Rate</h6>
-            <h6 className="text-[20px]">4.5</h6>
+            <h6 className="text-[20px]">{data.rating}</h6>
           </div>
         </div>
       </div>

@@ -21,10 +21,28 @@ import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { form1Schema } from "@/modules/auth/validation/validationSchemasRegisterCompany";
 import useCompanyRegisterForms from "@/modules/auth/store/CompanyRegisterForms";
+import useSWR from "swr";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
 const Step1 = () => {
   const [preview, setPreview] = useState<string>("");
   const { formData, setFormData, nextStep } = useCompanyRegisterForms();
+  const [selectedBrand, setSelectedBrand] = useState<number | null>(null);
+  const [selectedModel, setSelectedModel] = useState<number | null>(null);
+
+  const { data: BrandsList } = useSWR("car_brands", (url) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+
+  const { data: ModelsList } = useSWR(
+    selectedBrand ? `cars/${selectedBrand}` : null,
+    (url) => HttpClient.getInstance().fetcher(url)
+  );
+
+  const { data: YearsList } = useSWR(
+    selectedModel ? `car_years/${selectedModel}` : null,
+    (url) => HttpClient.getInstance().fetcher(url)
+  );
 
   const {
     register,
@@ -74,38 +92,78 @@ const Step1 = () => {
     }
   };
 
+  const handleBrandChange = (event: any) => {
+    const brandId = event.target.value;
+    setSelectedBrand(brandId);
+    setValue("vehicleModel", ""); // Reset model value when brand changes
+  };
+
+  const handleModelChange = (event: any) => {
+    const modelId = event.target.value;
+    setSelectedModel(modelId);
+    setValue("registrationYear", ""); // Reset year when model changes
+  };
+
   return (
     <>
       <form onSubmit={handleSubmit(onSubmit)}>
         <h1 className="text-black text-3xl font-bold">Vehicle Info</h1>
         <h3 className="text-black text-xl mt-2 font-bold">Car Details</h3>
         <div className="flex gap-6 my-5 flex-col">
-          <TextField
-            label="Car Brand"
-            required
-            variant="outlined"
-            {...register("carBrand")}
-            error={!!errors.carBrand}
-            // helperText={errors.carBrand && errors.carBrand.message}
-          />
-          <TextField
-            label="Vehicle Model"
-            required
-            variant="outlined"
-            {...register("vehicleModel")}
-            error={!!errors.vehicleModel}
-            //   helperText={errors.vehicleModel && errors.vehicleModel.message}
-          />
-          <TextField
-            label="Registration Year"
-            required
-            variant="outlined"
-            {...register("registrationYear")}
-            error={!!errors.registrationYear}
-            // helperText={
-            //   errors.registrationYear && errors.registrationYear.message
-            // }
-          />
+          <FormControl fullWidth required error={!!errors.carBrand}>
+            <InputLabel id="car-brand-label">Car Brand</InputLabel>
+            <Select
+              labelId="car-brand-label"
+              label="Car Brand"
+              {...register("carBrand")}
+              onChange={(e) => {
+                register("carBrand").onChange(e);
+                handleBrandChange(e);
+              }}
+            >
+              {BrandsList?.map((brand: { id: number; name: string }) => (
+                <MenuItem key={brand.id} value={brand.id}>
+                  {brand.name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <FormControl fullWidth required error={!!errors.vehicleModel}>
+            <InputLabel id="model-label">Vehicle Model</InputLabel>
+            <Select
+              labelId="model-label"
+              label="Vehicle Model"
+              {...register("vehicleModel")}
+              disabled={!selectedBrand}
+              onChange={(e) => {
+                register("vehicleModel").onChange(e);
+                handleModelChange(e);
+              }}
+            >
+              {ModelsList?.map((model: { id: number; model_name: string }) => (
+                <MenuItem key={model.id} value={model.id}>
+                  {model.model_name}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+
+          <FormControl fullWidth required error={!!errors.registrationYear}>
+            <InputLabel id="year-label">Registration Year</InputLabel>
+            <Select
+              labelId="year-label"
+              label="Registration Year"
+              {...register("registrationYear")}
+              disabled={!selectedModel}
+            >
+              {YearsList?.map((yearItem: { year: string }) => (
+                <MenuItem key={yearItem.year} value={yearItem.year}>
+                  {yearItem.year}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
         </div>
         <Divider />
         <div className="mt-3">

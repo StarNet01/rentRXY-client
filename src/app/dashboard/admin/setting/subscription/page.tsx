@@ -1,34 +1,40 @@
 "use client";
 import { TopBoxReview } from "@/modules/dashboard/admin/components/TopBoxReview";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
-import { Grid2, Button } from "@mui/material";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
+import { Button } from "@mui/material";
+import { useState } from "react";
+import useSWR from "swr";
 
 const page = () => {
+  const [IsCompany, setIsCompany] = useState(true);
+  const { data: subscriptions, isLoading: isLoading } = useSWR(
+    IsCompany ? "getcompanysubscriptions" : "getbrokersubscriptions",
+    (url: string) => HttpClient.getInstance().fetcher(url)
+  );
+
+  if (isLoading) return <></>;
+
   return (
     <>
       <DashboardLayout panelType="admin">
-        <Grid2 container rowSpacing={1} columnSpacing={{ xs: 1, sm: 2, md: 3 }}>
-          <Grid2 size={3}>
-            <TopBoxReview />
-          </Grid2>
-          <Grid2 size={3}>
-            <TopBoxReview />
-          </Grid2>
-          <Grid2 size={3}>
-            <TopBoxReview />
-          </Grid2>
-          <Grid2 size={3}>
-            <TopBoxReview />
-          </Grid2>
-        </Grid2>
+        <TopBoxReview />
 
         <div className="mt-10">
           <h1 className="font-bold text-[16px]">subscription</h1>
           <div className="mt-5 flex gap-3">
-            <Button variant="contained" color="primary">
+            <Button
+              variant={IsCompany ? "contained" : "text"}
+              color="primary"
+              onClick={() => setIsCompany(true)}
+            >
               Companies
             </Button>
-            <Button variant="text" color="primary">
+            <Button
+              variant={!IsCompany ? "contained" : "text"}
+              color="primary"
+              onClick={() => setIsCompany(false)}
+            >
               Brokers
             </Button>
           </div>
@@ -40,7 +46,7 @@ const page = () => {
                     Purchase Date
                   </th>
                   <th scope="col" className="px-6 py-3">
-                    Company Name
+                    {IsCompany ? "Company Name" : "Broker Name"}
                   </th>
                   <th scope="col" className="px-6 py-3">
                     Expration Date
@@ -55,9 +61,10 @@ const page = () => {
                 </tr>
               </thead>
               <tbody>
-                <RowItem />
-                <RowItem />
-                <RowItem />
+                {subscriptions.map((item: any, i: number) => (
+                  <RowItem data={item} key={i} />
+                ))}
+                
               </tbody>
             </table>
           </div>
@@ -69,15 +76,17 @@ const page = () => {
 
 export default page;
 
-const RowItem = () => {
+const RowItem = ({ data }: any) => {
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
-        <td className="px-6 py-4">06/01/2025</td>
-        <td className="px-6 py-4">Rental Car 14</td>
-        <td className="px-6 py-4">06/01/2026</td>
-        <td className="px-6 py-4">125 Days</td>
-        <td className="px-6 py-4">Basic Package</td>
+        <td className="px-6 py-4">{data["Purchase Date"]}</td>
+        <td className="px-6 py-4">
+          {data["Company Name"] || data["Broker Name"]}
+        </td>
+        <td className="px-6 py-4">{data["Expiration Date"]}</td>
+        <td className="px-6 py-4">{data["Package Validity"]}</td>
+        <td className="px-6 py-4">{data["Package Type"]}</td>
         <td className="px-6 py-4 flex gap-3">
           <a href="">
             <svg

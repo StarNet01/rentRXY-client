@@ -1,7 +1,5 @@
 import { create } from "zustand";
-import {
-  IBrokerRegisterForm,
-} from "../interfaces/IBrokerRegisterForm";
+import { IBrokerRegisterForm } from "../interfaces/IBrokerRegisterForm";
 
 export interface IBrokerRegisterStore {
   step1Level: number;
@@ -12,22 +10,24 @@ export interface IBrokerRegisterStore {
   setFormData: (data: IBrokerRegisterForm) => void;
 }
 
-const useBrokerRegisterFormStore = create<IBrokerRegisterStore>((set) => ({
-  step1Level: 2,
-  step2Level: 2,
+const useBrokerRegisterFormStore = create<any>((set) => ({
+  step1Level: 0,
+  step2Level: -1,
   formData: {
     firstName: "",
     lastName: "",
     companyName: "",
+    passport: "",
     officialID: "",
     officialImage: "",
     emiratesID: "",
     email: "",
     phoneNumber: "",
-    sociaNetworks: [],
+    socialNetworks: [],
     logo: "",
     refrenceCompany: [],
   },
+  goToStep: (goTo: number) => set((state: any) => ({ step1Level: goTo })),
   nextStep: () =>
     set((state: IBrokerRegisterStore) => ({
       step1Level: state.step1Level + 1,

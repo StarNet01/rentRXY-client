@@ -1,131 +1,222 @@
 "use client";
 import ImageUploadBox from "@/modules/share/components/imageUploadBox/ImageUploadBox";
 import { Add, ArrowBack, Delete } from "@mui/icons-material";
-import { Button, IconButton, InputAdornment, TextField } from "@mui/material";
-import { useEffect, useState } from "react";
+import {
+  Button,
+  IconButton,
+  InputAdornment,
+  TextField,
+  Autocomplete,
+} from "@mui/material";
+import { useEffect, useState, useMemo } from "react";
 import { form2Schema } from "../../validation/validationSchemasRegisterBroker";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import useBrokerRegisterFormStore from "../../store/BrokerRegisterForms";
 import { IBrokerRegisterForm } from "../../interfaces/IBrokerRegisterForm";
+import useSWR from "swr";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
 const RegisterBrokerStep2 = () => {
-  const [inputs, setInputs] = useState([""]);
+  const { formData, setFormData, nextStep, backStep } =
+    useBrokerRegisterFormStore();
+
+  const [references, setReferences] = useState<
+    Array<{ name: string; id: string }>
+  >([{ name: "", id: "" }]);
+
   const {
     register,
     handleSubmit,
     setValue,
+    trigger, // Add this
     formState: { errors, isValid },
-  } = useForm<any>({
+  } = useForm({
+    mode: "all",
+    reValidateMode: "onChange",
     resolver: yupResolver(form2Schema),
+    defaultValues: {
+      logo: formData.logo || "", // Set initial value from formData
+      refrenceCompany: [],
+    },
   });
-  const { formData, setFormData, nextStep, backStep } =
-    useBrokerRegisterFormStore();
 
-  useEffect(() => {
-    // Set form values from store data
-    for (const key in formData) {
-      setValue(
-        key as keyof IBrokerRegisterForm as any,
-        formData[key as keyof IBrokerRegisterForm]
-      );
+  const { data: companiesList } = useSWR("companies", (url) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+
+  const uniqueCompaniesList = useMemo(() => {
+    if (!companiesList) return [];
+
+    const uniqueCompanies = new Map();
+    companiesList.forEach((company: any) => {
+      if (!uniqueCompanies.has(company.company_name)) {
+        uniqueCompanies.set(company.company_name, company);
+      }
+    });
+
+    return Array.from(uniqueCompanies.values());
+  }, [companiesList]);
+
+  // Handle image upload completion
+  const handleImageUploadComplete = (imageId: string) => {
+    if (imageId) {
+      setValue("logo", imageId, { shouldValidate: true });
     }
-  }, [formData, setValue]);
+  };
 
-  const onSubmit = (data: IBrokerRegisterForm) => {
-    console.log("formdata", data);
-    setFormData(data);
+  // Handle image delete
+  const handleImageDelete = () => {
+    setValue("logo", "");
+  };
+
+  // Handle reference company changes
+  const handleReferenceChange = (index: number, newCompany: any) => {
+    const newReferences = [...references];
+    newReferences[index] = {
+      name: newCompany?.company_name || "",
+      id: newCompany?.id || "",
+    };
+    setReferences(newReferences);
+    setValue(
+      "refrenceCompany",
+      newReferences.map((ref) => ({ name: ref.id })),
+      { shouldValidate: true }
+    );
+  };
+
+  // Add new reference
+  const handleAddReference = () => {
+    setReferences([...references, { name: "", id: "" }]);
+  };
+
+  // Remove reference
+  const handleRemoveReference = (index: number) => {
+    const newReferences = references.filter((_, i) => i !== index);
+    setReferences(newReferences);
+    setValue("refrenceCompany", newReferences, { shouldValidate: true });
+  };
+
+  // Load saved data when returning to this step
+  useEffect(() => {
+    if (formData.logo) {
+      setValue("logo", formData.logo);
+    }
+    if (formData.refrenceCompany?.length > 0) {
+      // Make sure the data is in the correct format
+      const formattedReferences = formData.refrenceCompany.map((ref: any) => {
+        // If ref is already in the correct format, return it as is
+        if (typeof ref === "object" && "name" in ref && "id" in ref) {
+          return ref;
+        }
+        // If ref is a string, convert it to the required format
+        return { name: ref, id: "" };
+      });
+
+      setReferences(formattedReferences);
+      setValue("refrenceCompany", formattedReferences);
+    }
+
+    // Trigger validation after setting values
+    trigger();
+  }, [formData, setValue, trigger]);
+
+  const onSubmit = (data: any) => {
+    const formattedData = {
+      ...data,
+      refrenceCompany: references,
+    };
+    setFormData(formattedData);
     nextStep();
   };
 
-  const handleAddInput = () => {
-    setInputs([...inputs, ""]);
-  };
-
-  const handleInputChange = (index: number, value: string) => {
-    const updatedInputs = [...inputs];
-    updatedInputs[index] = value;
-    setInputs(updatedInputs);
-  };
-
-  const handleRemoveInput = (index: number) => {
-    const updatedInputs = inputs.filter((_, i) => i !== index);
-    setInputs(updatedInputs);
-  };
-
   return (
-    <>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <h1 className="text-black text-3xl font-bold">Broker</h1>
-        <div className="mt-3">
-          <h2 className="font-bold">Upload Photo</h2>
-          <h3 className="text-gray-500">
-            Upload Photo or Company Logo for Display on the Platform.
-          </h3>
-          <ImageUploadBox
-            title={"Logo"}
-            fileType={"image"}
-            maxSizeFile={5}
-            {...register("logo")}
-            defaultImage={formData.logo}
-            upload={function (data: any, setProgress: (value: number) => void) {
-              setValue("logo", data);
-            }}
-            onComplete={function (status: boolean): void {
-              throw new Error("Function not implemented.");
-            }}
-            showCrop={false}
-          />
-        </div>
-        <div className="mt-3">
-          <h2 className="font-bold">References</h2>
-          <h3 className="text-gray-500">
-            List companies you have previously worked with
-          </h3>
-          {inputs.map((input, index) => (
-            <TextField
-              fullWidth
-              key={index}
-              value={input}
-              onChange={(e) => handleInputChange(index, e.target.value)}
-              label="Refrence Company"
-              name="refrence_company[]"
-              sx={{ mt: 3 }}
-              InputProps={{
-                endAdornment: (
-                  <>
-                    {inputs.length > 1 && (
-                      <InputAdornment position="end">
-                        <IconButton onClick={() => handleRemoveInput(index)}>
-                          <Delete />
-                        </IconButton>
-                      </InputAdornment>
-                    )}
-                  </>
-                ),
-              }}
-            />
-          ))}
-          <IconButton size="large" onClick={handleAddInput}>
-            <Add fontSize="inherit" />
-          </IconButton>
-        </div>
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <h1 className="text-black text-3xl font-bold">Broker</h1>
 
-        <div className="w-full flex justify-end gap-4 mt-5">
-          <Button
-            type="button"
-            variant="outlined"
-            onClick={() => backStep()}
-            color="secondary"
+      {/* Logo Upload Section */}
+      <div className="mt-3">
+        <h2 className="font-bold">Upload Photo</h2>
+        <h3 className="text-gray-500">
+          Upload Photo or Company Logo for Display on the Platform.
+        </h3>
+        <ImageUploadBox
+          title={"Logo"}
+          fileType={"image"}
+          maxSizeFile={5}
+          defaultImageID={formData.logo}
+          upload={(data: any) => setValue("logo", data)}
+          onComplete={handleImageUploadComplete}
+          onDelete={handleImageDelete}
+        />
+      </div>
+
+      {/* References Section */}
+      <div className="mt-3">
+        <h2 className="font-bold">References</h2>
+        <h3 className="text-gray-500">
+          List companies you have previously worked with
+        </h3>
+
+        {references.map((reference, index) => (
+          <div
+            key={`reference-container-${reference.id}`}
+            className="flex gap-4 mt-3"
           >
-            <ArrowBack />
-          </Button>
-          <Button type="submit" variant="contained" disabled={!isValid}>
-            Next
-          </Button>
-        </div>
-      </form>
-    </>
+            <Autocomplete
+              key={`autocomplete-${index}`}
+              fullWidth
+              options={uniqueCompaniesList}
+              getOptionLabel={(option: any) => option.company_name || ""}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              value={
+                uniqueCompaniesList.find(
+                  (company: any) => company.id === reference.id
+                ) || null
+              }
+              onChange={(_, newValue) => {
+                handleReferenceChange(index, newValue);
+              }}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  label="Company Name"
+                  error={!!errors.refrenceCompany?.[index]?.name}
+                  helperText={errors.refrenceCompany?.[index]?.name?.message}
+                />
+              )}
+            />
+            {index > 0 && (
+              <IconButton
+                key={`delete-button-${index}`}
+                onClick={() => handleRemoveReference(index)}
+              >
+                <Delete />
+              </IconButton>
+            )}
+          </div>
+        ))}
+
+        <IconButton size="large" onClick={handleAddReference}>
+          <Add fontSize="inherit" />
+        </IconButton>
+      </div>
+
+      {/* Navigation Buttons */}
+      <div className="w-full flex justify-end gap-4 mt-5">
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={backStep}
+          color="secondary"
+        >
+          <ArrowBack />
+        </Button>
+        <Button type="submit" variant="contained" disabled={!isValid}>
+          Next
+        </Button>
+      </div>
+    </form>
   );
 };
 

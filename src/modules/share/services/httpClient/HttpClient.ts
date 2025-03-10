@@ -14,6 +14,11 @@ export default class HttpClient {
     this.instance = axois.create({
       withCredentials: true,
       baseURL: this.baseURL,
+    //  headers: {
+    //    Authorization:
+       //   "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJhdWQiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJpYXQiOjE3NDE2MzcwOTEsImV4cCI6MTc0MTY0MDY5MSwidXNlcl9pZCI6IjEiLCJlbWFpbCI6ImNvbXBhbnlAZ21haWwuY29tIiwicm9sZSI6ImNvbXBhbnkifQ.LcKNZrFohTTYfwbkIPS5qcCi9igdMKGSjK8hd1AoQhM",
+        //"Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJhdWQiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJpYXQiOjE3NDEyOTgzNDcsImV4cCI6MTc0MTMwMTk0NywidXNlcl9pZCI6IjIiLCJlbWFpbCI6ImFkbWluQGdtYWlsLmNvbSIsInJvbGUiOiJhZG1pbiIsInJvbGVfaWQiOiIxIn0.G32qUxbEomyv4B3crk3wKjy-9mZXcez42D26KkJdKj0",
+    //  },
     });
 
     this.instance.interceptors.response.use(
@@ -83,4 +88,13 @@ export default class HttpClient {
   ): Promise<R> {
     return this.instance.delete(endpoint, config);
   }
+
+  fetcher = async (url: string) => {
+    try {
+      const response = await this.get<any>(url);
+      return response.data;
+    } catch (error) {
+      throw error;
+    }
+  };
 }

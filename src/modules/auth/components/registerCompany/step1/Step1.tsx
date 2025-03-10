@@ -18,10 +18,44 @@ import { form1Schema } from "@/modules/auth/validation/validationSchemasRegister
 import useCompanyRegisterForms from "@/modules/auth/store/CompanyRegisterForms";
 import { IBrokerRegisterForm } from "@/modules/auth/interfaces/IBrokerRegisterForm";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
+import useSWR from "swr";
+
+const sociaNetworksList = [
+  { id: "1", title: "facebook" },
+  { id: "2", title: "instagram" },
+];
 
 const Step1 = () => {
   const [preview, setPreview] = useState<string>("");
   const { formData, setFormData, nextStep } = useCompanyRegisterForms();
+
+  // const { data: sociaNetworksList } = useSWR("getsociaNetworks", (url) =>
+  //   HttpClient.getInstance().fetcher(url)
+  // );
+
+  const [socialMediaLinks, setSocialMediaLinks] = useState([
+    { platform: "", id: "" },
+  ]);
+
+  const handleAddSocialMediaLink = () => {
+    setSocialMediaLinks([...socialMediaLinks, { platform: "", id: "" }]);
+  };
+
+  const handleRemoveSocialMediaLink = (index: number) => {
+    const newLinks = socialMediaLinks.filter((_, i) => i !== index);
+    setSocialMediaLinks(newLinks);
+  };
+
+  const handleSocialMediaChange = (
+    index: number,
+    field: string,
+    value: string
+  ) => {
+    const newLinks = socialMediaLinks.map((link, i) =>
+      i === index ? { ...link, [field]: value } : link
+    );
+    setSocialMediaLinks(newLinks);
+  };
 
   const {
     register,
@@ -29,6 +63,8 @@ const Step1 = () => {
     setValue,
     formState: { errors, isValid },
   } = useForm({
+    mode: "all",
+    reValidateMode: "onChange",
     resolver: yupResolver(form1Schema),
   });
 
@@ -41,23 +77,27 @@ const Step1 = () => {
         { shouldValidate: true }
       );
       if (
-        key === "officialImage" &&
+        key === "companyLicenseImageID" &&
         formData[key as keyof IBrokerRegisterForm]
       ) {
-        const officialImage = formData[key as keyof IBrokerRegisterForm];
-        if (officialImage instanceof File) {
-          setPreview(URL.createObjectURL(officialImage));
-        } else if (typeof officialImage === "string") {
-          setPreview(officialImage);
-        }
+        const companyLicenseImageID =
+          formData[key as keyof IBrokerRegisterForm];
+        HttpClient.getInstance()
+          .get(`/attachments/${companyLicenseImageID}`)
+          .then((res: any) => {
+            setPreview(`data:${res.data.file_type};base64,${res.data.base64}`);
+          });
       }
+    }
+    if (formData.socialNetworks) {
+      setSocialMediaLinks(formData.socialNetworks);
     }
   }, [formData, setValue]);
 
   const onSubmit = (data: any) => {
-    // TODO type
-    console.log("formdata", data);
+    data.socialNetworks = socialMediaLinks;
     setFormData(data);
+    console.log("sag", formData);
     nextStep();
   };
 
@@ -73,15 +113,11 @@ const Step1 = () => {
           },
         })
         .then((res: any) => {
-          console.log("first", res);
-          setValue("officialImageID", res.data.uuid, {
+          setValue("companyLicenseImageID", res.data.uuid, {
             shouldValidate: true,
           });
+          setPreview(URL.createObjectURL(file));
         });
-      setPreview(URL.createObjectURL(file));
-      setValue("officialImage", URL.createObjectURL(file), {
-        shouldValidate: true,
-      });
     }
   };
 
@@ -134,11 +170,11 @@ const Step1 = () => {
                 required
                 className="lg:w-[30%]"
                 variant="outlined"
-                // {...register("tradeLicenseNumber")}
-                // error={!!errors.tradeLicenseNumber}
-                // helperText={
-                //   errors.tradeLicenseNumber && errors.tradeLicenseNumber.message
-                // }
+                {...register("tradeLicenseNumber")}
+                error={!!errors.tradeLicenseNumber}
+                helperText={
+                  errors.tradeLicenseNumber && errors.tradeLicenseNumber.message
+                }
               />
               <IconButton
                 className="flex flex-col hover:rounded"
@@ -153,22 +189,22 @@ const Step1 = () => {
                 id="file-input"
                 className="hidden"
                 accept="image/*"
-                // {...register("companyLicenseImage", {
-                //   required: "Image is required",
-                //   validate: {
-                //     fileType: (file: any) =>
-                //       file && file.type.startsWith("image/")
-                //         ? true
-                //         : "Only image files are allowed",
-                //   },
-                // })}
+                {...register("companyLicenseImageID", {
+                  required: "Image is required",
+                  validate: {
+                    fileType: (file: any) =>
+                      file && file.type.startsWith("image/")
+                        ? true
+                        : "Only image files are allowed",
+                  },
+                })}
                 onChange={handleFileChange}
               />
-              {/* {errors.companyLicenseImage && (
+              {errors.companyLicenseImageID && (
                 <p className="text-red-800">
-                  {errors.companyLicenseImage.message}
+                  {errors.companyLicenseImageID.message}
                 </p>
-              )} */}
+              )}
             </div>
 
             {preview && (
@@ -189,9 +225,11 @@ const Step1 = () => {
               required
               fullWidth
               variant="outlined"
-              // {...register("address")}
-              // error={!!errors.address}
-              // helperText={errors.address && errors.address.message}
+              {...register("companyAddress")}
+              error={!!errors.companyAddress}
+              helperText={
+                errors.companyAddress && errors.companyAddress.message
+              }
             />
             <div className="flex justify-between gap-16 mt-4">
               <TextField
@@ -199,18 +237,20 @@ const Step1 = () => {
                 required
                 fullWidth
                 variant="outlined"
-                // {...register("city")}
-                // error={!!errors.city}
-                // helperText={errors.city && errors.city.message}
+                {...register("companyCity")}
+                error={!!errors.companyCity}
+                helperText={errors.companyCity && errors.companyCity.message}
               />
               <TextField
                 label="Postal Code"
                 required
                 fullWidth
                 variant="outlined"
-                // {...register("postalCode")}
-                // error={!!errors.postalCode}
-                // helperText={errors.postalCode && errors.postalCode.message}
+                {...register("companyPostalCode")}
+                error={!!errors.companyPostalCode}
+                helperText={
+                  errors.companyPostalCode && errors.companyPostalCode.message
+                }
               />
             </div>
           </div>
@@ -232,33 +272,64 @@ const Step1 = () => {
               {...register("phoneNumber")}
               error={!!errors.phoneNumber}
               helperText={errors.phoneNumber && errors.phoneNumber.message}
-              slotProps={{
-                input: {
-                  startAdornment: (
-                    <InputAdornment position="start">+971</InputAdornment>
-                  ),
-                },
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">+971</InputAdornment>
+                ),
               }}
             />
           </div>
           <div className="mt-12 flex flex-col gap-4">
             <h3>Website / Social Media Address</h3>
-            <div className="flex gap-4 ">
-              <FormControl fullWidth>
-                <InputLabel id="select-id">Select</InputLabel>
-                <Select labelId="select-id" id="slect-link" label="Select">
-                  <MenuItem value="Instagram">Instagram</MenuItem>
-                  <MenuItem value="Linkedin">Linkedin</MenuItem>
-                  <MenuItem value="X">X</MenuItem>
-                  <MenuItem value="Telegram">Telegram</MenuItem>
-                  <MenuItem value="Facebook">Facebook</MenuItem>
-                </Select>
-              </FormControl>
-              <TextField fullWidth label="ID" />
-              <Button variant="contained" color="secondary">
-                Save
-              </Button>
-            </div>
+            {socialMediaLinks.map((link, index) => (
+              <div key={index} className="flex gap-4">
+                <FormControl fullWidth>
+                  <InputLabel id={`select-id-${index}`}>Select</InputLabel>
+                  <Select
+                    labelId={`select-id-${index}`}
+                    id={`select-link-${index}`}
+                    label="Select"
+                    value={link.platform}
+                    onChange={(e) =>
+                      handleSocialMediaChange(index, "platform", e.target.value)
+                    }
+                  >
+                    {sociaNetworksList.map((item: any) => {
+                      return (
+                        <MenuItem value={item.id} key={item.id}>
+                          {item.title}
+                        </MenuItem>
+                      );
+                    })}
+                  </Select>
+                </FormControl>
+                <TextField
+                  fullWidth
+                  label="ID"
+                  value={link.id}
+                  onChange={(e) =>
+                    handleSocialMediaChange(index, "id", e.target.value)
+                  }
+                />
+                {index === socialMediaLinks.length - 1 ? (
+                  <Button
+                    variant="contained"
+                    color="secondary"
+                    onClick={handleAddSocialMediaLink}
+                  >
+                    Add
+                  </Button>
+                ) : (
+                  <Button
+                    variant="contained"
+                    color="secondary"
+                    onClick={() => handleRemoveSocialMediaLink(index)}
+                  >
+                    Delete
+                  </Button>
+                )}
+              </div>
+            ))}
           </div>
           <div className="w-full text-right mt-5">
             <Button type="submit" variant="contained" disabled={!isValid}>
