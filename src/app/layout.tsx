@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@mui/material";
 import { theme } from "@/modules/share/assets/Theme";
 import { Toaster } from "react-hot-toast";
+import MainLayout from "@/modules/auth/components/AuthLayout";
 
 export const metadata: Metadata = {
   title: "Rent RYX",
@@ -19,7 +20,9 @@ export default function RootLayout({
     <html lang="en">
       <body>
         <AppRouterCacheProvider>
-          <ThemeProvider theme={theme}>{children}</ThemeProvider>
+          <MainLayout>
+            <ThemeProvider theme={theme}>{children}</ThemeProvider>
+          </MainLayout>
           <div>
             <Toaster />
           </div>

@@ -21,6 +21,8 @@ import {
   Dialog,
 } from "@mui/material";
 import React from "react";
+import useSWR from "swr";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -54,6 +56,12 @@ function a11yProps(index: number) {
 const page = () => {
   const [value, setValue] = React.useState(0);
   const [open, setOpen] = React.useState(false);
+
+  const { data: roles, error } = useSWR('/roles',(url)=> HttpClient.getInstance().fetcher(url));
+  const [selectedRole, setSelectedRole] = React.useState('');
+
+  if (error) return <div>خطا در دریافت اطلاعات</div>;
+  if (!roles) return <div>در حال بارگذاری...</div>;
 
   const handleClickOpenUpdate = () => {
     setOpen(true);

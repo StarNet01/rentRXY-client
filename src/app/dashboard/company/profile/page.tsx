@@ -28,7 +28,7 @@ const page = () => {
     HttpClient.getInstance().fetcher(url)
   );
 
-  const { data: ProfileData } = useSWR(`companies/${2}`, (url) =>
+  const { data: ProfileData } = useSWR(`companies`, (url) =>
     HttpClient.getInstance().fetcher(url)
   );
 
