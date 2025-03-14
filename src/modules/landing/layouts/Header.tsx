@@ -92,7 +92,9 @@ const Header = () => {
         <Container maxWidth="xl">
           <Toolbar disableGutters>
             <div className="flex gap-3 items-center mr-8">
-              <img src="/rentryx-9.svg" alt="LOGO" className="h-[52px]" />
+              <Link href="/">
+                <img src="/rentryx-9.svg" alt="LOGO" className="h-[52px]" />
+              </Link>
             </div>
 
             <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>

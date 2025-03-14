@@ -9,11 +9,14 @@ import {
   Container,
   Link,
   Typography,
+  InputAdornment,
+  IconButton,
 } from "@mui/material";
 import Layout from "@/modules/landing/layouts/Layout";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 import { useAuthStore } from "@/modules/auth/store/auth";
 import { useRouter } from "next/navigation";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
 
 interface IFormInput {
   email: string;
@@ -24,6 +27,17 @@ interface IFormInput {
 const Login: React.FC = () => {
   const { login } = useAuthStore();
   const router = useRouter();
+  const [showPassword, setShowPassword] = React.useState(false);
+
+  const handleMouseDownPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+  };
+
+  const handleMouseUpPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+  };
+
+  const handleClickShowPassword = () => setShowPassword((show) => !show);
 
   const {
     register,
@@ -74,9 +88,26 @@ const Login: React.FC = () => {
               />
               <TextField
                 label="Password"
-                type="password"
                 variant="outlined"
                 fullWidth
+                type={showPassword ? 'text' : 'password'}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        aria-label={
+                          showPassword ? 'hide the password' : 'display the password'
+                        }
+                        onClick={handleClickShowPassword}
+                        onMouseDown={handleMouseDownPassword}
+                        onMouseUp={handleMouseUpPassword}
+                        edge="end"
+                      >
+                        {showPassword ? <VisibilityOff /> : <Visibility />}
+                      </IconButton>
+                    </InputAdornment>
+                  )
+                }}
                 margin="normal"
                 {...register("password", { required: "Password is required" })}
                 error={!!errors.password}
