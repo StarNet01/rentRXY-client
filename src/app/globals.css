@@ -105,3 +105,16 @@ body {
   justify-content: left;
   align-items: start;
 }
+
+
+.text-secondary {
+  color: #9c27b0; /* یا هر رنگی که برای secondary استفاده می‌کنید */
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.box-category li:hover {
+  color: #9c27b0;
+}

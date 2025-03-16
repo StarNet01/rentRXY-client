@@ -7,6 +7,7 @@ import {
   Radio,
   RadioGroup,
 } from "@mui/material";
+import { useRouter } from "next/navigation";
 import React, { useState } from "react";
 import toast from "react-hot-toast";
 import useSWR from "swr";
@@ -216,6 +217,8 @@ const page = () => {
 export default page;
 
 const RowItem = ({ data, mutate }: any) => {
+  const router = useRouter();
+
   const handleApprove = (e: any) => {
     e.preventDefault();
     HttpClient.getInstance()
@@ -242,9 +245,17 @@ const RowItem = ({ data, mutate }: any) => {
   };
   const handleMakeChat = (e: any) => {
     e.preventDefault();
-    HttpClient.getInstance().post(`create_chat`, {
-      status: "Rejected",
-    });
+    HttpClient.getInstance()
+      .post(`create_chat`, {
+        withUserID: data.user_id,
+      })
+      .then((response: any) => {
+        const chatId = response.data.chat_id;
+        router.push(`/dashboard/company/messages?selected=${chatId}`);
+      })
+      .catch(() => {
+        toast.error("cant create chat");
+      });
   };
 
   return (

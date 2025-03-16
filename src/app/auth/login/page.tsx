@@ -29,11 +29,15 @@ const Login: React.FC = () => {
   const router = useRouter();
   const [showPassword, setShowPassword] = React.useState(false);
 
-  const handleMouseDownPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleMouseDownPassword = (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
     event.preventDefault();
   };
 
-  const handleMouseUpPassword = (event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleMouseUpPassword = (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
     event.preventDefault();
   };
 
@@ -48,10 +52,16 @@ const Login: React.FC = () => {
   const onSubmit: SubmitHandler<IFormInput> = (data) => {
     console.log(data);
     HttpClient.getInstance()
-      .post("login", {
-        email: data.email,
-        password: data.password,
-      })
+      .post(
+        "login",
+        {
+          email: data.email,
+          password: data.password,
+        },
+        {
+          withCredentials: true,
+        }
+      )
       .then((res: any) => {
         login({ role: res.data.role, roleName: res.data.role_name || "" });
 
@@ -90,13 +100,15 @@ const Login: React.FC = () => {
                 label="Password"
                 variant="outlined"
                 fullWidth
-                type={showPassword ? 'text' : 'password'}
+                type={showPassword ? "text" : "password"}
                 InputProps={{
                   endAdornment: (
                     <InputAdornment position="end">
                       <IconButton
                         aria-label={
-                          showPassword ? 'hide the password' : 'display the password'
+                          showPassword
+                            ? "hide the password"
+                            : "display the password"
                         }
                         onClick={handleClickShowPassword}
                         onMouseDown={handleMouseDownPassword}
@@ -106,7 +118,7 @@ const Login: React.FC = () => {
                         {showPassword ? <VisibilityOff /> : <Visibility />}
                       </IconButton>
                     </InputAdornment>
-                  )
+                  ),
                 }}
                 margin="normal"
                 {...register("password", { required: "Password is required" })}

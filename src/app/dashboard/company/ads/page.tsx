@@ -1,6 +1,5 @@
 "use client";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
-import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -119,6 +118,7 @@ const page = () => {
     `company_vehicle_category_count`,
     (url: string) => HttpClient.getInstance().fetcher(url)
   );
+
   const { data: company_cars } = useSWR(
     `company_cars/${1}`, // TODO handle ID
     (url: string) => HttpClient.getInstance().fetcher(url)
@@ -202,28 +202,14 @@ const page = () => {
                     key={i}
                     className="rounded-3xl border-[#97AFDE] border-[3px] text-center p-5 max-h-[104px]"
                   >
-                    <p>Business</p>
-                    <h2 className="text-[#8313B2] text-2xl font-bold">55</h2>
+                    <p>{item.title}</p>
+                    <h2 className="text-[#8313B2] text-2xl font-bold">
+                      {item.count}
+                    </h2>
                     <p className="text-[10px]">Total Cars</p>
                   </div>
                 );
               })}
-
-            <div className="rounded-3xl border-[#97AFDE] border-[3px] text-center p-5 max-h-[104px]">
-              <p>Luxury</p>
-              <h2 className="text-[#8313B2] text-2xl font-bold">135</h2>
-              <p className="text-[10px]">Total Cars</p>
-            </div>
-            <div className="rounded-3xl border-[#97AFDE] border-[3px] text-center p-5 max-h-[104px]">
-              <p>Supercar</p>
-              <h2 className="text-[#8313B2] text-2xl font-bold">25</h2>
-              <p className="text-[10px]">Total Cars</p>
-            </div>
-            <div className="rounded-3xl border-[#97AFDE] border-[3px] text-center p-5 max-h-[104px]">
-              <p>Economy</p>
-              <h2 className="text-[#8313B2] text-2xl font-bold">25</h2>
-              <p className="text-[10px]">Total Cars</p>
-            </div>
           </div>
 
           <Button
@@ -275,10 +261,10 @@ const AdItem = ({ data }: any) => {
         </p>
         <Divider />
         <div className="flex items-center justify-between gap-5">
-          {/* <div className="text-center">
+          <div className="text-center">
             <h6 className="text-[#928B83] text-[14px]">View</h6>
-            <h6 className="text-[20px]">56</h6>
-          </div> */}
+            <h6 className="text-[20px]">{data.view}</h6>
+          </div>
           <div className="text-center">
             <h6 className="text-[#928B83] text-[14px]">Reserve</h6>
             <h6 className="text-[20px]">{data.reservations_count}</h6>
@@ -290,7 +276,7 @@ const AdItem = ({ data }: any) => {
         </div>
       </div>
       <a
-        href="#"
+        href="#" // TODO show car in landing
         className="inline-flex items-center justify-center w-full px-3 py-7 text-[16px] text-center text-white bg-[#8313B2] rounded-b-3xl hover:bg-[#9b4bbd] focus:ring-4 focus:outline-none"
       >
         See Details
