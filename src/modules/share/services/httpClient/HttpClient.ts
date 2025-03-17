@@ -16,7 +16,7 @@ export default class HttpClient {
       baseURL: this.baseURL,
       headers: {
         Authorization:
-          "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJhdWQiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJpYXQiOjE3NDIyMzEwMDQsImV4cCI6MTc0MjIzNDYwNCwidXNlcl9pZCI6IjIiLCJlbWFpbCI6ImJyb2tlckBnbWFpbC5jb20iLCJyb2xlIjoiYnJva2VyIn0.WMlyRLOxrmagi7-hcxnKZQgAPOVzXToARFWKODMI34A",
+          "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJhdWQiOiJodHRwczovL3RlY2hibGVuZHN0dWRpby5jb20iLCJpYXQiOjE3NDIyNDQxNzEsImV4cCI6MTc0MjI0Nzc3MSwidXNlcl9pZCI6IjEiLCJlbWFpbCI6ImNvbXBhbnlAZ21haWwuY29tIiwicm9sZSI6ImNvbXBhbnkifQ.8DVw5xMz0WGYi9dWCF3wTN-U38UefpPwgu4TubUQNfg",
       },
     });
 
