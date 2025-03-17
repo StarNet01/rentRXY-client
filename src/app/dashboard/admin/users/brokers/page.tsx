@@ -170,7 +170,7 @@ const page = () => {
                   }}
                 />
                 <Tab
-                  label="Ads"
+                  label="Reserve Listing"
                   {...a11yProps(2)}
                   sx={{
                     "&.Mui-selected": {
@@ -235,86 +235,40 @@ const page = () => {
             </CustomTabPanel>
             <CustomTabPanel value={value} index={1}>
               <div className="flex flex-col gap-5">
-                <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg flex gap-10 items-center">
+                <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg flex gap-10 items-center justify-around">
                   <div className="flex flex-col gap-3">
                     <div>
                       <h4 className="text-[#a0a0a0]">Full Name</h4>
                       <p className="text-[#151413]">Jerad Whitt</p>
                     </div>
                     <div>
-                      <h4 className="text-[#a0a0a0]">Company Name</h4>
-                      <p className="text-[#151413]">Test</p>
-                    </div>
-                    <div>
                       <h4 className="text-[#a0a0a0]">Email Address</h4>
                       <p className="text-[#151413]">Test@test.com</p>
                     </div>
-                    <div className="flex justify-between items-center gap-4">
-                      <div>
-                        <h4 className="text-[#a0a0a0]">License Number</h4>
-                        <p className="text-[#151413]">56465df654</p>
-                      </div>
-                      <img src="/testLice.jpg" alt="license" />
+
+                    <div>
+                      <h4 className="text-[#a0a0a0]">Official ID</h4>
+                      <p className="text-[#151413]">56465df654</p>
                     </div>
                   </div>
-                  <Divider
-                    variant="fullWidth"
-                    flexItem
-                    orientation="vertical"
-                    sx={{ color: "#A0A0A0" }}
-                  />
                   <div className="flex flex-col gap-3">
                     <div>
-                      <h4 className="text-[#a0a0a0]">Company Address</h4>
-                      <p className="text-[#151413]">P.O. Box: 52546 , Dubai </p>
+                      <h4 className="text-[#a0a0a0]">Company Name</h4>
+                      <p className="text-[#151413]">test</p>
                     </div>
                     <div>
                       <h4 className="text-[#a0a0a0]">Phone Number</h4>
                       <p className="text-[#151413]">+ 971-2823591</p>
                     </div>
-                    <div>
-                      <h4 className="text-[#a0a0a0]">Categories car</h4>
-                      <p className="text-[#151413]">Luxury</p>
-                      <p className="text-[#151413]">Economy</p>
-                    </div>
                   </div>
                 </div>
                 <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg flex gap-16 items-start">
-                  <div>
-                    <h4 className="text-[#a0a0a0] mb-5">Available Hours</h4>
-                    <div className="flex gap-5 ">
-                      <div className="flex flex-col gap-5">
-                        <h4 className="text-[#a0a0a0]">Mon</h4>
-                        <h4 className="text-[#a0a0a0]">Tue</h4>
-                        <h4 className="text-[#a0a0a0]">Wed</h4>
-                        <h4 className="text-[#a0a0a0]">Thu</h4>
-                        <h4 className="text-[#a0a0a0]">Fri</h4>
-                        <h4 className="text-[#a0a0a0]">Sat</h4>
-                        <h4 className="text-[#a0a0a0]">Sun</h4>
-                      </div>
-                      <Divider
-                        variant="fullWidth"
-                        flexItem
-                        orientation="vertical"
-                        sx={{ color: "#A0A0A0" }}
-                      />
-                      <div className="flex flex-col gap-5">
-                        <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                        <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                        <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                        <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                        <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                        <p className="text-[#151413]">Closed</p>
-                        <p className="text-[#151413]">Closed</p>
-                      </div>
-                    </div>
-                  </div>
                   <div className="flex flex-col gap-3">
-                    <h4 className="text-[#a0a0a0] mb-5">Coverage</h4>
+                    <h4 className="text-[#a0a0a0] mb-5">Refrences</h4>
                     <div>
-                      <p className="text-[#151413]">Dubai</p>
-                      <p className="text-[#151413]">Fujairah</p>
-                      <p className="text-[#151413]">Sharjah</p>
+                      <p className="text-[#151413]">test</p>
+                      <p className="text-[#151413]">test435</p>
+                      <p className="text-[#151413]">test45745</p>
                     </div>
                   </div>
                 </div>
@@ -370,8 +324,6 @@ interface TabPanelProps {
   index: number;
   value: number;
 }
-
-
 
 function a11yProps(index: number) {
   return {
