@@ -27,7 +27,7 @@ const pages = [
 
 const pagesLogin = [
   { name: "Home", link: "/" },
-  { name: "cars", link: "/cars" },
+  { name: "Cars", link: "/cars" },
   { name: "About Us", link: "/aboutUs" },
   { name: "FAQ", link: "/faq" },
 ];
