@@ -1,7 +1,7 @@
 "use client";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
-import { Box, Divider, Grid2, IconButton, Tab, Tabs } from "@mui/material";
-import React from "react";
+import { Box, Divider, Grid2, Tab, Tabs } from "@mui/material";
+import React, { useEffect, useState } from "react";
 import { Line } from "react-chartjs-2";
 import ArrowCircleUpIcon from "@mui/icons-material/ArrowCircleUp";
 import {
@@ -26,6 +26,268 @@ ChartJS.register(
   BarElement
 );
 
+// Update IUserAd interface
+interface IUserAd {
+  id: string;
+  car_title: string;
+  manufacture_year: number;
+  address: string;
+  car_image: string;
+  view: number;
+  reservations_count: number;
+  rating: number;
+  price: number;
+  status: "active" | "inactive";
+  publishDate: string;
+}
+
+// Add mock data for ads
+const mockAds: IUserAd[] = [
+  {
+    id: "1",
+    car_title: "BMW X6 M Sport",
+    manufacture_year: 2023,
+    address: "Dubai Marina, Dubai",
+    car_image: "/cars/bmw-x6.jpg",
+    view: 1250,
+    reservations_count: 85,
+    rating: 4.8,
+    price: 500,
+    status: "active",
+    publishDate: "2024-03-15",
+  },
+  {
+    id: "2",
+    car_title: "Mercedes-Benz G63 AMG",
+    manufacture_year: 2024,
+    address: "Sheikh Zayed Road, Dubai",
+    car_image: "/cars/g63.jpg",
+    view: 2100,
+    reservations_count: 120,
+    rating: 4.9,
+    price: 1200,
+    status: "active",
+    publishDate: "2024-03-14",
+  },
+  {
+    id: "3",
+    car_title: "Range Rover Sport",
+    manufacture_year: 2023,
+    address: "Jumeirah Beach Road, Dubai",
+    car_image: "/cars/range-rover.jpg",
+    view: 980,
+    reservations_count: 45,
+    rating: 4.7,
+    price: 800,
+    status: "active",
+    publishDate: "2024-03-13",
+  },
+  {
+    id: "4",
+    car_title: "Porsche 911 GT3",
+    manufacture_year: 2024,
+    address: "Downtown Dubai",
+    car_image: "/cars/porsche-911.jpg",
+    view: 1800,
+    reservations_count: 95,
+    rating: 5.0,
+    price: 1500,
+    status: "active",
+    publishDate: "2024-03-12",
+  },
+];
+
+interface IRevenueStats {
+  id: string;
+  title: string;
+  percentage: number;
+  trend: "up" | "down";
+  data: number[];
+  comparedTo: string;
+  value: number;
+  currency: string;
+}
+
+interface ITimeFilter {
+  type: "day" | "week" | "month" | "year";
+  label: string;
+}
+
+// Add mock data
+const mockRevenueStats: IRevenueStats[] = [
+  {
+    id: "1",
+    title: "Weekly Revenue",
+    percentage: 25,
+    trend: "up",
+    data: [10, 20, 15, 25, 30, 35],
+    comparedTo: "last Week",
+    value: 25000,
+    currency: "AED",
+  },
+  {
+    id: "2",
+    title: "Weekly Reserves",
+    percentage: 15,
+    trend: "up",
+    data: [15, 25, 20, 30, 35, 40],
+    comparedTo: "last Week",
+    value: 156,
+    currency: "Orders",
+  },
+  {
+    id: "3",
+    title: "Weekly Activity",
+    percentage: -10,
+    trend: "down",
+    data: [40, 35, 30, 25, 20, 15],
+    comparedTo: "last Week",
+    value: 1253,
+    currency: "Views",
+  },
+];
+
+interface IUserOverview {
+  id: string;
+  brokerName: string;
+  vatNumber: string;
+  acceptRate: number;
+  subscriptionInfo: {
+    type: string;
+    remainingDays: number;
+  };
+  stats: {
+    revenue: {
+      monthly: number;
+      currency: string;
+    };
+    visits: {
+      monthly: number;
+    };
+    reservations: {
+      total: number;
+    };
+    activityHours: number;
+    subsAccounts: number;
+  };
+  ratings: {
+    staff: number;
+    comfort: number;
+    wifi: number;
+    valueForMoney: number;
+    cleanliness: number;
+    location: number;
+  };
+  activities: Array<{
+    date: string;
+    description: string;
+  }>;
+}
+
+interface IUserListItem {
+  id: string;
+  name: string;
+  status: "active" | "inactive";
+  avatarUrl?: string;
+}
+
+const mockUsersList: IUserListItem[] = [
+  {
+    id: "1",
+    name: "Broker Name 1",
+    status: "active",
+    avatarUrl: "/avatars/1.jpg",
+  },
+  // ...more users
+];
+
+interface IUserPersonalInfo {
+  fullName: string;
+  email: string;
+  officialId: string;
+  companyName: string;
+  phoneNumber: string;
+  refrences: string[];
+}
+
+export const mockUserOverview: IUserOverview = {
+  id: "1",
+  brokerName: "Broker Name 1",
+  vatNumber: "ase43857fjkdgh",
+  acceptRate: 65,
+  subscriptionInfo: {
+    type: "3 Month Free",
+    remainingDays: 123,
+  },
+  stats: {
+    revenue: {
+      monthly: 220000,
+      currency: "AED",
+    },
+    visits: {
+      monthly: 369,
+    },
+    reservations: {
+      total: 125,
+    },
+    activityHours: 65,
+    subsAccounts: 13,
+  },
+  ratings: {
+    staff: 8.8,
+    comfort: 8.9,
+    wifi: 8.8,
+    valueForMoney: 8.9,
+    cleanliness: 7.0,
+    location: 8.9,
+  },
+  activities: [
+    { date: "03, Jan", description: "Buy package & join us" },
+    { date: "03, Jan", description: "Completed profile" },
+    { date: "10, Jan", description: "Sharing First Ad" },
+    { date: "10, Jan", description: "Sharing Ad" },
+    { date: "12, Feb", description: "Replied messages" },
+    { date: "Today", description: "Sharing Ads" },
+  ],
+};
+
+export const mockPersonalInfo: IUserPersonalInfo = {
+  fullName: "Jerad Whitt",
+  companyName: "Test",
+  email: "Test@test.com",
+  officialId: "56465df654",
+  phoneNumber: "+ 971-2823591",
+  refrences: ["ewf", "Fujahereirah", "regregthj"],
+};
+
+const fetchUserAds = async (userId: string, page: number = 1) => {
+  // When API is ready:
+  // const response = await fetch(`/api/admin/users/${userId}/ads?page=${page}`);
+  // return response.json();
+  return mockAds;
+};
+
+const fetchUserPersonalInfo = async (userId: string) => {
+  // When API is ready:
+  // const response = await fetch(`/api/admin/users/${userId}/personal-info`);
+  // return response.json();
+  return mockPersonalInfo;
+};
+
+const fetchUserOverview = async (userId: string) => {
+  // When API is ready:
+  // const response = await fetch(`/api/admin/users/${userId}/overview`);
+  // return response.json();
+  return mockUserOverview;
+};
+
+const fetchUsers = async () => {
+  // When API is ready, replace with:
+  // const response = await fetch('/api/admin/users');
+  // return response.json();
+  return mockUsersList;
+};
+
 const events = [
   { date: "03, Jan", description: "Buy package & join us" },
   { date: "03, Jan", description: "Completed profile" },
@@ -37,6 +299,55 @@ const events = [
 
 const page = () => {
   const [value, setValue] = React.useState(0);
+  const [selectedUser, setSelectedUser] = useState<string | null>(null);
+  const [users, setUsers] = useState<IUserListItem[]>([]);
+  const [userOverview, setUserOverview] = useState<IUserOverview | null>(null);
+  const [personalInfo, setPersonalInfo] = useState<IUserPersonalInfo | null>(
+    null
+  );
+  const [userAds, setUserAds] = useState<IUserAd[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadUsers();
+  }, []);
+
+  useEffect(() => {
+    if (selectedUser) {
+      loadUserData(selectedUser);
+    }
+  }, [selectedUser]);
+
+  const loadUsers = async () => {
+    try {
+      const data = await fetchUsers();
+      setUsers(data);
+      if (data.length > 0) {
+        setSelectedUser(data[0].id);
+      } // TODO make api
+    } catch (error) {
+      console.error("Failed to load users:", error);
+    }
+  };
+
+  const loadUserData = async (userId: string) => {
+    setLoading(true);
+    try {
+      const [overview, info, ads] = await Promise.all([
+        fetchUserOverview(userId),
+        fetchUserPersonalInfo(userId),
+        fetchUserAds(userId),
+      ]);
+
+      setUserOverview(overview);
+      setPersonalInfo(info);
+      setUserAds(ads);
+    } catch (error) {
+      console.error("Failed to load user data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
     setValue(newValue);
@@ -47,255 +358,33 @@ const page = () => {
       <DashboardLayout panelType="admin">
         <div className="flex gap-4">
           <div className="overflow-y-scroll h-[900px] flex flex-col gap-5 w-2/6">
-            <UserItem />
-            <UserItem />
-            <UserItem />
-            <UserItem />
-            <UserItem />
-            <UserItem />
-            <UserItem />
+            {users.map((user) => (
+              <UserItem
+                key={user.id}
+                user={user}
+                isSelected={selectedUser === user.id}
+                onClick={() => setSelectedUser(user.id)}
+              />
+            ))}
           </div>
           <div className="border border-[#A0A0A0] rounded-xl p-5 h-fit w-full">
-            <div className="flex justify-between">
-              <div className="flex gap-3">
-                <img
-                  src="/test.jpg"
-                  alt="profile"
-                  className="w-[60px] h-[60px]"
+            {loading ? (
+              <div className="flex justify-center items-center h-96">
+                <span>Loading...</span>
+              </div>
+            ) : (
+              <>
+                <UserHeader userOverview={userOverview} />
+                <StatsSection stats={userOverview?.stats} />
+                <TabsSection
+                  value={value}
+                  onChange={handleChange}
+                  overview={userOverview}
+                  personalInfo={personalInfo}
+                  ads={userAds}
                 />
-                <div className="flex gap-2 justify-center">
-                  <div className="flex flex-col">
-                    <h1 className="text-[16px] font-bold">Broker Name</h1>
-                    <span className="text-[#A0A0A0]">VAT: ase43857fjkdgh</span>
-                  </div>
-                  <svg
-                    className="w-8 h-8 text-[#47a76a]"
-                    aria-hidden="true"
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    fill="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M11.644 3.066a1 1 0 0 1 .712 0l7 2.666A1 1 0 0 1 20 6.68a17.694 17.694 0 0 1-2.023 7.98 17.406 17.406 0 0 1-5.402 6.158 1 1 0 0 1-1.15 0 17.405 17.405 0 0 1-5.403-6.157A17.695 17.695 0 0 1 4 6.68a1 1 0 0 1 .644-.949l7-2.666Zm4.014 7.187a1 1 0 0 0-1.316-1.506l-3.296 2.884-.839-.838a1 1 0 0 0-1.414 1.414l1.5 1.5a1 1 0 0 0 1.366.046l4-3.5Z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  <span className="text-[#A0A0A0]">(3 Month Free)</span>
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="text-right">
-                  <img
-                    src="/phonePC.png"
-                    alt="phone"
-                    className="inline-block"
-                  />
-                </div>
-                <span className="text-[#A0A0A0]">Remaining Credit:</span>
-                <span>265 Days</span>
-              </div>
-            </div>
-            <div className="flex gap-5 my-5">
-              <div className="border border-[#A0A0A0] rounded-xl px-10 p-3">
-                <div className="flex gap-4">
-                  <img src="/users.png" alt="users" />
-                  <h1>369</h1>
-                </div>
-                <div className="flex gap-4">
-                  <span className="text-[#A0A0A0]">Visit</span>
-                  <span className="text-[#A0A0A0]">Monthly</span>
-                </div>
-              </div>
-              <div className="border border-[#A0A0A0] rounded-xl px-10 p-3">
-                <div className="flex gap-4">
-                  <img src="/booking.png" alt="booking" />
-                  <h1>125</h1>
-                </div>
-                <div className="flex gap-4">
-                  <span className="text-[#A0A0A0]">Reserve</span>
-                  <span className="text-[#A0A0A0]">Total</span>
-                </div>
-              </div>
-              <div className="border border-[#A0A0A0] rounded-xl px-10 p-3">
-                <div className="flex gap-4">
-                  <img src="/target.png" alt="target" />
-                  <h1>65</h1>
-                </div>
-                <div className="flex gap-4">
-                  <span className="text-[#A0A0A0]">Activity</span>
-                  <span className="text-[#A0A0A0]">Hours</span>
-                </div>
-              </div>
-              <div className="border border-[#A0A0A0] rounded-xl px-10 p-3">
-                <div className="flex gap-4">
-                  <img src="/subs.png" alt="subs" />
-                  <h1>13</h1>
-                </div>
-                <div className="flex gap-4">
-                  <span className="text-[#A0A0A0]">Subs</span>
-                  <span className="text-[#A0A0A0]">Account</span>
-                </div>
-              </div>
-            </div>
-
-            <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
-              <Tabs
-                value={value}
-                onChange={handleChange}
-                TabIndicatorProps={{
-                  style: {
-                    backgroundColor: "#8313B2",
-                  },
-                }}
-              >
-                <Tab
-                  label="Overview"
-                  {...a11yProps(0)}
-                  sx={{
-                    "&.Mui-selected": {
-                      color: "#8313B2",
-                    },
-                  }}
-                />
-                <Tab
-                  label="Personal Info"
-                  {...a11yProps(1)}
-                  sx={{
-                    "&.Mui-selected": {
-                      color: "#8313B2",
-                    },
-                  }}
-                />
-                <Tab
-                  label="Reserve Listing"
-                  {...a11yProps(2)}
-                  sx={{
-                    "&.Mui-selected": {
-                      color: "#8313B2",
-                    },
-                  }}
-                />
-              </Tabs>
-            </Box>
-            <CustomTabPanel value={value} index={0}>
-              <div className="flex justify-end gap-4 items-center mb-5">
-                <a href="#">Day</a>
-                <a
-                  href="#"
-                  className="bg-[#97AFDE] rounded-xl p-3 px-4 text-white"
-                >
-                  Week
-                </a>
-                <a href="#">Month</a>
-                <a href="#">Year</a>
-              </div>
-              <Grid2
-                container
-                rowSpacing={1}
-                columnSpacing={{ xs: 1, sm: 2, md: 3 }}
-                justifyContent={"center"}
-              >
-                <Grid2 size={3}>
-                  <div className="bg-white border rounded-xl ">
-                    <div className="border-b-2 p-4 pb-1">
-                      <h2 className="text-xl font-bold mb-4">Activity</h2>
-                    </div>
-                    <div className="relative p-4">
-                      {events.map((event, index) => (
-                        <div key={index} className="flex items-start">
-                          <span className="text-gray-500 text-sm mb-2 w-[80px]">
-                            {event.date}
-                          </span>
-                          <div className="flex flex-col items-center mr-4">
-                            <div className="w-4 h-4 bg-white border-2 border-blue-500 rounded-full"></div>
-                            {index < events.length - 1 && (
-                              <div className="w-px h-10 bg-gray-300"></div>
-                            )}
-                          </div>
-                          <div className="mt-1">
-                            <div className="text-gray-800 font-medium w-[150px]">
-                              {event.description}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </Grid2>
-                <Grid2 size={3}>
-                  <TopBoxReview />
-                </Grid2>
-                <Grid2 size={3}>
-                  <TopBoxReview />
-                </Grid2>
-              </Grid2>
-            </CustomTabPanel>
-            <CustomTabPanel value={value} index={1}>
-              <div className="flex flex-col gap-5">
-                <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg flex gap-10 items-center justify-around">
-                  <div className="flex flex-col gap-3">
-                    <div>
-                      <h4 className="text-[#a0a0a0]">Full Name</h4>
-                      <p className="text-[#151413]">Jerad Whitt</p>
-                    </div>
-                    <div>
-                      <h4 className="text-[#a0a0a0]">Email Address</h4>
-                      <p className="text-[#151413]">Test@test.com</p>
-                    </div>
-
-                    <div>
-                      <h4 className="text-[#a0a0a0]">Official ID</h4>
-                      <p className="text-[#151413]">56465df654</p>
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    <div>
-                      <h4 className="text-[#a0a0a0]">Company Name</h4>
-                      <p className="text-[#151413]">test</p>
-                    </div>
-                    <div>
-                      <h4 className="text-[#a0a0a0]">Phone Number</h4>
-                      <p className="text-[#151413]">+ 971-2823591</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg flex gap-16 items-start">
-                  <div className="flex flex-col gap-3">
-                    <h4 className="text-[#a0a0a0] mb-5">Refrences</h4>
-                    <div>
-                      <p className="text-[#151413]">test</p>
-                      <p className="text-[#151413]">test435</p>
-                      <p className="text-[#151413]">test45745</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </CustomTabPanel>
-            <CustomTabPanel value={value} index={2}>
-              <Grid2 container rowSpacing={3}>
-                <Grid2 size={6}>
-                  <AdItem />
-                </Grid2>
-                <Grid2 size={6}>
-                  <AdItem />
-                </Grid2>
-                <Grid2 size={6}>
-                  <AdItem />
-                </Grid2>
-                <Grid2 size={6}>
-                  <AdItem />
-                </Grid2>
-                <Grid2 size={6}>
-                  <AdItem />
-                </Grid2>
-                <Grid2 size={6}>
-                  <AdItem />
-                </Grid2>
-              </Grid2>
-            </CustomTabPanel>
+              </>
+            )}
           </div>
         </div>
       </DashboardLayout>
@@ -305,17 +394,41 @@ const page = () => {
 
 export default page;
 
-const UserItem = () => {
+// Update the UserItem component
+const UserItem = ({
+  user,
+  isSelected,
+  onClick,
+}: {
+  user: IUserListItem;
+  isSelected?: boolean;
+  onClick: () => void;
+}) => {
   return (
-    <>
-      <div className="flex cursor-pointer bg-[#F0F2F6] p-5 items-center rounded-xl gap-3">
+    <div
+      className={`flex cursor-pointer ${
+        isSelected ? "bg-[#E5E7EB]" : "bg-[#F0F2F6]"
+      } p-5 items-center rounded-xl gap-3`}
+      onClick={onClick}
+    >
+      {user.avatarUrl ? (
+        <img
+          src={user.avatarUrl}
+          alt="img"
+          className="rounded-lg h-[35px] w-[35px] object-cover"
+        />
+      ) : (
         <div className="bg-[#D9D9D9] rounded-lg h-[35px] w-[35px]"></div>
-        <h1>Broker Name</h1>
-        <span className="bg-[#79F6A7] text-sm text-white font-medium me-2 px-2.5 py-0.5 rounded-full">
-          Active
-        </span>
-      </div>
-    </>
+      )}
+      <h1>{user.name}</h1>
+      <span
+        className={`text-sm text-white font-medium me-2 px-2.5 py-0.5 rounded-full ${
+          user.status === "active" ? "bg-[#79F6A7]" : "bg-[#FF4D4D]"
+        }`}
+      >
+        {user.status}
+      </span>
+    </div>
   );
 };
 
@@ -332,29 +445,46 @@ function a11yProps(index: number) {
   };
 }
 
-const TopBoxReview = () => {
+const TopBoxReview = ({ stats }: { stats: IRevenueStats }) => {
   return (
     <>
-      <div className="border rounded-3xl p-5 border-[#A0A0A0] flex flex-col gap-2">
-        <span>{"Weekly"} Revenue</span>
+      <div className="border rounded-3xl p-5 border-[#A0A0A0] flex flex-col gap-2 max-w-[250px]">
+        <span>{stats.title}</span>
         <div className="flex items-end gap-1">
-          <ArrowCircleUpIcon color="success" />
-          <span className="text-[#20CF10]">25%</span>
-          <LineChart />
+          <ArrowCircleUpIcon
+            color={stats.trend === "up" ? "success" : "error"}
+          />
+          <span
+            className={
+              stats.trend === "up" ? "text-[#20CF10]" : "text-[#FF4D4D]"
+            }
+          >
+            {stats.percentage}%
+          </span>
+          <span className="ml-auto">
+            {stats.value} {stats.currency}
+          </span>
         </div>
-        <span>Compared to last {"Week"}</span>
+        <LineChart datas={stats.data} trend={stats.trend} />
+        <span>Compared to {stats.comparedTo}</span>
       </div>
     </>
   );
 };
 
-const LineChart = () => {
+const LineChart = ({
+  datas,
+  trend,
+}: {
+  datas: number[];
+  trend: "up" | "down";
+}) => {
   const data = {
     labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
     datasets: [
       {
         label: "Sales",
-        data: [10, 20, 15, 25, 30, 35],
+        data: datas,
         borderColor: "#20CF10",
         backgroundColor: "#20CF1033",
         fill: "start",
@@ -396,44 +526,392 @@ const LineChart = () => {
   );
 };
 
-const AdItem = () => {
+// Add PersonalInfoTab component
+const PersonalInfoTab = ({
+  personalInfo,
+}: {
+  personalInfo: IUserPersonalInfo | null;
+}) => {
+  if (!personalInfo) return null;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg flex gap-10 items-center justify-around">
+        <div className="flex flex-col gap-3">
+          <InfoField label="Full Name" value={personalInfo.fullName} />
+          <InfoField label="Email Address" value={personalInfo.email} />
+          <InfoField label="Official ID" value={personalInfo.officialId} />
+        </div>
+        <div className="flex flex-col gap-3">
+          <InfoField label="Company Address" value={personalInfo.companyName} />
+          <InfoField label="Phone Number" value={personalInfo.phoneNumber} />
+        </div>
+      </div>
+
+      <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg flex gap-16 items-start">
+        <RefrencesSection data={personalInfo.refrences} />
+      </div>
+    </div>
+  );
+};
+
+// Add InfoField component
+const InfoField = ({ label, value }: { label: string; value: string }) => (
+  <div>
+    <h4 className="text-[#a0a0a0]">{label}</h4>
+    <p className="text-[#151413]">{value}</p>
+  </div>
+);
+
+const RefrencesSection = ({ data }: { data: string[] }) => (
+  <div className="flex flex-col gap-3">
+    <h4 className="text-[#a0a0a0] mb-5">Refrences</h4>
+    <div>
+      {data.map((item, index) => (
+        <p key={index} className="text-[#151413]">
+          {item}
+        </p>
+      ))}
+    </div>
+  </div>
+);
+
+// Add AdsTab component
+const AdsTab = ({ ads }: { ads: IUserAd[] }) => (
+  <Grid2 container rowSpacing={3} columnSpacing={2}>
+    {ads.map((ad, i) => (
+      <Grid2 key={i} xs={6}>
+        <AdItem data={ad} />
+      </Grid2>
+    ))}
+  </Grid2>
+);
+
+// Add AdCard component
+const AdItem = ({ data }: any) => {
   return (
     <div className="max-w-sm bg-white border border-gray-200 rounded-3xl shadow-sm">
       <a href="#" className="block w-full">
-        <img className="rounded-t-3xl w-full" src="/testAd.jpg" alt="Img" />
+        <img className="rounded-t-3xl w-full" src={data.car_image} alt="Img" />
       </a>
       <div className="p-7">
         <a href="#" className="flex items-center gap-4">
           <h5 className="mb-2 text-2xl font-bold tracking-tight text-gray-900">
-            Range Rover Vogue V6
+            {data.car_title}
           </h5>
-          <span>2023</span>
+          <span>{data.manufacture_year}</span>
         </a>
         <p className="mb-3 font-normal text-gray-700 dark:text-gray-400">
-          1 Street 8A, Za'abeel 2, Dubai, ARE
+          {data.address}
         </p>
         <Divider />
         <div className="flex items-center justify-between gap-5">
           <div className="text-center">
             <h6 className="text-[#928B83] text-[14px]">View</h6>
-            <h6 className="text-[20px]">56</h6>
+            <h6 className="text-[20px]">{data.view}</h6>
           </div>
           <div className="text-center">
             <h6 className="text-[#928B83] text-[14px]">Reserve</h6>
-            <h6 className="text-[20px]">34</h6>
+            <h6 className="text-[20px]">{data.reservations_count}</h6>
           </div>
           <div className="text-center">
             <h6 className="text-[#928B83] text-[14px]">Rate</h6>
-            <h6 className="text-[20px]">4.5</h6>
+            <h6 className="text-[20px]">{data.rating}</h6>
           </div>
         </div>
       </div>
       <a
-        href="#"
+        href="#" // TODO show car in landing
         className="inline-flex items-center justify-center w-full px-3 py-7 text-[16px] text-center text-white bg-[#8313B2] rounded-b-3xl hover:bg-[#9b4bbd] focus:ring-4 focus:outline-none"
       >
         See Details
       </a>
+    </div>
+  );
+};
+
+// Add UserHeader component
+const UserHeader = ({
+  userOverview,
+}: {
+  userOverview: IUserOverview | null;
+}) => {
+  if (!userOverview) return null;
+
+  return (
+    <div className="flex justify-between mb-5">
+      <div className="flex gap-3">
+        <div className="flex gap-2 justify-center">
+          <div className="flex flex-col">
+            <h1 className="text-[16px] font-bold">{userOverview.brokerName}</h1>
+            <span className="text-[#A0A0A0]">
+              VAT: {userOverview.vatNumber}
+            </span>
+            <span>Accept Rate {userOverview.acceptRate}%</span>
+          </div>
+          <svg
+            className="w-8 h-8 text-[#47a76a]"
+            aria-hidden="true"
+            xmlns="http://www.w3.org/2000/svg"
+            width="24"
+            height="24"
+            fill="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              fillRule="evenodd"
+              d="M11.644 3.066a1 1 0 0 1 .712 0l7 2.666A1 1 0 0 1 20 6.68a17.694 17.694 0 0 1-2.023 7.98 17.406 17.406 0 0 1-5.402 6.158 1 1 0 0 1-1.15 0 17.405 17.405 0 0 1-5.403-6.157A17.695 17.695 0 0 1 4 6.68a1 1 0 0 1 .644-.949l7-2.666Zm4.014 7.187a1 1 0 0 0-1.316-1.506l-3.296 2.884-.839-.838a1 1 0 0 0-1.414 1.414l1.5 1.5a1 1 0 0 0 1.366.046l4-3.5Z"
+              clipRule="evenodd"
+            />
+          </svg>
+          <span className="text-[#A0A0A0]">
+            ({userOverview.subscriptionInfo.type})
+          </span>
+        </div>
+      </div>
+      <div className="text-right">
+        <div className="text-right">
+          <img src="/phonePC.png" alt="phone" className="inline-block" />
+        </div>
+        <span className="text-[#A0A0A0]">Remaining Credit:</span>
+        <span>{userOverview.subscriptionInfo.remainingDays} Days</span>
+      </div>
+    </div>
+  );
+};
+
+// Add StatsSection component
+const StatsSection = ({
+  stats,
+}: {
+  stats: IUserOverview["stats"] | undefined;
+}) => {
+  if (!stats) return null;
+
+  return (
+    <div className="flex flex-wrap gap-5 my-5">
+      <StatBox
+        icon="/money.png"
+        value={stats.revenue.monthly.toString()}
+        label="Revenue monthly"
+        subLabel={stats.revenue.currency}
+      />
+      <StatBox
+        icon="/users.png"
+        value={stats.visits.monthly.toString()}
+        label="Visit"
+        subLabel="Monthly"
+      />
+      <StatBox
+        icon="/booking.png"
+        value={stats.reservations.total.toString()}
+        label="Reserve"
+        subLabel="Total"
+      />
+      <StatBox
+        icon="/target.png"
+        value={stats.activityHours.toString()}
+        label="Activity"
+        subLabel="Hours"
+      />
+      <StatBox
+        icon="/subs.png"
+        value={stats.subsAccounts.toString()}
+        label="Subs"
+        subLabel="Account"
+      />
+    </div>
+  );
+};
+
+// Add StatBox component
+const StatBox = ({
+  icon,
+  value,
+  label,
+  subLabel,
+}: {
+  icon: string;
+  value: string;
+  label: string;
+  subLabel: string;
+}) => (
+  <div className="border border-[#A0A0A0] rounded-xl px-3 p-3">
+    <div className="flex gap-4">
+      <img src={icon} alt={label.toLowerCase()} />
+      <h1>{value}</h1>
+    </div>
+    <div className="flex gap-4">
+      <span className="text-[#A0A0A0]">{subLabel}</span>
+      <span className="text-[#A0A0A0]">{label}</span>
+    </div>
+  </div>
+);
+
+// Add TabsSection component
+const TabsSection = ({
+  value,
+  onChange,
+  overview,
+  personalInfo,
+  ads,
+}: {
+  value: number;
+  onChange: (event: React.SyntheticEvent, newValue: number) => void;
+  overview: IUserOverview | null;
+  personalInfo: IUserPersonalInfo | null;
+  ads: IUserAd[];
+}) => {
+  return (
+    <>
+      <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
+        <Tabs
+          value={value}
+          onChange={onChange}
+          TabIndicatorProps={{
+            style: {
+              backgroundColor: "#8313B2",
+            },
+          }}
+        >
+          <Tab
+            label="Overview"
+            {...a11yProps(0)}
+            sx={{
+              "&.Mui-selected": {
+                color: "#8313B2",
+              },
+            }}
+          />
+          <Tab
+            label="Personal Info"
+            {...a11yProps(1)}
+            sx={{
+              "&.Mui-selected": {
+                color: "#8313B2",
+              },
+            }}
+          />
+          <Tab
+            label="Reserve Listing"
+            {...a11yProps(2)}
+            sx={{
+              "&.Mui-selected": {
+                color: "#8313B2",
+              },
+            }}
+          />
+        </Tabs>
+      </Box>
+      <CustomTabPanel value={value} index={0}>
+        <OverviewContent overview={overview} />
+      </CustomTabPanel>
+      <CustomTabPanel value={value} index={1}>
+        <PersonalInfoTab personalInfo={personalInfo} />
+      </CustomTabPanel>
+      <CustomTabPanel value={value} index={2}>
+        <AdsTab ads={ads} />
+      </CustomTabPanel>
+    </>
+  );
+};
+
+const OverviewContent = ({ overview }: { overview: IUserOverview | null }) => {
+  if (!overview) return null;
+  const calculateWidth = (value: number) => `${(value / 10) * 100}%`;
+  const [selectedPeriod, setSelectedPeriod] = useState<
+    "day" | "week" | "month" | "year"
+  >("week");
+  const [revenueStats, setRevenueStats] =
+    useState<IRevenueStats[]>(mockRevenueStats);
+
+  const fetchRevenueStats = async (
+    period: "day" | "week" | "month" | "year"
+  ) => {
+    // In real implementation, make API call here
+    // const response = await fetch(`/api/admin/users/${overview?.id}/revenue-stats?period=${period}`);
+    // const data = await response.json();
+    // For now, just return mock data
+    return mockRevenueStats;
+  };
+
+  useEffect(() => {
+    if (overview) {
+      fetchRevenueStats(selectedPeriod).then(setRevenueStats);
+    }
+  }, [selectedPeriod, overview]);
+
+  const timeFilters: ITimeFilter[] = [
+    { type: "day", label: "Day" },
+    { type: "week", label: "Week" },
+    { type: "month", label: "Month" },
+    { type: "year", label: "Year" },
+  ];
+
+  return (
+    <div className="flex flex-col gap-5">
+      {/* Time Period Selector */}
+      <div className="flex justify-end gap-4 items-center mb-5">
+        {timeFilters.map((filter) => (
+          <a
+            key={filter.type}
+            href="#"
+            onClick={(e) => {
+              e.preventDefault();
+              setSelectedPeriod(filter.type);
+            }}
+            className={`${
+              selectedPeriod === filter.type
+                ? "bg-[#97AFDE] text-white"
+                : "text-gray-600"
+            } rounded-xl p-3 px-4`}
+          >
+            {filter.label}
+          </a>
+        ))}
+      </div>
+      {/* Top Box Reviews */}
+      <Grid2
+        container
+        rowSpacing={1}
+        columnSpacing={{ xs: 1, sm: 2, md: 3 }}
+        justifyContent={"center"}
+      >
+        {revenueStats.map((stats) => (
+          <Grid2 key={stats.id} size={3}>
+            <TopBoxReview stats={stats} />
+          </Grid2>
+        ))}
+      </Grid2>
+
+      {/* Activities Timeline */}
+      <div className="flex justify-around">
+        <div className="bg-white border rounded-xl">
+          <div className="border-b-2 p-4 pb-1">
+            <h2 className="text-xl font-bold mb-4">Activity</h2>
+          </div>
+          <div className="relative p-4">
+            {overview.activities.map((activity, index) => (
+              <div key={index} className="flex items-start">
+                <span className="text-gray-500 text-sm mb-2 w-[80px]">
+                  {activity.date}
+                </span>
+                <div className="flex flex-col items-center mr-4">
+                  <div className="w-4 h-4 bg-white border-2 border-[#8313B2] rounded-full"></div>
+                  {index < overview.activities.length - 1 && (
+                    <div className="w-px h-10 bg-gray-300"></div>
+                  )}
+                </div>
+                <div className="mt-1">
+                  <div className="text-gray-800 font-medium">
+                    {activity.description}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
