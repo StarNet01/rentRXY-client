@@ -1,6 +1,38 @@
+"use client";
+import Swal from "sweetalert2";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import useSWR from "swr";
+import { useRouter } from "next/navigation";
+
+const reservations = [
+  {
+    id: "1",
+    requestDate: "02/12/2025",
+    brokerName: "Dave Watson",
+    carModel: "Mercedes G-Class",
+    carType: "Supercar",
+    pickupDate: "01, feb, 2025",
+    dropoffDate: "21, mar, 2025",
+    totalDays: 63,
+    user_id: 3,
+  },
+];
 
 const page = () => {
+  const {
+    data: reservations,
+    error,
+    isLoading,
+  } = useSWR("broker/reservations", (url) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+
+  if (error) return <div>Failed to load</div>;
+  if (isLoading) return <div>Loading...</div>; // TODO for dev
+
   return (
     <DashboardLayout panelType="broker">
       <h1 className="font-bold text-2xl">Reserve listing</h1>
@@ -34,9 +66,10 @@ const page = () => {
             </tr>
           </thead>
           <tbody>
-            <RowItem />
-            <RowItem />
-            <RowItem />
+            {reservations &&
+              reservations?.map((reservation: any, i: number) => (
+                <RowItem key={i} reservation={reservation} />
+              ))}
           </tbody>
         </table>
       </div>
@@ -46,19 +79,69 @@ const page = () => {
 
 export default page;
 
-const RowItem = () => {
+const RowItem = ({ reservation, mutate }: any) => {
+  const [isDeleting, setIsDeleting] = useState(false);
+  const router = useRouter();
+
+  const handleDelete = async () => {
+    const result = await Swal.fire({
+      title: "Are you sure?",
+      text: "You won't be able to revert this!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#3085d6",
+      cancelButtonColor: "#d33",
+      confirmButtonText: "Yes, delete it!",
+    });
+
+    if (!result.isConfirmed) return;
+    setIsDeleting(true);
+    HttpClient.getInstance()
+      .delete(`broker/reservations/${reservation.id}`)
+      .then(() => {
+        mutate("broker/reservations");
+        toast.success("deleted successfully");
+      })
+      .finally(() => {
+        setIsDeleting(false);
+      })
+      .catch(() => {
+        console.error("Failed to delete reservation:");
+      });
+  };
+
+  const handleMakeChat = () => {
+    setIsDeleting(true);
+    HttpClient.getInstance()
+      .post(`create_chat`, {
+        withUserID: reservation.user_id,
+      })
+      .then((response: any) => {
+        const chatId = response.data.chat_id;
+        router.push(`/dashboard/broker/messages?selected=${chatId}`);
+      })
+      .catch(() => {
+        toast.error("cant create chat");
+      })
+      .finally(() => setIsDeleting(false));
+  };
+
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
-        <td className="px-6 py-4">02/12/2025</td>
-        <td className="px-6 py-4">Dave watson</td>
-        <td className="px-6 py-4">Mersedes Gclass</td>
-        <td className="px-6 py-4">Supercar</td>
-        <td className="px-6 py-4">01, feb, 2025</td>
-        <td className="px-6 py-4">21,mar, 2025</td>
-        <td className="px-6 py-4">63 Days</td>
+        <td className="px-6 py-4">{reservation.requestDate}</td>
+        <td className="px-6 py-4">{reservation.brokerName}</td>
+        <td className="px-6 py-4">{reservation.carModel}</td>
+        <td className="px-6 py-4">{reservation.carType}</td>
+        <td className="px-6 py-4">{reservation.pickupDate}</td>
+        <td className="px-6 py-4">{reservation.dropoffDate}</td>
+        <td className="px-6 py-4">{reservation.totalDays} Days</td>
         <td className="px-6 py-4 flex gap-3">
-          <a href="">
+          <button
+            onClick={() => handleDelete()}
+            disabled={isDeleting}
+            className="disabled:opacity-50"
+          >
             <svg
               className="w-6 h-6 text-[#EB5858]"
               aria-hidden="true"
@@ -76,8 +159,12 @@ const RowItem = () => {
                 d="M6 18 17.94 6M18 18 6.06 6"
               />
             </svg>
-          </a>
-          <a href="">
+          </button>
+          <button
+            onClick={() => handleMakeChat()}
+            disabled={isDeleting}
+            className="disabled:opacity-50"
+          >
             <svg
               width="20"
               height="20"
@@ -90,7 +177,7 @@ const RowItem = () => {
                 fill="#97AFDE"
               />
             </svg>
-          </a>
+          </button>
         </td>
       </tr>
     </>
