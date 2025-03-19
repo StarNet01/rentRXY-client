@@ -1,3 +1,5 @@
+'use client'
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 import {
   Divider,
   Button,
@@ -8,8 +10,19 @@ import {
   Typography,
   AccordionDetails,
 } from "@mui/material";
+import useSWR from "swr";
+
+interface FAQType {
+  id: number;
+  question: string;
+  answer: string;
+}
 
 const Main = () => {
+  const { data: faqs, mutate } = useSWR("faqs/home", (url) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+
   return (
     <>
       <div className="top-img flex items-center justify-start">
@@ -61,7 +74,7 @@ const Main = () => {
             <h2 className="text-[#8313B2] text-[36px] text-justify">Join US</h2>
             <p>
               Become part of a professional network that transforms the way you
-              manage vehicles and reservations. We are the solution you’ve
+              manage vehicles and reservations. We are the solution you've
               always needed!
             </p>
           </Grid2>
@@ -381,18 +394,26 @@ const Main = () => {
           </Grid2>
           <Grid2 size={6}>
             <div className="text-[#111] text-[36px] flex flex-col gap-4">
-              <FAQItem />
-              <FAQItem />
-              <FAQItem />
-              <FAQItem />
+              {faqs &&
+                faqs
+                  .slice(0, Math.floor(faqs.length / 2))
+                  .map((faq: any, i: number) => (
+                    <li key={i}>
+                      <FAQItem question={faq.question} answer={faq.answer} />
+                    </li>
+                  ))}
             </div>
           </Grid2>
           <Grid2 size={6}>
             <div className="text-[#111] text-[36px] flex flex-col gap-4">
-              <FAQItem />
-              <FAQItem />
-              <FAQItem />
-              <FAQItem />
+              {faqs &&
+                faqs
+                  .slice(Math.floor(faqs.length / 2))
+                  .map((faq: any, i: number) => (
+                    <li key={i}>
+                      <FAQItem question={faq.question} answer={faq.answer} />
+                    </li>
+                  ))}
             </div>
           </Grid2>
         </Grid2>
@@ -403,7 +424,7 @@ const Main = () => {
 
 export default Main;
 
-export const FAQItem = () => {
+const FAQItem = ({ question, answer }: any) => {
   return (
     <Accordion
       sx={{
@@ -440,15 +461,10 @@ export const FAQItem = () => {
         aria-controls="panel1-content"
         id="panel1-header"
       >
-        <Typography component="span">
-          Lorem ipsum dolor sit amet consectetur ?
-        </Typography>
+        <Typography component="span">{question}</Typography>
       </AccordionSummary>
       <AccordionDetails>
-        <Typography>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse
-          malesuada lacus ex, sit amet blandit leo lobortis eget.
-        </Typography>
+        <Typography>{answer}</Typography>
       </AccordionDetails>
     </Accordion>
   );
