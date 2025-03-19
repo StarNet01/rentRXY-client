@@ -3,7 +3,9 @@ import { TopBoxReview } from "@/modules/dashboard/admin/components/TopBoxReview"
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 import { Button } from "@mui/material";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import toast from "react-hot-toast";
 import useSWR from "swr";
 
 const page = () => {
@@ -64,7 +66,6 @@ const page = () => {
                 {subscriptions.map((item: any, i: number) => (
                   <RowItem data={item} key={i} />
                 ))}
-                
               </tbody>
             </table>
           </div>
@@ -77,6 +78,22 @@ const page = () => {
 export default page;
 
 const RowItem = ({ data }: any) => {
+  const router = useRouter();
+  const handleMakeChat = (e: any) => {
+    e.preventDefault();
+    HttpClient.getInstance()
+      .post(`create_chat`, {
+        withUserID: data.user_id,
+      })
+      .then((response: any) => {
+        const chatId = response.data.chat_id;
+        router.push(`/dashboard/admin/messages?selected=${chatId}`);
+      })
+      .catch(() => {
+        toast.error("cant create chat");
+      });
+  };
+
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
@@ -88,7 +105,7 @@ const RowItem = ({ data }: any) => {
         <td className="px-6 py-4">{data["Package Validity"]}</td>
         <td className="px-6 py-4">{data["Package Type"]}</td>
         <td className="px-6 py-4 flex gap-3">
-          <a href="">
+          <a href="#" onClick={handleMakeChat}>
             <svg
               width="20"
               height="20"

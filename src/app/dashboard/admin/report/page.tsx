@@ -14,11 +14,39 @@ import CloseIcon from "@mui/icons-material/Close";
 import useSWR from "swr";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
+export interface ReportItem {
+  id: string;
+  report_date: string;
+  name: string;
+  query: string;
+  message: string;
+  status: "pending" | "reviewed" | "rejected";
+}
+
+export const Reports: ReportItem[] = [
+  {
+    id: "1",
+    report_date: "2025-03-19",
+    name: "John Doe",
+    query: "Payment Issue",
+    message: "I have a problem with my last payment transaction...",
+    status: "pending",
+  },
+  {
+    id: "2",
+    report_date: "2025-03-18",
+    name: "Jane Smith",
+    query: "Account Access",
+    message: "Cannot access my dashboard after password reset...",
+    status: "pending",
+  },
+];
+
 const page = () => {
-  const { data: Reports } = useSWR("user_reports", (url) =>
+  const { data: Reports, mutate } = useSWR("user_reports", (url) =>
     HttpClient.getInstance().fetcher(url)
   );
-
+  // TODO for dev
   return (
     <DashboardLayout panelType="admin">
       <div className="relative overflow-x-auto">
@@ -45,7 +73,7 @@ const page = () => {
           <tbody>
             {Reports &&
               Reports.map((item: any, i: number) => (
-                <RowItem key={i} data={item} />
+                <RowItem key={i} data={item} mutate={mutate} />
               ))}
           </tbody>
         </table>
@@ -56,7 +84,7 @@ const page = () => {
 
 export default page;
 
-const RowItem = ({ data }: any) => {
+const RowItem = ({ data, mutate }: any) => {
   const [open, setOpen] = React.useState(false);
 
   const handleClickOpen = () => {
@@ -66,7 +94,25 @@ const RowItem = ({ data }: any) => {
     setOpen(false);
   };
 
-  console.log(data);
+  const handleReviewReport = async () => {
+    try {
+      await HttpClient.getInstance().put(`/reports/${data.id}/review`);
+      handleClose();
+      mutate("user_reports");
+    } catch (error) {
+      console.error("Error reviewing report:", error);
+    }
+  };
+
+  const handleRejectReport = async () => {
+    try {
+      await HttpClient.getInstance().put(`/reports/${data.id}/reject`);
+      mutate("user_reports");
+    } catch (error) {
+      console.error("Error rejecting report:", error);
+    }
+  };
+
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
@@ -75,13 +121,7 @@ const RowItem = ({ data }: any) => {
         <td className="px-6 py-4">{data.query}</td>
         <td className="px-6 py-4">{data.message}</td>
         <td className="px-6 py-4 flex gap-3">
-          <a
-            href="#"
-            onClick={(e: any) => {
-              e.preventDefault();
-              handleClickOpen();
-            }}
-          >
+          <button onClick={handleClickOpen}>
             <svg
               className="w-6 h-6 text-[#79F6A7]"
               aria-hidden="true"
@@ -99,8 +139,8 @@ const RowItem = ({ data }: any) => {
                 d="M5 11.917 9.724 16.5 19 7.5"
               />
             </svg>
-          </a>
-          <a href="">
+          </button>
+          <button onClick={handleRejectReport}>
             <svg
               className="w-6 h-6 text-[#EB5858]"
               aria-hidden="true"
@@ -118,7 +158,7 @@ const RowItem = ({ data }: any) => {
                 d="M6 18 17.94 6M18 18 6.06 6"
               />
             </svg>
-          </a>
+          </button>
         </td>
       </tr>
 
@@ -145,18 +185,20 @@ const RowItem = ({ data }: any) => {
             <div className="flex flex-col gap-5 justify-between w-full">
               <div>
                 <span>Report Date</span>
-                <p className="bg-[#F0F2F6] p-3 w-full rounded-lg">06/08/2025</p>
+                <p className="bg-[#F0F2F6] p-3 w-full rounded-lg">
+                  {data.report_date}
+                </p>
               </div>
               <div>
                 <span>Name</span>
                 <p className="bg-[#F0F2F6] p-3 w-full rounded-lg">
-                  This is test
+                  {data.name}
                 </p>
               </div>
               <div>
                 <span>Query</span>
                 <p className="bg-[#F0F2F6] p-3 w-full rounded-lg">
-                  this istest
+                  {data.query}
                 </p>
               </div>
             </div>
@@ -164,18 +206,17 @@ const RowItem = ({ data }: any) => {
               <div>
                 <span>Message</span>
                 <p className="bg-[#F0F2F6] p-3 w-full rounded-lg">
-                  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed
-                  do eiusmod tempo rquis laboreincididunt ut labore et dolore
-                  magna aliqua. Ut enim ad minim veniam, quis nostrud
-                  exercitation ullamco laboris nisi ut aliquip ex ea commodo
-                  consequat. Duis aute irure dolor in reprehenderit in voluptate
-                  velit esse cillum dolore eu fugiat nulla pariatur.
+                  {data.message}
                 </p>
               </div>
             </div>
           </div>
           <div className="flex justify-end gap-4 mt-5">
-            <Button variant="contained" color="primary" onClick={handleClose}>
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={handleReviewReport}
+            >
               Reviewed
             </Button>
           </div>

@@ -1,13 +1,46 @@
-'use client'
+"use client";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 import React from "react";
 import useSWR from "swr";
 
+const mockData = [
+  {
+    id: 1,
+    date: "2025-02-01",
+    companyName: "Luxury Motors",
+    carModel: "Mercedes G-Class",
+    carType: "SUV",
+    location: "Dubai",
+    insurance: "2025-03-21",
+  },
+  {
+    id: 2,
+    date: "2025-02-15",
+    companyName: "Premium Cars",
+    carModel: "BMW X7",
+    carType: "SUV",
+    location: "Abu Dhabi",
+    insurance: "2025-04-15",
+  },
+  {
+    id: 3,
+    date: "2025-02-20",
+    companyName: "Elite Wheels",
+    carModel: "Porsche 911",
+    carType: "Sports Car",
+    location: "Sharjah",
+    insurance: "2025-05-01",
+  },
+];
+
 const page = () => {
-  const { data: ADSLIst, isLoading: isLoading } = useSWR("companies/1", (url: string) =>
-    HttpClient.getInstance().fetcher(url)
-  );
+  // const { data: ADSLIst, isLoading: isLoading } = useSWR(
+  //   "companies/1",
+  //   (url: string) => HttpClient.getInstance().fetcher(url)
+  // );
+
+  const ADSLIst = mockData; // TODO for dev
 
   return (
     <>
@@ -57,13 +90,14 @@ const RowItem = ({ data }: any) => {
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
-        <td className="px-6 py-4">{}</td>
-        <td className="px-6 py-4">Dave watson</td>
-        <td className="px-6 py-4">Mersedes Gclass</td>
-        <td className="px-6 py-4">Supercar</td>
-        <td className="px-6 py-4">01, feb, 2025</td>
-        <td className="px-6 py-4">21,mar, 2025</td>
+        <td className="px-6 py-4">{data.date}</td>
+        <td className="px-6 py-4">{data.companyName}</td>
+        <td className="px-6 py-4">{data.carModel}</td>
+        <td className="px-6 py-4">{data.carType}</td>
+        <td className="px-6 py-4">{data.location}</td>
+        <td className="px-6 py-4">{data.insurance}</td>
         <td className="px-6 py-4 flex gap-3">
+          // TODO make link
           <a href="#" className="text-blue-500 underline">
             View
           </a>
