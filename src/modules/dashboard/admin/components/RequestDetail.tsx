@@ -1,5 +1,6 @@
 "use client";
 import { TopBoxReview } from "@/modules/dashboard/admin/components/TopBoxReview";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 import { Instagram, LinkedIn } from "@mui/icons-material";
 import {
   Button,
@@ -11,13 +12,51 @@ import {
   Typography,
 } from "@mui/material";
 import Image from "next/image";
+import toast from "react-hot-toast";
 
-const RequestDetail = () => {
+const RequestDetail = ({ data, close }: any) => {
+  const formatWorkingHours = (hours: {
+    enabled: boolean;
+    start: string;
+    end: string;
+  }) => {
+    if (!hours.enabled) return "Closed";
+    return `${hours.start} - ${hours.end}`;
+  };
+
+  if (!data) return <></>;
+
+  const accept = () => {
+    HttpClient.getInstance()
+      .post(`request/registration/accept/${data.id}`)
+      .then(() => {
+        toast.success("Request Accepted Successfully");
+        close();
+      })
+      .catch(() => {
+        toast.error("error");
+      });
+  };
+  const reject = () => {
+    HttpClient.getInstance()
+      .post(`request/registration/reject/${data.id}`)
+      .then(() => {
+        toast.success("Request Rejected Successfully");
+      })
+      .catch(() => {
+        toast.error("error");
+      });
+  };
+
   return (
     <>
       <Container className="mb-10">
         <div className="flex justify-end">
-          <IconButton>
+          <IconButton
+            onClick={() => {
+              close();
+            }}
+          >
             <svg
               width="52"
               height="52"
@@ -35,19 +74,25 @@ const RequestDetail = () => {
         <div className="flex justify-between items-center px-10">
           <div className="flex items-center gap-4">
             <Image
-              src="/test.jpg"
-              alt="test"
+              src={data.logo}
+              alt={data.companyName}
               width={145}
               height={145}
               priority
             />
-            <h1 className="text-black text-3xl font-bold">Company name</h1>
+            <h1 className="text-black text-3xl font-bold">
+              {data.companyName}
+            </h1>
           </div>
           <div className="flex gap-3 min-h-fit">
-            <Button variant="contained" color="error">
+            <Button variant="contained" color="error" onClick={() => reject()}>
               Reject
             </Button>
-            <Button variant="contained" color="success">
+            <Button
+              variant="contained"
+              color="success"
+              onClick={() => accept()}
+            >
               Accept
             </Button>
           </div>
@@ -63,50 +108,59 @@ const RequestDetail = () => {
               <div className="flex justify-between">
                 <div>
                   <h1 className="text-[#A0A0A0]">First Name:</h1>
-                  <h2>Jerad</h2>
+                  <h2>{data.firstName}</h2>
                 </div>
                 <div>
                   <h1 className="text-[#A0A0A0]">Last Name:</h1>
-                  <h2>Whitt</h2>
+                  <h2>{data.lastName}</h2>
                 </div>
               </div>
               <div className="flex justify-between mt-24">
                 <div>
                   <h1 className="text-[#A0A0A0]">Email Address:</h1>
-                  <h2>Jerad@test.com</h2>
+                  <h2>{data.email}</h2>
                 </div>
                 <div className="flex justify-between items-center gap-4">
                   <div>
                     <h4 className="text-[#a0a0a0]">License Number</h4>
-                    <p className="text-[#151413]">56465df654</p>
+                    <p className="text-[#151413]">{data.tradeLicenseNumber}</p>
                   </div>
-                  <img src="/testLice.jpg" alt="license" />
+                  <img src={data.companyLicenseImageID} alt="license" />
                 </div>
               </div>
               <div className="flex justify-between mt-24">
                 <div>
                   <h1 className="text-[#A0A0A0]">Address:</h1>
-                  <h2>P.O. Box: 52546 , Dubai</h2>
+                  <h2>{`${data.companyAddress}, ${data.companyCity}`}</h2>
                 </div>
                 <div>
                   <h1 className="text-[#A0A0A0]">Postal Code:</h1>
-                  <h2>59842</h2>
+                  <h2>{data.companyPostalCode}</h2>
                 </div>
               </div>
               <div className="flex justify-between mt-24">
                 <div>
                   <h1 className="text-[#A0A0A0]">Phone Number:</h1>
-                  <h2>971-2823591</h2>
+                  <h2>{data.phoneNumber}</h2>
                 </div>
                 <div>
                   <h1 className="text-[#A0A0A0]">Website & social media:</h1>
                   <div className="flex gap-4">
-                    <IconButton color="primary">
-                      <Instagram />
-                    </IconButton>
-                    <IconButton color="primary">
-                      <LinkedIn />
-                    </IconButton>
+                    {data.socialNetworks &&
+                      data.socialNetworks.map((social: any, index: number) => (
+                        <IconButton
+                          key={index}
+                          color="primary"
+                          href={social.url}
+                          target="_blank"
+                        >
+                          {social.type === "instagram" ? (
+                            <Instagram />
+                          ) : (
+                            <LinkedIn />
+                          )}
+                        </IconButton>
+                      ))}
                   </div>
                 </div>
               </div>
@@ -115,17 +169,21 @@ const RequestDetail = () => {
                   <div>
                     <h1 className="text-[#A0A0A0]">vehicles in the fleet:</h1>
                     <Typography variant="body1" component="span">
-                      25
+                      {data.numberOfCars}
                     </Typography>
                   </div>
                   <div className="flex gap-3">
-                    <Chip label="test" color="primary" />
-                    <Chip label="test" color="primary" />
+                    {data.vehicleCategories &&
+                      data.vehicleCategories.map(
+                        (category: any, index: any) => (
+                          <Chip key={index} label={category} color="primary" />
+                        )
+                      )}
                   </div>
                 </div>
                 <div>
                   <h1 className="text-[#A0A0A0]">VAT Registration:</h1>
-                  <h2>uirytvuty8g7v3465</h2>
+                  <h2>{data.vatNumber}</h2>
                 </div>
               </div>
             </Grid2>
@@ -150,13 +208,16 @@ const RequestDetail = () => {
                       sx={{ color: "#A0A0A0" }}
                     />
                     <div className="flex flex-col gap-5">
-                      <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                      <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                      <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                      <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                      <p className="text-[#151413]">7.30 am - 8.30 pm</p>
-                      <p className="text-[#151413]">Closed</p>
-                      <p className="text-[#151413]">Closed</p>
+                      {data.workingHours &&
+                        Object.entries(data.workingHours).map(
+                          ([day, hours]) => (
+                            <div key={day} className="flex flex-col gap-5">
+                              <p className="text-[#151413]">
+                                {formatWorkingHours(hours as any)}
+                              </p>
+                            </div>
+                          )
+                        )}
                     </div>
                   </div>
                 </div>
@@ -164,9 +225,12 @@ const RequestDetail = () => {
               <div className="mt-5">
                 <h4 className="text-[#a0a0a0] mb-5">Geographical Coverage</h4>
                 <div className="py-5 pl-5 pr-10 rounded-lg flex flex-col gap-5 items-start border border-[#928B83] w-fit">
-                  <p className="text-[#151413]">Dubai</p>
-                  <p className="text-[#151413]">Fujairah</p>
-                  <p className="text-[#151413]">Sharjah</p>
+                  {data.geographicalCoverage &&
+                    data.geographicalCoverage.map((area: any, index: any) => (
+                      <p key={index} className="text-[#151413]">
+                        {area}
+                      </p>
+                    ))}
                 </div>
               </div>
             </Grid2>
@@ -180,7 +244,7 @@ const RequestDetail = () => {
           >
             <Grid2 size={8}>
               <div className="bg-[#F1F2F3] border rounded-3xl p-10 border-[#A0A0A0] flex flex-col gap-2 mt-16">
-                <h1 className="text-[#97AFDE] text-[28px]">Premium Package</h1>
+                <h1 className="text-[#97AFDE] text-[28px]">{`${data.package} Package`}</h1>
                 <Divider />
                 <div className="flex gap-3">
                   <svg
@@ -238,7 +302,7 @@ const RequestDetail = () => {
                 </div>
                 <div className="flex justify-end">
                   <h1 className="text-[#A0A0A0]">Buy: </h1>
-                  <span>05, Jan, 2025</span>
+                  <span>{data.paymentDate}</span>
                 </div>
               </div>
             </Grid2>
@@ -250,15 +314,17 @@ const RequestDetail = () => {
                 <Divider />
                 <div className="flex justify-between mt-3">
                   <h2>Date.Time</h2>
-                  <h2>05/01/2025 12:37</h2>
+                  <h2>{`${data.paymentDate} ${data.paymentTime}`}</h2>
                 </div>
                 <div className="flex justify-between mt-3">
                   <h2>Card.number</h2>
-                  <h2>******2356</h2>
+                  <h2>{data.cardNumber}</h2>
                 </div>
                 <div className="flex justify-between mt-3">
                   <h2>Cost</h2>
-                  <h2>AED 100.000</h2>
+                  <h2>{`AED ${
+                    data.packageCost && data.packageCost.toLocaleString()
+                  }`}</h2>
                 </div>
               </div>
             </Grid2>

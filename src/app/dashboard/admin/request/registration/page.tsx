@@ -2,6 +2,7 @@
 import RequestDetail from "@/modules/dashboard/admin/components/RequestDetail";
 import { TopBoxReview } from "@/modules/dashboard/admin/components/TopBoxReview";
 import DashboardLayout from "@/modules/dashboard/layouts/DashboardLayout";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 import { Button } from "@mui/material";
 import {
   Chart as ChartJS,
@@ -14,6 +15,7 @@ import {
   Tooltip,
 } from "chart.js";
 import { useState } from "react";
+import useSWR from "swr";
 
 ChartJS.register(
   LineElement,
@@ -25,8 +27,110 @@ ChartJS.register(
   BarElement
 );
 
+interface RegistrationRequest {
+  id: string;
+  registerDate: string;
+  // Company Info
+  companyName: string;
+  logo: string;
+  numberOfCars: number;
+  vatRegistered: boolean;
+  vatNumber: string;
+  website: string;
+  package: "Basic" | "Premium" | "Enterprise";
+  // Personal Info
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  // Address
+  companyAddress: string;
+  companyCity: string;
+  companyPostalCode: string;
+  // Business Info
+  tradeLicenseNumber: string;
+  companyLicenseImageID: string;
+  // Additional Info
+  socialNetworks: Array<{
+    type: "instagram" | "linkedin";
+    url: string;
+  }>;
+  vehicleCategories: string[];
+  workingHours: {
+    [key: string]: {
+      enabled: boolean;
+      start: string;
+      end: string;
+    };
+  };
+  geographicalCoverage: string[];
+  // Payment Info
+  paymentDate: string;
+  paymentTime: string;
+  cardNumber: string;
+  packageCost: number;
+}
+
+const mockRegistrationRequests: RegistrationRequest[] = [
+  {
+    id: "1",
+    registerDate: "2025-01-06",
+    companyName: "Rental Car 14",
+    logo: "/test.jpg",
+    numberOfCars: 25,
+    vatRegistered: true,
+    vatNumber: "uirytvuty8g7v3465",
+    website: "www.rentalcar14.com",
+    package: "Basic",
+    firstName: "Jerad",
+    lastName: "Whitt",
+    email: "Jerad@test.com",
+    phoneNumber: "971-2823591",
+    companyAddress: "P.O. Box: 52546, Dubai",
+    companyCity: "Dubai",
+    companyPostalCode: "59842",
+    tradeLicenseNumber: "56465df654",
+    companyLicenseImageID: "/testLice.jpg",
+    socialNetworks: [
+      { type: "instagram", url: "instagram.com/rentalcar14" },
+      { type: "linkedin", url: "linkedin.com/company/rentalcar14" },
+    ],
+    vehicleCategories: ["Luxury", "SUV"],
+    workingHours: {
+      Monday: { enabled: true, start: "7:30", end: "20:30" },
+      Tuesday: { enabled: true, start: "7:30", end: "20:30" },
+      Wednesday: { enabled: true, start: "7:30", end: "20:30" },
+      Thursday: { enabled: true, start: "7:30", end: "20:30" },
+      Friday: { enabled: true, start: "7:30", end: "20:30" },
+      Saturday: { enabled: false, start: "", end: "" },
+      Sunday: { enabled: false, start: "", end: "" },
+    },
+    geographicalCoverage: ["Dubai", "Fujairah", "Sharjah"],
+    paymentDate: "05/01/2025",
+    paymentTime: "12:37",
+    cardNumber: "******2356",
+    packageCost: 100000,
+  },
+];
+
 const page = () => {
-  const [ShowDetail, setShowDetail] = useState(false);
+  const [ShowDetail, setShowDetail] = useState(null);
+  const [isBroker, setisBroker] = useState(false);
+
+  // const {
+  //   data: mockRegistrationRequests,
+  //   mutate,
+  //   isLoading,
+  // } = useSWR(
+  //   `request/registration/${isBroker ? "broker" : "company"}`,
+  //   (url: any) => HttpClient.getInstance().fetcher(url)
+  // );
+  // if (isLoading) return <div>Loading...</div>;
+  //TODO for dev
+
+  const closeDetail = () => {
+    setShowDetail(null);
+  };
 
   if (!ShowDetail)
     return (
@@ -37,10 +141,18 @@ const page = () => {
           <div className="mt-10">
             <h1 className="font-bold text-[16px]">New Registration</h1>
             <div className="mt-5 flex gap-3">
-              <Button variant="contained" color="primary">
+              <Button
+                variant={!isBroker ? "contained" : "text"}
+                onClick={() => setisBroker(false)}
+                color="primary"
+              >
                 Companies
               </Button>
-              <Button variant="text" color="primary">
+              <Button
+                variant={isBroker ? "contained" : "text"}
+                onClick={() => setisBroker(true)}
+                color="primary"
+              >
                 Brokers
               </Button>
             </div>
@@ -70,42 +182,54 @@ const page = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  <RowItem />
-                  <RowItem />
-                  <RowItem />
+                  {mockRegistrationRequests.map((request) => (
+                    <RowItem
+                      key={request.id}
+                      data={request}
+                      showDetail={(data: RegistrationRequest) => {
+                        setShowDetail(data as any);
+                      }}
+                    />
+                  ))}
                 </tbody>
               </table>
             </div>
-            <div className="mt-5 flex justify-center gap-3">
+            {/* <div className="mt-5 flex justify-center gap-3">
               <Button variant="contained" color="error">
                 Reject
               </Button>
               <Button variant="contained" color="success">
                 Accept
               </Button>
-            </div>
+            </div> */}
           </div>
         </DashboardLayout>
       </>
     );
 
-  return <RequestDetail />;
+  return <RequestDetail close={closeDetail} data={ShowDetail} />;
 };
 
 export default page;
 
-const RowItem = () => {
+const RowItem = ({ data, showDetail }: any) => {
   return (
     <>
       <tr className="bg-white border-b-2  border-[#A0A0A0]">
-        <td className="px-6 py-4">06/01/2025</td>
-        <td className="px-6 py-4">Rental Car 14</td>
-        <td className="px-6 py-4">06/01/2026</td>
-        <td className="px-6 py-4">125 Days</td>
-        <td className="px-6 py-4">Basic Package</td>
-        <td className="px-6 py-4">Basic Package</td>
+        <td className="px-6 py-4">{data.registerDate}</td>
+        <td className="px-6 py-4">{data.name}</td>
+        <td className="px-6 py-4">{data.numberOfCars}</td>
+        <td className="px-6 py-4">{data.vatRegistered ? "Yes" : "No"}</td>
+        <td className="px-6 py-4">{data.website}</td>
+        <td className="px-6 py-4">{data.package}</td>
         <td className="px-6 py-4 flex gap-3">
-          <a href="">
+          <a
+            href="#"
+            onClick={(e: any) => {
+              e.preventDefault();
+              showDetail(data);
+            }}
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="23"
