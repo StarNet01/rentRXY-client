@@ -50,12 +50,12 @@ const Step4 = () => {
   const { formData, setFormData, nextStep } = useCompanyRegisterForms();
   const [position, setPosition] = useState<LatLngTuple | null>(null);
 
-  const defaultPosition: LatLngTuple = [23.4241, 53.8478]; // مختصات امارات
+  const defaultPosition: LatLngTuple = [23.4241, 53.8478];
 
   function LocationMarker() {
     return position === null ? null : (
       <Marker position={position}>
-        <Popup>موقعیت انتخابی شما</Popup>
+        <Popup>location</Popup>
       </Marker>
     );
   }
@@ -158,7 +158,7 @@ const Step4 = () => {
             {position && (
               <div>
                 <p>
-                  مختصات انتخابی: {position[0]}, {position[1]}
+                 location: {position[0]}, {position[1]}
                 </p>
               </div>
             )}

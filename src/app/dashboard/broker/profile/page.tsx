@@ -24,6 +24,7 @@ import {
 import * as yup from "yup";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
 export const profileSchema = yup.object().shape({
   firstName: yup.string().required("First name is required"),
@@ -89,8 +90,8 @@ const broker = {
 const page = () => {
   const [isEditingSocial, setIsEditingSocial] = useState(false);
   const [isEditingReferences, setIsEditingReferences] = useState(false);
-  const [idType, setIdType] = useState("emirates"); // یا "passport"
-  const [formData, setFormData] = useState<any>(broker); // استفاده از دیتای تستی
+  const [idType, setIdType] = useState("emirates"); 
+  const [formData, setFormData] = useState<any>(broker); 
   const [image, setImage] = useState<string | ArrayBuffer | null>(
     formData.profile_img || null
   );
@@ -109,12 +110,10 @@ const page = () => {
     try {
       setValue(name, value, { shouldValidate: true });
 
-      // Format data according to API structure
       const fieldData: any = {
         [name]: value,
       };
 
-      // Special handling for social networks
       if (name === "socialNetworks") {
         fieldData.socialNetworks = value.map((item: any) => ({
           platform: item.platform,
@@ -122,7 +121,6 @@ const page = () => {
         }));
       }
 
-      // Special handling for refrenceCompany
       if (name === "refrenceCompany") {
         fieldData.refrenceCompany = value.map((item: any) => ({
           company_id: item.id,
@@ -139,7 +137,7 @@ const page = () => {
 
       console.log(updatedFormData);
       // TODO: API call to update field
-      // await HttpClient.getInstance().put(`/brokers/profile`, fieldData);
+      await HttpClient.getInstance().put(`/brokers/profile`, fieldData);
     } catch (error) {
       console.error("Error updating field:", error);
     }
@@ -155,7 +153,7 @@ const page = () => {
         formData.append("file", file);
 
         // TODO: API call to upload image
-        // const response = await HttpClient.getInstance().post("/attachments", formData);
+        const response = await HttpClient.getInstance().post("/attachments", formData);
 
         const reader = new FileReader();
         reader.onloadend = () => {
@@ -238,7 +236,6 @@ const page = () => {
         </div>
 
         <div className="lg:max-w-[50%]">
-          {/* Personal Information */}
           <div className="flex gap-6 mt-3">
             <EditField
               label="First Name"
@@ -366,7 +363,6 @@ const page = () => {
             </div>
           </div>
 
-          {/* Social Media Section */}
           <div className="mt-6 flex flex-col gap-4">
             <div className="flex flex-col gap-4">
               {isEditingSocial ? (
@@ -389,7 +385,6 @@ const page = () => {
 
           <Divider />
 
-          {/* References Section */}
           <div className="mt-6 flex flex-col gap-4">
             <div className="flex flex-col gap-4">
               {isEditingReferences ? (

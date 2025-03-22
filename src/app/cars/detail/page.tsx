@@ -13,9 +13,19 @@ import {
   Rating,
   styled,
   TextField,
+  Select,
+  MenuItem,
 } from "@mui/material";
 import Image from "next/image";
 import React, { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import carDetailService from "@/modules/share/services/cars/carDetailService";
+import { CarDetails } from "@/modules/share/services/cars/carsService";
+import bookingService, {
+  BookingRequest,
+} from "@/modules/share/services/cars/bookingService";
+import dynamic from "next/dynamic";
+
 const LightGallery = dynamic(() => import("lightgallery/react"), {
   ssr: false,
 });
@@ -25,76 +35,162 @@ import "lightgallery/css/lg-thumbnail.css";
 import lgThumbnail from "lightgallery/plugins/thumbnail";
 import lgZoom from "lightgallery/plugins/zoom";
 import Grid from "@mui/material/Grid2";
-const MapContainer = dynamic(
-  () => import("react-leaflet").then((mod) => mod.MapContainer),
-  {
-    ssr: false,
-  }
-);
-const TileLayer = dynamic(
-  () => import("react-leaflet").then((mod) => mod.TileLayer),
-  {
-    ssr: false,
-  }
+const GoogleMap = dynamic(
+  () => import("@/modules/share/components/GoogleMap"),
+  { ssr: false }
 );
 
-import { LatLngTuple } from "leaflet";
-import "leaflet/dist/leaflet.css";
 import Header from "@/modules/landing/layouts/Header";
 import Footer from "@/modules/landing/layouts/Footer";
 import { CarCardType1 } from "@/modules/landing/pages/Home";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
-import dynamic from "next/dynamic";
+import { useAuthStore } from "@/modules/auth/store/auth";
+import { LocalizationProvider, DatePicker } from "@mui/x-date-pickers";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import dayjs from "dayjs";
 
-const PricingTabContent = () => {
+const PricingTabContent = ({
+  priceDetails,
+  type,
+}: {
+  priceDetails: any;
+  type: "daily" | "weekly" | "monthly";
+}) => {
+  const details = priceDetails[type];
+
   return (
     <div className="bg-[#97AFDE] w-full text-white p-5 flex flex-col gap-3">
       <div className="flex justify-between">
         <span>Included mileage limit</span>
-        <span>200km</span>
+        <span>{details.mileageLimit}</span>
       </div>
       <Divider variant="fullWidth" flexItem className="bg-white" />
       <div className="flex justify-between">
         <span>Insurance</span>
-        <span>Basic Comprehensive</span>
+        <span>{details.insurance}</span>
       </div>
       <Divider variant="fullWidth" flexItem className="bg-white" />
       <div className="flex justify-between">
         <span>Additional mileage charge</span>
-        <span>AED 15 / Per km</span>
+        <span>AED {details.additionalMileageCharge} / Per km</span>
       </div>
     </div>
   );
 };
 
-const page = () => {
-  const defaultPosition: LatLngTuple = [23.4241, 53.8478];
-  const [activeTab, setActiveTab] = useState("daily");
+const CarCardWithData = ({ car }: { car: any }) => {
+  return <CarCardType1 car={car} />;
+};
+
+const CarDetail = () => {
+  const searchParams = useSearchParams();
+  const carId = searchParams.get("id") || "1";
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [carDetails, setCarDetails] = useState<CarDetails | null>(null);
+  const [activeTab, setActiveTab] = useState<"daily" | "weekly" | "monthly">(
+    "daily"
+  );
   const [openAdd, setOpenAdd] = React.useState(false);
+  const [mapPosition, setMapPosition] = useState<{ lat: number; lng: number }>({
+    lat: 25.2048,
+    lng: 55.2708,
+  });
+  const { isAuthenticated: isLoggedIn } = useAuthStore();
+
+  const [isClient, setIsClient] = useState(false);
+  const [origin, setOrigin] = useState("");
+
+  const [pickUpDate, setPickUpDate] = useState<any>(null);
+  const [dropOffDate, setDropOffDate] = useState<any>(null);
+  const [pickUpTime, setPickUpTime] = useState<string>("");
+  const [dropOffTime, setDropOffTime] = useState<string>("");
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  const timeSlots = Array.from({ length: 48 }, (_, i) => {
+    const hour = Math.floor(i / 2)
+      .toString()
+      .padStart(2, "0");
+    const minute = i % 2 === 0 ? "00" : "30";
+    return `${hour}:${minute}`;
+  });
 
   const handleClickOpenAdd = () => {
     setOpenAdd(true);
   };
+
   const handleCloseAdd = () => {
     setOpenAdd(false);
   };
 
-  // Add state to track if we're on client side
-  const [isClient, setIsClient] = useState(false);
-  const [origin, setOrigin] = useState("");
+  const handleBooking = async () => {
+    if (!pickUpDate || !dropOffDate || !pickUpTime || !dropOffTime) {
+      alert("Please select all date and time fields");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const bookingData: BookingRequest = {
+        carId,
+        pickUpDate: dayjs(pickUpDate).format("YYYY-MM-DD"),
+        dropOffDate: dayjs(dropOffDate).format("YYYY-MM-DD"),
+        pickUpTime,
+        dropOffTime,
+      };
+
+      const response = await bookingService.createMockBooking(bookingData);
+      console.log("Booking created:", response);
+
+      alert(
+        `Booking confirmed! Your booking ID is: ${response.id}\nTotal price: AED ${response.totalPrice}`
+      );
+
+      setPickUpDate(null);
+      setDropOffDate(null);
+      setPickUpTime("");
+      setDropOffTime("");
+    } catch (error) {
+      console.error("Error submitting booking:", error);
+      alert("There was an error processing your booking. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   useEffect(() => {
-    // Set isClient to true when component mounts
+    const fetchCarDetails = async () => {
+      setIsLoading(true);
+      try {
+        const details = await carDetailService.getMockCarDetailsById(carId);
+        setCarDetails(details);
+
+        if (details?.mapLocation) {
+          setMapPosition({
+            lat: details.mapLocation.lat,
+            lng: details.mapLocation.lng,
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching car details:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchCarDetails();
+  }, [carId]);
+
+  useEffect(() => {
     setIsClient(true);
     setOrigin(window.location.origin);
   }, []);
 
   useEffect(() => {
-    // Only run fjGallery if we're on client side
     if (isClient) {
       const galleryElements = document.querySelectorAll(".gallery");
       if (galleryElements.length > 0) {
-        // Import fjGallery dynamically
         import("flickr-justified-gallery").then((fjGalleryModule) => {
           const fjGallery = fjGalleryModule.default;
           fjGallery(galleryElements, {
@@ -109,54 +205,42 @@ const page = () => {
         });
       }
     }
-  }, [isClient]); // Run effect when isClient changes
+  }, [isClient, carDetails]);
 
-  const photos = [
-    {
-      src: "/car/test1.jpg",
-      width: 4,
-      height: 3,
-      title: "Car Image 1",
-    },
-    {
-      src: "/car/test2.jpg",
-      width: 4,
-      height: 3,
-      title: "Car Image 2",
-    },
-    {
-      src: "/car/test3.jpg",
-      width: 4,
-      height: 3,
-      title: "Car Image 3",
-    },
-  ];
+  if (isLoading) {
+    return (
+      <>
+        <Header />
+        <div className="my-24">
+          <Container maxWidth="lg">
+            <div className="flex justify-center items-center min-h-[50vh]">
+              <p>Loading car details...</p>
+            </div>
+          </Container>
+        </div>
+        <Footer />
+      </>
+    );
+  }
 
-  const renderPhoto = ({ photo, index }: any) => (
-    <a
-      key={index}
-      data-src={photo.src}
-      className="gallery-item"
-      style={{
-        width: photo.width * 100,
-        height: photo.height * 100,
-        display: "block",
-      }}
-    >
-      <img
-        src={photo.src}
-        alt={photo.title}
-        style={{
-          width: "100%",
-          height: "100%",
-          objectFit: "cover",
-        }}
-      />
-    </a>
-  );
+  if (!carDetails) {
+    return (
+      <>
+        <Header />
+        <div className="my-24">
+          <Container maxWidth="lg">
+            <div className="flex justify-center items-center min-h-[50vh]">
+              <p>Car not found!</p>
+            </div>
+          </Container>
+        </div>
+        <Footer />
+      </>
+    );
+  }
 
   return (
-    <>
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
       <Header />
       <div className="my-24">
         <Container maxWidth="lg">
@@ -168,20 +252,20 @@ const page = () => {
                     <div className="flex gap-2 items-center">
                       <Image
                         src="/testLogo.png"
-                        alt={"logo"}
+                        alt={carDetails.brand}
                         width={30}
                         height={30}
                       />
                       <h2 className="text-[22px] font-bold">
-                        Mercedes Benz AMG G63
+                        {carDetails.name}
                       </h2>
-                      <span className="text-[20]">2024</span>
+                      <span className="text-[20]">{carDetails.year}</span>
                     </div>
                     <div className="flex gap-2 items-center">
                       <span className="cursor-pointer text-[#0A84FF] underline">
                         Review
                       </span>
-                      <span>4.5</span>
+                      <span>{carDetails.rating}</span>
                       <span>
                         <svg
                           className="w-6 h-6 text-[#EAAB4E]"
@@ -208,32 +292,34 @@ const page = () => {
                       galleryId="nature"
                     >
                       <div className="grid grid-cols-3 gap-2">
-                        {/* Main large image */}
+
                         <div className="col-span-2 row-span-2">
                           <a
                             className="gallery-item"
-                            href={photos[0].src}
-                            data-src={photos[0].src}
+                            href={carDetails.images[0]}
+                            data-src={carDetails.images[0]}
                           >
                             <img
-                              src={photos[0].src}
-                              alt={photos[0].title}
+                              src={carDetails.images[0]}
+                              alt={`${carDetails.brand} ${carDetails.model}`}
                               className="w-full h-full object-cover rounded-lg"
                             />
                           </a>
                         </div>
-                        {/* Side images */}
+    
                         <div className="grid gap-2">
-                          {photos.slice(1).map((photo, index) => (
+                          {carDetails.images.slice(1).map((image, index) => (
                             <a
                               key={index}
                               className="gallery-item"
-                              href={photo.src}
-                              data-src={photo.src}
+                              href={image}
+                              data-src={image}
                             >
                               <img
-                                alt={photo.title}
-                                src={photo.src}
+                                alt={`${carDetails.brand} ${
+                                  carDetails.model
+                                } view ${index + 1}`}
+                                src={image}
                                 className="w-full h-48 object-cover rounded-lg"
                               />
                             </a>
@@ -280,16 +366,7 @@ const page = () => {
                         </a>
                       </div>
                     </div>
-                    <p>
-                      Lorem ipsum dolor sit amet, consectetur adipiscing elit,
-                      sed do eiusmod tempor incididunt ut labore et dolore magna
-                      aliqua. Ut enim ad minim veniam, quis nostrud exercitation
-                      ullamco laboris nisi ut aliquip ex ea commodo consequat.
-                      Duis aute irure dolor in reprehenderit in voluptate velit
-                      esse cillum dolore eu fugiat nulla pariatur. Excepteur
-                      sint occaecat cupidatat non proident, sunt in culpa qui
-                      officia deserunt mollit anim id est laborum.
-                    </p>
+                    <p>{carDetails.description}</p>
                   </div>
                   <Divider />
                   <div className="my-3">
@@ -298,115 +375,234 @@ const page = () => {
                       <ul className="space-y-5 ul-feat">
                         <li>
                           <img src="/svg/car(8).svg" alt="icon" />
-                          <span>SUV</span>
+                          <span>{carDetails.vehicleType}</span>
                         </li>
                         <li>
                           <img src="/svg/car-seat1).svg" alt="icon" />
-                          <span>5 Seat</span>
+                          <span>{carDetails.seats} Seat</span>
                         </li>
                         <li>
                           <img src="/svg/car-door(3).svg" alt="icon" />
-                          <span>4 Doors</span>
+                          <span>{carDetails.doors} Doors</span>
                         </li>
                         <li>
                           <img src="/svg/gearbox)1.svg" alt="icon" />
-                          <span>Automatic</span>
+                          <span>{carDetails.transmission}</span>
                         </li>
                       </ul>
                       <ul className="space-y-5 ul-feat">
                         <li>
                           <img src="/svg/speed-meter(1).svg" alt="icon" />
-                          <span>Mileage: 250 km</span>
+                          <span>Mileage: {carDetails.mileage}</span>
                         </li>
                         <li>
                           <img src="/svg/inspection1.svg" alt="icon" />
-                          <span>GCC Specs: Yes</span>
+                          <span>
+                            GCC Specs: {carDetails.gccSpecs ? "Yes" : "No"}
+                          </span>
                         </li>
                         <li>
                           <img src="/svg/insurance1.svg" alt="icon" />
-                          <span>insurance: Yes</span>
+                          <span>
+                            insurance: {carDetails.insurance ? "Yes" : "No"}
+                          </span>
                         </li>
                         <li>
                           <img src="/svg/luggage)1.svg" alt="icon" />
-                          <span>2 luggage bag</span>
+                          <span>{carDetails.luggageCapacity} luggage bag</span>
                         </li>
                       </ul>
                       <ul className="space-y-5 ul-feat">
                         <li>
                           <img src="/svg/car(8).svg" alt="icon" />
-                          <span>SUV</span>
+                          <span>Fuel: {carDetails.fuelType}</span>
                         </li>
                         <li>
                           <img src="/svg/car-seat1).svg" alt="icon" />
-                          <span>5 Seat</span>
+                          <span>Color: {carDetails.color}</span>
                         </li>
                         <li>
                           <img src="/svg/car-door(3).svg" alt="icon" />
-                          <span>4 Doors</span>
+                          <span>Model: {carDetails.model}</span>
                         </li>
                         <li>
                           <img src="/svg/gearbox)1.svg" alt="icon" />
-                          <span>Automatic</span>
+                          <span>Brand: {carDetails.brand}</span>
                         </li>
                       </ul>
                       <ul className="space-y-5 ul-feat">
                         <li>
                           <img src="/svg/speed-meter(1).svg" alt="icon" />
-                          <span>Mileage: 250 km</span>
+                          <span>Year: {carDetails.year}</span>
                         </li>
                         <li>
                           <img src="/svg/inspection1.svg" alt="icon" />
-                          <span>GCC Specs: Yes</span>
+                          <span>Price: AED {carDetails.pricePerDay}/day</span>
                         </li>
                         <li>
                           <img src="/svg/insurance1.svg" alt="icon" />
-                          <span>insurance: Yes</span>
+                          <span>
+                            Available: {carDetails.available ? "Yes" : "No"}
+                          </span>
                         </li>
                         <li>
                           <img src="/svg/luggage)1.svg" alt="icon" />
-                          <span>2 luggage bag</span>
+                          <span>Location: {carDetails.location}</span>
                         </li>
                       </ul>
                     </div>
                   </div>
                   <Divider />
-                  <div className="my-3">
-                    <h3 className="font-bold text-[20px] mb-3">
-                      Delivery & Pick-up
-                    </h3>
-                    <div className="w-full border-[#A0A0A0] border-[2px] rounded flex gap-4 justify-center items-center">
-                      <div className="flex p-4 gap-4">
-                        <img src="/svg/carIcon.svg" alt="car" />
-                        <span className="text-[#A0A0A0]">pick up date</span>
-                        <Divider
-                          orientation="vertical"
-                          variant="fullWidth"
-                          flexItem
-                        />
-                        <img src="/svg/time.svg" alt="time" />
-                        <span className="text-[#A0A0A0]">Time</span>
+                  {isLoggedIn && (
+                    <>
+                      <div className="my-3">
+                        <h3 className="font-bold text-[20px] mb-3">
+                          Delivery & Pick-up
+                        </h3>
+                        <div className="w-full border-[#A0A0A0] border-[2px] rounded flex gap-4 justify-center items-center">
+                          <div className="flex p-4 gap-4 flex-1">
+                            <img src="/svg/carIcon.svg" alt="car" />
+                            <DatePicker
+                              value={pickUpDate}
+                              onChange={(newValue) => setPickUpDate(newValue)}
+                              slotProps={{
+                                textField: {
+                                  variant: "standard",
+                                  placeholder: "Pick up date",
+                                  sx: {
+                                    "& input": {
+                                      color: "#A0A0A0",
+                                      border: "none",
+                                    },
+                                    "& fieldset": { border: "none" },
+                                    "& .MuiInput-underline:before": {
+                                      borderBottom: "none",
+                                    },
+                                    "& .MuiInput-underline:after": {
+                                      borderBottom: "none",
+                                    },
+                                    "& .MuiSvgIcon-root": {
+                                      color: "#A0A0A0",
+                                    },
+                                  },
+                                },
+                              }}
+                            />
+                            <Divider
+                              orientation="vertical"
+                              variant="fullWidth"
+                              flexItem
+                            />
+                            <img src="/svg/time.svg" alt="time" />
+                            <Select
+                              value={pickUpTime}
+                              onChange={(e) => setPickUpTime(e.target.value)}
+                              variant="standard"
+                              displayEmpty
+                              sx={{
+                                color: "#A0A0A0",
+                                "&:before": { borderBottom: "none" },
+                                "&:after": { borderBottom: "none" },
+                                "& .MuiSelect-icon": {
+                                  color: "#A0A0A0",
+                                },
+                                "& .MuiSelect-select": {
+                                  minHeight: "auto !important",
+                                },
+                              }}
+                            >
+                              <MenuItem disabled value="">
+                                Time
+                              </MenuItem>
+                              {timeSlots.map((time) => (
+                                <MenuItem key={time} value={time}>
+                                  {time}
+                                </MenuItem>
+                              ))}
+                            </Select>
+                          </div>
+                          <Divider
+                            orientation="vertical"
+                            variant="fullWidth"
+                            flexItem
+                          />
+                          <div className="flex p-4 gap-4 flex-1">
+                            <img src="/svg/backCar.svg" alt="car" />
+                            <DatePicker
+                              value={dropOffDate}
+                              onChange={(newValue) => setDropOffDate(newValue)}
+                              minDate={
+                                pickUpDate ? dayjs(pickUpDate) : undefined
+                              }
+                              slotProps={{
+                                textField: {
+                                  variant: "standard",
+                                  placeholder: "Drop off date",
+                                  sx: {
+                                    "& input": {
+                                      color: "#A0A0A0",
+                                      border: "none",
+                                    },
+                                    "& fieldset": { border: "none" },
+                                    "& .MuiInput-underline:before": {
+                                      borderBottom: "none",
+                                    },
+                                    "& .MuiInput-underline:after": {
+                                      borderBottom: "none",
+                                    },
+                                    "& .MuiSvgIcon-root": {
+                                      color: "#A0A0A0",
+                                    },
+                                  },
+                                },
+                              }}
+                            />
+                            <Divider
+                              orientation="vertical"
+                              variant="fullWidth"
+                              flexItem
+                            />
+                            <img src="/svg/time.svg" alt="time" />
+                            <Select
+                              value={dropOffTime}
+                              onChange={(e) => setDropOffTime(e.target.value)}
+                              variant="standard"
+                              displayEmpty
+                              sx={{
+                                color: "#A0A0A0",
+                                "&:before": { borderBottom: "none" },
+                                "&:after": { borderBottom: "none" },
+                                "& .MuiSelect-icon": {
+                                  color: "#A0A0A0",
+                                },
+                                "& .MuiSelect-select": {
+                                  minHeight: "auto !important",
+                                },
+                              }}
+                            >
+                              <MenuItem disabled value="">
+                                Time
+                              </MenuItem>
+                              {timeSlots.map((time) => (
+                                <MenuItem key={time} value={time}>
+                                  {time}
+                                </MenuItem>
+                              ))}
+                            </Select>
+                          </div>
+                          <Button
+                            variant="contained"
+                            color="secondary"
+                            onClick={handleBooking}
+                            disabled={isSubmitting}
+                          >
+                            {isSubmitting ? "Submitting..." : "Book Now"}
+                          </Button>
+                        </div>
                       </div>
-                      <Divider
-                        orientation="vertical"
-                        variant="fullWidth"
-                        flexItem
-                      />
-                      <div className="flex p-4 gap-4">
-                        <img src="/svg/backCar.svg" alt="car" />
-                        <span className="text-[#A0A0A0]">Drop off date</span>
-                        <Divider
-                          orientation="vertical"
-                          variant="fullWidth"
-                          flexItem
-                        />
-                        <img src="/svg/time.svg" alt="time" />
-                        <span className="text-[#A0A0A0]">Time</span>
-                      </div>
-                      <Button variant="contained" color="secondary">
-                        Search
-                      </Button>
-                    </div>
-                  </div>
+                      <Divider />
+                    </>
+                  )}
                 </div>
               </div>
             </Grid>
@@ -414,67 +610,42 @@ const page = () => {
               <Card variant="outlined">
                 <div className="flex items-center justify-center gap-5 p-6">
                   <Image
-                    src="/test.jpg"
-                    alt={"Logo"}
+                    src={carDetails.companyLogo}
+                    alt={carDetails.companyName}
                     className="rounded-full border-[#928B83] border-[2px]"
                     width={110}
                     height={110}
                   />
                   <div>
-                    <h3 className="font-bold text-[22px]">Company Name</h3>
+                    <h3 className="font-bold text-[22px]">
+                      {carDetails.companyName}
+                    </h3>
                     <img
                       src="/svg/shield.svg"
-                      alt="shild"
+                      alt="shield"
                       className="inline-block"
                     />
-                    <p className="ml-1 inline-block">Verify</p>
+                    <p className="ml-1 inline-block">
+                      {carDetails.companyVerified ? "Verified" : "Not Verified"}
+                    </p>
 
                     <div className="flex items-center">
-                      <svg
-                        className="w-4 h-4 text-yellow-300 ms-1"
-                        aria-hidden="true"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="currentColor"
-                        viewBox="0 0 22 20"
-                      >
-                        <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-                      </svg>
-                      <svg
-                        className="w-4 h-4 text-yellow-300 ms-1"
-                        aria-hidden="true"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="currentColor"
-                        viewBox="0 0 22 20"
-                      >
-                        <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-                      </svg>
-                      <svg
-                        className="w-4 h-4 text-yellow-300 ms-1"
-                        aria-hidden="true"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="currentColor"
-                        viewBox="0 0 22 20"
-                      >
-                        <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-                      </svg>
-                      <svg
-                        className="w-4 h-4 text-yellow-300 ms-1"
-                        aria-hidden="true"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="currentColor"
-                        viewBox="0 0 22 20"
-                      >
-                        <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-                      </svg>
-                      <svg
-                        className="w-4 h-4 ms-1 text-gray-300"
-                        aria-hidden="true"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="currentColor"
-                        viewBox="0 0 22 20"
-                      >
-                        <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-                      </svg>
+                      {[...Array(5)].map((_, i) => (
+                        <svg
+                          key={i}
+                          className={`w-4 h-4 ${
+                            i < Math.floor(carDetails.companyRating)
+                              ? "text-yellow-300"
+                              : "text-gray-300"
+                          } ms-1`}
+                          aria-hidden="true"
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="currentColor"
+                          viewBox="0 0 22 20"
+                        >
+                          <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
+                        </svg>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -529,9 +700,24 @@ const page = () => {
                   </li>
                 </ul>
 
-                {activeTab === "daily" && <PricingTabContent />}
-                {activeTab === "weekly" && <PricingTabContent />}
-                {activeTab === "monthly" && <PricingTabContent />}
+                {activeTab === "daily" && (
+                  <PricingTabContent
+                    priceDetails={carDetails.priceDetails}
+                    type="daily"
+                  />
+                )}
+                {activeTab === "weekly" && (
+                  <PricingTabContent
+                    priceDetails={carDetails.priceDetails}
+                    type="weekly"
+                  />
+                )}
+                {activeTab === "monthly" && (
+                  <PricingTabContent
+                    priceDetails={carDetails.priceDetails}
+                    type="monthly"
+                  />
+                )}
               </Card>
               <div className="text-center w-full my-5">
                 <span>BOOK DIRECTLY FROM SUPPLIER</span>
@@ -591,7 +777,10 @@ const page = () => {
                 </Button>
               </div>
               <div className="flex justify-end mt-4">
-                <a href="/report" className="text-[#BC1508] flex gap-2 text-[14px]">
+                <a
+                  href="/report"
+                  className="text-[#BC1508] flex gap-2 text-[14px]"
+                >
                   <svg
                     className="w-6 h-6 text-[#BC1508]"
                     aria-hidden="true"
@@ -615,7 +804,7 @@ const page = () => {
             </Grid>
           </Grid>
           <div>
-            <div className="flex gap-1 items-center">
+            <div className="flex gap-1 items-center mt-4">
               <svg
                 className="w-3 h-3 text-[#b61919]"
                 aria-hidden="true"
@@ -633,22 +822,26 @@ const page = () => {
               </svg>
 
               <span className="text-[#928B83] text-[12px]">
-                1 Street 8A, Za'abeel 2, Dubai, ARE
+                {carDetails.location}
               </span>
             </div>
-            <MapContainer
-              center={defaultPosition}
-              zoom={10}
-              style={{ width: "100%", height: "220px" }}
-            >
-              <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-            </MapContainer>
+            {isClient && (
+              <GoogleMap
+                apiKey="AIzaSyDq4XgMsUz8WFY5VCbkwsJwgZ5ZbpPGnHA"
+                center={{
+                  lat: carDetails.mapLocation?.lat || 25.2048,
+                  lng: carDetails.mapLocation?.lng || 55.2708,
+                }}
+                zoom={14}
+                style={{ width: "100%", height: "220px" }}
+              />
+            )}
           </div>
           <div className="mt-24">
             <div className="flex justify-between mb-5">
               <div className="flex gap-2 items-center">
                 <span className="font-bold">Review & rating</span>
-                <span>4.5</span>
+                <span>{carDetails.rating}</span>
                 <span>
                   <svg
                     className="w-6 h-6 text-[#EAAB4E]"
@@ -671,24 +864,25 @@ const page = () => {
               </span>
             </div>
             <Grid2 container spacing={2}>
-              <ReviewItem />
-              <ReviewItem />
-              <ReviewItem />
-              <ReviewItem />
+              {carDetails.reviews.map((review) => (
+                <ReviewItem key={review.id} review={review} />
+              ))}
             </Grid2>
-            <div className="flex justify-center mt-4">
-              <Button
-                variant="contained"
-                color="primary"
-                sx={{ color: "#fff", px: 6 }}
-                onClick={handleClickOpenAdd}
-              >
-                Write Review & Rating
-              </Button>
-            </div>
+            {isLoggedIn && (
+              <div className="flex justify-center mt-4">
+                <Button
+                  variant="contained"
+                  color="primary"
+                  sx={{ color: "#fff", px: 6 }}
+                  onClick={handleClickOpenAdd}
+                >
+                  Write Review & Rating
+                </Button>
+              </div>
+            )}
           </div>
           <div>
-            <div className="flex justify-start flex-col">
+            <div className="flex justify-start flex-col mt-8">
               <h1 className="text-[20px]">Similar Car Rental Options</h1>
               <span className="text-[16px]">
                 Are you interested in a similar leasing model?
@@ -698,16 +892,13 @@ const page = () => {
               container
               rowSpacing={3}
               columnSpacing={{ xs: 2, sm: 3, md: 8 }}
+              className="mt-4"
             >
-              <Grid2 size={4}>
-                <CarCardType1 />
-              </Grid2>
-              <Grid2 size={4}>
-                <CarCardType1 />
-              </Grid2>
-              <Grid2 size={4}>
-                <CarCardType1 />
-              </Grid2>
+              {carDetails.similarCars.map((car) => (
+                <Grid2 key={car.id} size={4}>
+                  <CarCardType1 car={car} />
+                </Grid2>
+              ))}
             </Grid2>
           </div>
         </Container>
@@ -777,80 +968,57 @@ const page = () => {
           </div>
         </DialogContent>
       </BootstrapDialog>
-    </>
+    </LocalizationProvider>
   );
 };
 
-export default page;
+export default CarDetail;
 
-const ReviewItem = () => {
+interface ReviewItemProps {
+  review: {
+    id: number;
+    userId: number;
+    userName: string;
+    userImage: string;
+    rating: number;
+    comment: string;
+    date: string;
+  };
+}
+
+const ReviewItem = ({ review }: ReviewItemProps) => {
   return (
     <Grid2 size={3}>
       <div className="bg-[#F0F2F6] border border-[#A0A0A0] rounded-lg py-6 px-4">
         <div className="flex items-center gap-3 mb-3">
           <img
-            src="/Ellipse1.jpg"
-            alt="User profile"
+            src={review.userImage}
+            alt={`${review.userName} profile`}
             className="rounded-full w-[100px] h-[100px]"
           />
           <div>
-            <h4 className="text-[20px]">Michael Sheily</h4>
+            <h4 className="text-[20px]">{review.userName}</h4>
             <div className="flex items-center">
-              <svg
-                className="w-4 h-4 text-yellow-300 ms-1"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="currentColor"
-                viewBox="0 0 22 20"
-              >
-                <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-              </svg>
-              <svg
-                className="w-4 h-4 text-yellow-300 ms-1"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="currentColor"
-                viewBox="0 0 22 20"
-              >
-                <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-              </svg>
-              <svg
-                className="w-4 h-4 text-yellow-300 ms-1"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="currentColor"
-                viewBox="0 0 22 20"
-              >
-                <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-              </svg>
-              <svg
-                className="w-4 h-4 text-yellow-300 ms-1"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="currentColor"
-                viewBox="0 0 22 20"
-              >
-                <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-              </svg>
-              <svg
-                className="w-4 h-4 ms-1 text-gray-300 dark:text-gray-500"
-                aria-hidden="true"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="currentColor"
-                viewBox="0 0 22 20"
-              >
-                <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
-              </svg>
+              {[...Array(5)].map((_, i) => (
+                <svg
+                  key={i}
+                  className={`w-4 h-4 ${
+                    i < review.rating ? "text-yellow-300" : "text-gray-300"
+                  } ms-1`}
+                  aria-hidden="true"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="currentColor"
+                  viewBox="0 0 22 20"
+                >
+                  <path d="M20.924 7.625a1.523 1.523 0 0 0-1.238-1.044l-5.051-.734-2.259-4.577a1.534 1.534 0 0 0-2.752 0L7.365 5.847l-5.051.734A1.535 1.535 0 0 0 1.463 9.2l3.656 3.563-.863 5.031a1.532 1.532 0 0 0 2.226 1.616L11 17.033l4.518 2.375a1.534 1.534 0 0 0 2.226-1.617l-.863-5.03L20.537 9.2a1.523 1.523 0 0 0 .387-1.575Z" />
+                </svg>
+              ))}
             </div>
           </div>
         </div>
-        <p>
-          Lorem ipsum dolor sit amet ich koy consectetur. Scelerisque urna velai
-          sit dolor fringilla volutpat lectusian amet. Integer sed pretium odiom
-          a lectus at malesuada sed eget
-        </p>
+        <p>{review.comment}</p>
         <div className="text-right mt-5">
-          <span className="text-[#A0A0A0]">02 Jan 2024</span>
+          <span className="text-[#A0A0A0]">{review.date}</span>
         </div>
       </div>
     </Grid2>

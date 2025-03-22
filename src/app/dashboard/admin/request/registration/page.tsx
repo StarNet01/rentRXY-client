@@ -117,15 +117,15 @@ const page = () => {
   const [ShowDetail, setShowDetail] = useState(null);
   const [isBroker, setisBroker] = useState(false);
 
-  // const {
-  //   data: mockRegistrationRequests,
-  //   mutate,
-  //   isLoading,
-  // } = useSWR(
-  //   `request/registration/${isBroker ? "broker" : "company"}`,
-  //   (url: any) => HttpClient.getInstance().fetcher(url)
-  // );
-  // if (isLoading) return <div>Loading...</div>;
+  const {
+    data: mockRegistrationRequests,
+    mutate,
+    isLoading,
+  } = useSWR(
+    `request/registration/${isBroker ? "broker" : "company"}`,
+    (url: any) => HttpClient.getInstance().fetcher(url)
+  );
+  if (isLoading) return <div>Loading...</div>;
   //TODO for dev
 
   const closeDetail = () => {

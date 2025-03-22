@@ -14,13 +14,11 @@ const InputVerificationCode = ({
   const [values, setValues] = useState(new Array(length).fill(''))
   const codeInputsRef = useRef(new Array(length))
 
-  // init and focus first
   useEffect(() => {
     clearInputsVal()
     codeInputsRef.current[0].focus()
   }, [])
 
-  // handle pasting
   useEffect(() => {
     const codeInput = codeInputsRef.current[0] as HTMLInputElement
     if (!codeInput) return
@@ -28,7 +26,6 @@ const InputVerificationCode = ({
     return () => codeInput.removeEventListener('paste', onPaste)
   }, [])
 
-  // handle complete
   useEffect(() => {
     const stringValue = values.join('')
     if (stringValue.length === length) return onCompleted(stringValue)

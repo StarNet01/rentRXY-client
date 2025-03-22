@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# پروژه فرانت‌اند اجاره خودرو
 
-## Getting Started
+این پروژه یک سیستم وب‌سایت اجاره خودرو است که با فریم‌ورک Next.js و Material UI پیاده‌سازی شده است.
 
-First, run the development server:
+## ویژگی‌های اصلی
+
+- صفحه اصلی با فیلتر جستجو براساس تاریخ و زمان
+- صفحه نمایش خودروها با قابلیت فیلترینگ
+- سیستم URLParams برای حفظ وضعیت فیلترها
+- ساپورت از ماک دیتا برای توسعه بدون وابستگی به بک‌اند
+- طراحی واکنش‌گرا (Responsive)
+
+## ساختار پروژه
+
+```
+src/
+├── app/                    # مسیرهای اصلی برنامه (routing)
+│   ├── cars/               # صفحه نمایش خودروها با فیلترینگ
+│   │   ├── detail/         # صفحه جزئیات خودرو
+│   │   └── page.tsx        # صفحه اصلی خودروها
+│   └── page.tsx            # صفحه اصلی وب‌سایت
+├── modules/                # ماژول‌های برنامه
+│   ├── landing/            # کامپوننت‌های صفحه اصلی
+│   │   ├── components/     # کامپوننت‌های مشترک صفحه اصلی
+│   │   ├── layouts/        # لایه‌های مشترک مانند هدر و فوتر
+│   │   └── pages/          # صفحات مربوط به بخش عمومی
+│   └── share/              # کامپوننت‌ها و سرویس‌های مشترک
+│       ├── hooks/          # هوک‌های مورد استفاده در برنامه
+│       └── services/       # سرویس‌های ارتباط با API
+```
+
+## ساختار API
+
+API های زیر برای ارتباط با بک‌اند پیش‌بینی شده‌اند:
+
+### دریافت لیست خودروها با فیلتر
+
+**Endpoint:** `GET /cars`
+
+**پارامترهای موجود:**
+
+- `pickUpDate`: تاریخ تحویل خودرو (YYYY-MM-DD)
+- `dropOffDate`: تاریخ برگشت خودرو (YYYY-MM-DD)
+- `pickUpTime`: زمان تحویل خودرو (HH:MM)
+- `dropOffTime`: زمان برگشت خودرو (HH:MM)
+- `location`: موقعیت جغرافیایی
+- `vehicleType`: نوع خودرو
+- `color`: رنگ خودرو
+- `passengers`: حداقل تعداد سرنشین
+- `transmission`: نوع گیربکس
+- `minPrice`: حداقل قیمت
+- `maxPrice`: حداکثر قیمت
+- `page`: شماره صفحه (پیش‌فرض: 1)
+- `limit`: تعداد آیتم در هر صفحه (پیش‌فرض: 10)
+
+### دریافت جزئیات یک خودرو
+
+**Endpoint:** `GET /cars/:id`
+
+## نحوه اجرا
+
+1. ابتدا وابستگی‌ها را نصب کنید:
+
+```bash
+npm install
+```
+
+2. سپس برنامه را اجرا کنید:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+3. برنامه در آدرس `http://localhost:3000` قابل دسترس خواهد بود.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## نکات توسعه
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- برای ایجاد بک‌اند، API را مطابق مستندات بالا پیاده‌سازی کنید.
+- تا زمانی که API اصلی پیاده‌سازی نشده است، از متد `getMockCars` در سرویس `carsService` استفاده شده است.
+- برای تغییر بین داده‌های واقعی و تستی، کافی است فراخوانی `carsService.getMockCars` را به `carsService.getCars` تغییر دهید.
 
-## Learn More
+## تکنولوژی‌های استفاده شده
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js
+- React
+- TypeScript
+- Material UI
+- TailwindCSS
+- dayjs
+- Leaflet (برای نقشه)

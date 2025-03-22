@@ -19,8 +19,8 @@ const Home = () => {
   const [dropOffDate, setDropOffDate] = useState(null);
   const [pickUpTime, setPickUpTime] = useState("");
   const [dropOffTime, setDropOffTime] = useState("");
+  const router = useRouter();
 
-  // Generate time slots from 00:00 to 23:30 with 30-minute intervals
   const timeSlots = Array.from({ length: 48 }, (_, i) => {
     const hour = Math.floor(i / 2)
       .toString()
@@ -30,14 +30,29 @@ const Home = () => {
   });
 
   const handleSearch = () => {
-    const searchData = {
-      pickUpDate: pickUpDate ? dayjs(pickUpDate).format("YYYY-MM-DD") : null,
-      dropOffDate: dropOffDate ? dayjs(dropOffDate).format("YYYY-MM-DD") : null,
-      pickUpTime,
-      dropOffTime,
-    };
-    console.log("Search Data:", searchData);
-    // Here you can send the data to the server
+    const searchParams = new URLSearchParams();
+
+    if (pickUpDate) {
+      searchParams.append("pickUpDate", dayjs(pickUpDate).format("YYYY-MM-DD"));
+    }
+
+    if (dropOffDate) {
+      searchParams.append(
+        "dropOffDate",
+        dayjs(dropOffDate).format("YYYY-MM-DD")
+      );
+    }
+
+    if (pickUpTime) {
+      searchParams.append("pickUpTime", pickUpTime);
+    }
+
+    if (dropOffTime) {
+      searchParams.append("dropOffTime", dropOffTime);
+    }
+
+    const queryString = searchParams.toString();
+    router.push(`/cars${queryString ? `?${queryString}` : ""}`);
   };
 
   return (
@@ -65,7 +80,6 @@ const Home = () => {
                           borderBottom: "none",
                         },
                         "& .MuiInput-underline:after": { borderBottom: "none" },
-                        // Add these styles for the calendar icon
                         "& .MuiSvgIcon-root": {
                           color: "#A0A0A0",
                         },
@@ -84,7 +98,7 @@ const Home = () => {
                     color: "#A0A0A0",
                     "&:before": { borderBottom: "none" },
                     "&:after": { borderBottom: "none" },
-                    // Add these styles for the select icon
+
                     "& .MuiSelect-icon": {
                       color: "#A0A0A0",
                     },
@@ -109,6 +123,7 @@ const Home = () => {
                 <DatePicker
                   value={dropOffDate}
                   onChange={(newValue: any) => setDropOffDate(newValue)}
+                  minDate={pickUpDate ? dayjs(pickUpDate) : undefined}
                   slotProps={{
                     textField: {
                       variant: "standard",
@@ -123,7 +138,6 @@ const Home = () => {
                           borderBottom: "none",
                         },
                         "& .MuiInput-underline:after": { borderBottom: "none" },
-                        // Add these styles for the calendar icon
                         "& .MuiSvgIcon-root": {
                           color: "#A0A0A0",
                         },
@@ -142,7 +156,6 @@ const Home = () => {
                     color: "#A0A0A0",
                     "&:before": { borderBottom: "none" },
                     "&:after": { borderBottom: "none" },
-                    // Add these styles for the select icon
                     "& .MuiSelect-icon": {
                       color: "#A0A0A0",
                     },
@@ -237,33 +250,41 @@ const Home = () => {
 
 export default Home;
 
-export const CarCardType1 = () => {
+export const CarCardType1 = ({ car }: { car?: any }) => {
   const router = useRouter();
   return (
     <>
       <div
         className="bg-[#ECF2F3] border border-[#A0A0A0] rounded-xl cursor-pointer"
         onClick={() => {
-          router.push("cars/detail");
+          router.push(`cars/detail?id=${car?.id || 1}`);
         }}
       >
-        <img src="/car/test32.jpg" alt="car img" className="w-full" />
+        <img
+          src={car?.images?.[0] || "/car/test32.jpg"}
+          alt="car img"
+          className="w-full"
+        />
         <div className="py-4 px-5">
-          <span>Mercedes-Benz G63 AMG </span>
-          <span>2022</span>
+          <span>{car?.name || "Mercedes-Benz G63 AMG"} </span>
+          <span>{car?.year || 2022}</span>
           <Typography variant="caption" component="h6" mb={2} color="gray">
-            1 Street 8A, Za'abeel 2, Dubai, ARE
+            {car?.location || "1 Street 8A, Za'abeel 2, Dubai, ARE"}
           </Typography>
           <Divider />
           <div className="flex gap-1 items-center py-3">
             <Typography variant="subtitle1">Price: </Typography>
             <Typography variant="subtitle2">AED</Typography>
-            <Typography variant="subtitle2">36.000</Typography>
+            <Typography variant="subtitle2">
+              {car?.pricePerDay * 25 || 36000}
+            </Typography>
             <Typography variant="caption" color="gray">
               /mo
             </Typography>
             <Typography variant="subtitle2">AED</Typography>
-            <Typography variant="subtitle2">10.800</Typography>
+            <Typography variant="subtitle2">
+              {car?.pricePerDay * 6 || 10800}
+            </Typography>
             <Typography variant="caption" color="gray">
               /wk
             </Typography>

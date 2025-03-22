@@ -29,14 +29,14 @@ const RegisterBrokerStep2 = () => {
     register,
     handleSubmit,
     setValue,
-    trigger, // Add this
+    trigger, 
     formState: { errors, isValid },
   } = useForm({
     mode: "all",
     reValidateMode: "onChange",
     resolver: yupResolver(form2Schema),
     defaultValues: {
-      logo: formData.logo || "", // Set initial value from formData
+      logo: formData.logo || "",
       refrenceCompany: [],
     },
   });
@@ -58,19 +58,16 @@ const RegisterBrokerStep2 = () => {
     return Array.from(uniqueCompanies.values());
   }, [companiesList]);
 
-  // Handle image upload completion
   const handleImageUploadComplete = (imageId: string) => {
     if (imageId) {
       setValue("logo", imageId, { shouldValidate: true });
     }
   };
 
-  // Handle image delete
   const handleImageDelete = () => {
     setValue("logo", "");
   };
 
-  // Handle reference company changes
   const handleReferenceChange = (index: number, newCompany: any) => {
     const newReferences = [...references];
     newReferences[index] = {
@@ -85,31 +82,25 @@ const RegisterBrokerStep2 = () => {
     );
   };
 
-  // Add new reference
   const handleAddReference = () => {
     setReferences([...references, { name: "", id: "" }]);
   };
 
-  // Remove reference
   const handleRemoveReference = (index: number) => {
     const newReferences = references.filter((_, i) => i !== index);
     setReferences(newReferences);
     setValue("refrenceCompany", newReferences, { shouldValidate: true });
   };
 
-  // Load saved data when returning to this step
   useEffect(() => {
     if (formData.logo) {
       setValue("logo", formData.logo);
     }
     if (formData.refrenceCompany?.length > 0) {
-      // Make sure the data is in the correct format
       const formattedReferences = formData.refrenceCompany.map((ref: any) => {
-        // If ref is already in the correct format, return it as is
         if (typeof ref === "object" && "name" in ref && "id" in ref) {
           return ref;
         }
-        // If ref is a string, convert it to the required format
         return { name: ref, id: "" };
       });
 
@@ -117,7 +108,6 @@ const RegisterBrokerStep2 = () => {
       setValue("refrenceCompany", formattedReferences);
     }
 
-    // Trigger validation after setting values
     trigger();
   }, [formData, setValue, trigger]);
 
@@ -134,7 +124,6 @@ const RegisterBrokerStep2 = () => {
     <form onSubmit={handleSubmit(onSubmit)}>
       <h1 className="text-black text-3xl font-bold">Broker</h1>
 
-      {/* Logo Upload Section */}
       <div className="mt-3">
         <h2 className="font-bold">Upload Photo</h2>
         <h3 className="text-gray-500">
@@ -150,8 +139,6 @@ const RegisterBrokerStep2 = () => {
           onDelete={handleImageDelete}
         />
       </div>
-
-      {/* References Section */}
       <div className="mt-3">
         <h2 className="font-bold">References</h2>
         <h3 className="text-gray-500">
@@ -201,8 +188,6 @@ const RegisterBrokerStep2 = () => {
           <Add fontSize="inherit" />
         </IconButton>
       </div>
-
-      {/* Navigation Buttons */}
       <div className="w-full flex justify-end gap-4 mt-5">
         <Button
           type="button"

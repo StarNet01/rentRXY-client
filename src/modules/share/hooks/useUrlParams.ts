@@ -13,7 +13,7 @@ const useUrlParams = () => {
   const searchParams = useSearchParams();
 
   /**
-   * تنظیم یک پارامتر URL
+   * Set a single URL parameter
    */
   const setUrlParam = useCallback(
     (key: string, value: string | null, options: SetUrlParamOptions = {}) => {
@@ -37,7 +37,7 @@ const useUrlParams = () => {
   );
 
   /**
-   * تنظیم چندین پارامتر URL به صورت همزمان
+   * Set multiple URL parameters at once
    */
   const setUrlParams = useCallback(
     (
@@ -66,7 +66,7 @@ const useUrlParams = () => {
   );
 
   /**
-   * دریافت یک پارامتر URL
+   * Get a single URL parameter
    */
   const getUrlParam = useCallback(
     (key: string) => {
@@ -76,7 +76,7 @@ const useUrlParams = () => {
   );
 
   /**
-   * دریافت همه پارامترهای URL به صورت آبجکت
+   * Get all URL parameters as an object
    */
   const getAllUrlParams = useCallback(() => {
     const params: Record<string, string> = {};
@@ -87,7 +87,7 @@ const useUrlParams = () => {
   }, [searchParams]);
 
   /**
-   * حذف یک پارامتر URL
+   * Remove a single URL parameter
    */
   const removeUrlParam = useCallback(
     (key: string, options: SetUrlParamOptions = {}) => {
@@ -106,7 +106,7 @@ const useUrlParams = () => {
   );
 
   /**
-   * حذف همه پارامترهای URL
+   * Clear all URL parameters
    */
   const clearUrlParams = useCallback(
     (options: SetUrlParamOptions = {}) => {

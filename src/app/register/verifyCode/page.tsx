@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import Button from "@mui/material/Button";
 import HttpClient from "@/modules/share/services/httpClient/HttpClient";
 
-const resendCodeMinutesInSeconds = 3; // 2 minutes in seconds
+const resendCodeMinutesInSeconds = 3;
 
 export default function VerifyCode() {
   const { formData, backStep, step2Level } = useBrokerRegisterFormStore();

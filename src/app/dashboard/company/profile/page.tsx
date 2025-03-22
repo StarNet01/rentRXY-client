@@ -32,30 +32,25 @@ const page = () => {
     HttpClient.getInstance().fetcher(url)
   );
 
-  // First update the handleImageChange function:
   const handleImageChange = async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = event.target.files?.[0];
     if (file) {
       try {
-        // Create FormData and append file
         const formData = new FormData();
         formData.append("file", file);
 
-        // Upload file to get attachment ID
         const response = (await HttpClient.getInstance().post(
           "/attachments",
           formData
         )) as any;
 
         if (response.data?.uuid	) {
-          // Update company profile with new logo ID
           await HttpClient.getInstance().put(`/companies`, {
             company_logo_id: response.data.uuid	,
           });
 
-          // Show preview
           const reader = new FileReader();
           reader.onloadend = () => {
             setImage(reader.result);
@@ -68,7 +63,6 @@ const page = () => {
     }
   };
 
-  // Load company logo
   useEffect(() => {
     if (ProfileData?.company_logo_id) {
       HttpClient.getInstance()
@@ -86,7 +80,6 @@ const page = () => {
     }
   }, [ProfileData?.company_logo_id]);
 
-  // Load license photo
   useEffect(() => {
     if (ProfileData?.trade_license_photo_id) {
       HttpClient.getInstance()
@@ -187,8 +180,7 @@ const page = () => {
             onCancel={() => setOnEdit(false)}
             onSubmit={(data) => {
               setOnEdit(false);
-              // Optionally refetch profile data
-              // mutate(`companies/${1}`);
+              mutate(`companies/${1}`);
             }}
           />
         ) : (
@@ -206,7 +198,6 @@ const page = () => {
                   </IconButton>
                 </div>
                 <p className="text-[#151413]">
-                  {/* Add description field when available */}
                 </p>
               </div>
               <div className="bg-[#F0F2F6] py-5 px-10 rounded-lg">

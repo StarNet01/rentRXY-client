@@ -29,10 +29,8 @@ const page = () => {
   return (
     <>
       {step === 5 ? (
-        <></>
+         <Step5 />
       ) : (
-        // <Step5 />
-        // <></>
         <>
           <div className="flex">
             <RegisterStepSidebar

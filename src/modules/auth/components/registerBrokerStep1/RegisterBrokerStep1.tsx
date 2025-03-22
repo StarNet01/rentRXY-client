@@ -89,7 +89,6 @@ const RegisterBrokerStep1 = () => {
   };
 
   useEffect(() => {
-    // Set form values from store data
     for (const key in formData) {
       setValue(
         key as keyof IBrokerRegisterForm as any,
@@ -97,7 +96,6 @@ const RegisterBrokerStep1 = () => {
         { shouldValidate: true }
       );
 
-      // Set idType from formData
       if (formData.emiratesID) {
         setIdType("emirates");
       } else if (formData.passport) {

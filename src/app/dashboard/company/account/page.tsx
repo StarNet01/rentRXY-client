@@ -170,14 +170,13 @@ const page = () => {
         phoneNumber: user.phoneNumber,
         fullName: user.fullName,
         role_id: user.role_id,
-        password: "", // We don't show the password
+        password: "", 
       });
     }
   };
 
   const onSubmit = (data: AccountFormData) => {
     if (selectedUser) {
-      // Update existing user
       HttpClient.getInstance()
         .put(`users/${selectedUser}`, data)
         .then(() => {
@@ -192,7 +191,6 @@ const page = () => {
           toast.error("Failed to update account");
         });
     } else {
-      // Create new user
       HttpClient.getInstance()
         .post("users", data)
         .then((response: any) => {
@@ -214,7 +212,6 @@ const page = () => {
     }
   };
 
-  // Add the handleDeleteRole function
   const handleDeleteRole = () => {
     if (!selectedRoleToDelete) {
       toast.error("Please select a role to delete");
@@ -227,7 +224,7 @@ const page = () => {
         toast.success("Role deleted successfully");
         setSelectedRoleToDelete("");
         handleCloseDelete();
-        // rolesMutate(); // TODO for dev
+        rolesMutate(); // TODO for dev
       })
       .catch(() => {
         toast.error("Failed to delete role");
@@ -253,7 +250,7 @@ const page = () => {
         setRoleToRename("");
         setNewRoleName("");
         handleCloseUpdate();
-        // rolesMutate(); // TODO for dev
+         rolesMutate(); // TODO for dev
       })
       .catch(() => {
         toast.error("Failed to rename role");
@@ -284,7 +281,7 @@ const page = () => {
         setNewRoleName("");
         setCopyFromRole("");
         handleCloseAdd();
-        // rolesMutate(); //TODO for dev
+         rolesMutate(); //TODO for dev
       })
       .catch(() => {
         toast.error("Failed to create role");
@@ -377,7 +374,7 @@ const page = () => {
         permission: selectedPermissions,
       })
       .then(() => {
-        //   CategoryPermissionMutate() // TODO for dev
+       CategoryPermissionMutate() // TODO for dev
         toast.success("updated successfully");
       })
       .catch(() => {
@@ -388,32 +385,32 @@ const page = () => {
     console.log("Selected Permissions:", selectedPermissions);
   };
 
-  // const {
-  //   data: roles,
-  //   mutate: rolesMutate,
-  //   isLoading: isLoadingRoles,
-  // } = useSWR(
-  //   `getRoles`,
-  //   (url) => HttpClient.getInstance().fetcher(url) // TODO for dev
-  // );
+  const {
+    data: roles,
+    mutate: rolesMutate,
+    isLoading: isLoadingRoles,
+  } = useSWR(
+    `getRoles`,
+    (url) => HttpClient.getInstance().fetcher(url) // TODO for dev
+  );
 
-  // const {
-  //   data: CategoryPermission,
-  //   mutate: CategoryPermissionMutate,
-  //   isLoading: isLoadingCategoryPermission,
-  // } = useSWR(
-  //   `getCategoryPermission/${selectedRole}`,
-  //   (url) => HttpClient.getInstance().fetcher(url) // TODO for dev
-  // );
+  const {
+    data: CategoryPermission,
+    mutate: CategoryPermissionMutate,
+    isLoading: isLoadingCategoryPermission,
+  } = useSWR(
+    `getCategoryPermission/${selectedRole}`,
+    (url) => HttpClient.getInstance().fetcher(url) // TODO for dev
+  );
 
-  // const {
-  //   data: users,
-  //   mutate: usersMutate,
-  //   isLoading: isLoadingusers,
-  // } = useSWR(
-  //   `users`,
-  //   (url) => HttpClient.getInstance().fetcher(url) // TODO for dev
-  // );
+  const {
+    data: users,
+    mutate: usersMutate,
+    isLoading: isLoadingusers,
+  } = useSWR(
+    `users`,
+    (url) => HttpClient.getInstance().fetcher(url) // TODO for dev
+  );
 
   return (
     <div>

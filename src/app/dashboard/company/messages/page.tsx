@@ -105,25 +105,25 @@ const page = () => {
     setMessageCategory(category);
   };
 
-  // const {
-  //   data: chatList,
-  //   mutate: chatListMutate,
-  //   isLoading,
-  // } = useSWR(
-  //   `chatList/${messageCategory}`,
-  //   (url: string) => HttpClient.getInstance().fetcher(url) // TODO for dev
-  // );
+  const {
+    data: chatList,
+    mutate: chatListMutate,
+    isLoading,
+  } = useSWR(
+    `chatList/${messageCategory}`,
+    (url: string) => HttpClient.getInstance().fetcher(url) // TODO for dev
+  );
 
-  // const {
-  //   data: messageList,
-  //   mutate: messageListMutate,
-  //   isLoading: isLoadingMessage,
-  // } = useSWR(
-  //   `getChatMessage/${selectedChat}`,
-  //   (url) => HttpClient.getInstance().fetcher(url) // TODO for dev
-  // );
+  const {
+    data: messageList,
+    mutate: messageListMutate,
+    isLoading: isLoadingMessage,
+  } = useSWR(
+    `getChatMessage/${selectedChat}`,
+    (url) => HttpClient.getInstance().fetcher(url) // TODO for dev
+  );
 
-  //if (isLoading) return <></>; // TODO for dev
+  if (isLoading) return <></>; // TODO for dev
 
   const handleChange = (
     event: React.MouseEvent<HTMLElement>,
@@ -151,7 +151,7 @@ const page = () => {
           },
         })
         .then(() => {
-          // messageListMutate(); //TODO for dev
+           messageListMutate(); //TODO for dev
           toast.success("Image sent successfully");
         })
         .catch(() => {
@@ -165,7 +165,7 @@ const page = () => {
       HttpClient.getInstance()
         .post(`sendMessage/${selectedChat}`, { message })
         .then(() => {
-          //    messageListMutate(); //TODO for dev
+             messageListMutate(); //TODO for dev
         })
         .catch(() => {
           toast.error("cant send message");
@@ -179,7 +179,7 @@ const page = () => {
     HttpClient.getInstance()
       .delete(`chat/${selectedChat}`)
       .then(() => {
-        //   chatListMutate() //TODO for dev
+         chatListMutate() //TODO for dev
         toast.success("Chat deleted successfully");
       })
       .catch(() => {
@@ -190,7 +190,7 @@ const page = () => {
     HttpClient.getInstance()
       .post(`chat/favorite/${selectedChat}`)
       .then(() => {
-        //    chatListMutate()//TODO for dev
+           chatListMutate()//TODO for dev
         toast.success("added");
       })
       .catch(() => {
@@ -201,7 +201,7 @@ const page = () => {
     HttpClient.getInstance()
       .post(`chat/pin/${selectedChat}`)
       .then(() => {
-        //  chatListMutate() //TODO for dev
+       chatListMutate() //TODO for dev
         toast.success("Chat pin successfully");
       })
       .catch(() => {

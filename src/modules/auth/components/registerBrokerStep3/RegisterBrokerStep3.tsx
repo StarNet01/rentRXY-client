@@ -35,7 +35,6 @@ const RegisterBrokerStep3 = () => {
     mode: "all",
   });
 
-  // Load logo preview
   useEffect(() => {
     if (formData.logo) {
       HttpClient.getInstance()

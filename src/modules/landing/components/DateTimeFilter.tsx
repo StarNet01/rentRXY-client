@@ -20,7 +20,6 @@ interface DateTimeFilterProps {
 const DateTimeFilter = ({ onSearch, className = "" }: DateTimeFilterProps) => {
   const { getUrlParam, setUrlParams } = useUrlParams();
 
-  // مقادیر پیش‌فرض را از URL بگیر
   const initialPickUpDate = getUrlParam("pickUpDate")
     ? dayjs(getUrlParam("pickUpDate"))
     : null;
@@ -35,7 +34,6 @@ const DateTimeFilter = ({ onSearch, className = "" }: DateTimeFilterProps) => {
   const [pickUpTime, setPickUpTime] = useState<string>(initialPickUpTime);
   const [dropOffTime, setDropOffTime] = useState<string>(initialDropOffTime);
 
-  // تولید بازه‌های زمانی از 00:00 تا 23:30 با گام‌های 30 دقیقه‌ای
   const timeSlots = Array.from({ length: 48 }, (_, i) => {
     const hour = Math.floor(i / 2)
       .toString()
@@ -44,7 +42,6 @@ const DateTimeFilter = ({ onSearch, className = "" }: DateTimeFilterProps) => {
     return `${hour}:${minute}`;
   });
 
-  // جستجو بر اساس فیلترها
   const handleSearch = () => {
     const filters = {
       pickUpDate: pickUpDate ? dayjs(pickUpDate).format("YYYY-MM-DD") : null,
@@ -53,7 +50,6 @@ const DateTimeFilter = ({ onSearch, className = "" }: DateTimeFilterProps) => {
       dropOffTime,
     };
 
-    // اضافه کردن پارامترها به URL
     setUrlParams({
       pickUpDate: filters.pickUpDate,
       dropOffDate: filters.dropOffDate,
@@ -61,13 +57,11 @@ const DateTimeFilter = ({ onSearch, className = "" }: DateTimeFilterProps) => {
       dropOffTime: dropOffTime || null,
     });
 
-    // اگر onSearch تعریف شده باشد، آن را فراخوانی کن
     if (onSearch) {
       onSearch(filters);
     }
   };
 
-  // اگر پیکاپ دیت ست شد و دراپ دیت کمتر از پیکاپ بود، دراپ دیت را ریست کن
   useEffect(() => {
     if (
       pickUpDate &&
@@ -91,7 +85,7 @@ const DateTimeFilter = ({ onSearch, className = "" }: DateTimeFilterProps) => {
             slotProps={{
               textField: {
                 variant: "standard",
-                placeholder: "تاریخ تحویل",
+                placeholder: "Pick up date",
                 sx: {
                   "& input": {
                     color: "#A0A0A0",
@@ -129,7 +123,7 @@ const DateTimeFilter = ({ onSearch, className = "" }: DateTimeFilterProps) => {
             }}
           >
             <MenuItem disabled value="">
-              زمان
+              Time
             </MenuItem>
             {timeSlots.map((time) => (
               <MenuItem key={time} value={time}>
@@ -148,7 +142,7 @@ const DateTimeFilter = ({ onSearch, className = "" }: DateTimeFilterProps) => {
             slotProps={{
               textField: {
                 variant: "standard",
-                placeholder: "تاریخ بازگشت",
+                placeholder: "Drop off date",
                 sx: {
                   "& input": {
                     color: "#A0A0A0",
@@ -186,7 +180,7 @@ const DateTimeFilter = ({ onSearch, className = "" }: DateTimeFilterProps) => {
             }}
           >
             <MenuItem disabled value="">
-              زمان
+              Time
             </MenuItem>
             {timeSlots.map((time) => (
               <MenuItem key={time} value={time}>
@@ -196,7 +190,7 @@ const DateTimeFilter = ({ onSearch, className = "" }: DateTimeFilterProps) => {
           </Select>
         </div>
         <Button variant="contained" color="secondary" onClick={handleSearch}>
-          جستجو
+          Search
         </Button>
       </div>
     </LocalizationProvider>

@@ -58,11 +58,11 @@ const requests = [
 const page = () => {
   const [filter, setFilter] = useState("All");
 
-  // const { data: requests, mutate } = useSWR("broker/requests", (url) =>
-  //   HttpClient.getInstance().fetcher(url)
-  // );
-  // TODO for dev
-  // if (!requests) return <div>Loading...</div>;
+  const { data: requests, mutate } = useSWR("broker/requests", (url) =>
+    HttpClient.getInstance().fetcher(url)
+  );
+  
+  if (!requests) return <div>Loading...</div>;
 
   const filteredRequests = requests?.filter((request: any) => {
     switch (filter) {

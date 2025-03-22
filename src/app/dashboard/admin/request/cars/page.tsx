@@ -35,12 +35,12 @@ const mockData = [
 ];
 
 const page = () => {
-  // const { data: ADSLIst, isLoading: isLoading } = useSWR(
-  //   "companies/1",
-  //   (url: string) => HttpClient.getInstance().fetcher(url)
-  // );
+  const { data: ADSLIst, isLoading: isLoading } = useSWR(
+    "companies/1",
+    (url: string) => HttpClient.getInstance().fetcher(url)
+  );
 
-  const ADSLIst = mockData; // TODO for dev
+//  const ADSLIst = mockData; // TODO for dev
 
   return (
     <>

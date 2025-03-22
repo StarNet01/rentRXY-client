@@ -99,7 +99,7 @@ const Header = () => {
         if (user?.role === "company") router.push("/dashboard/company/profile");
         break;
       case "Logout":
-        handleLogout(); // Use existing logout handler
+        handleLogout(); 
         break;
       default:
         break;

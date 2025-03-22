@@ -36,7 +36,6 @@ const Step2 = () => {
   const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
 
   useEffect(() => {
-    // Set form values from store data
     for (const key in formData) {
       setValue(key, formData[key], { shouldValidate: true });
     }

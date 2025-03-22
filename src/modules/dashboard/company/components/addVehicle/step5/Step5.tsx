@@ -12,7 +12,6 @@ import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 
-// Dynamic import for LightGallery and Leaflet components (client-side only)
 const LightGallery = dynamic(() => import("lightgallery/react"), {
   ssr: false,
 });
@@ -38,17 +37,14 @@ import "leaflet/dist/leaflet.css";
 const Step5 = () => {
   const defaultPosition: LatLngTuple = [23.4241, 53.8478];
 
-  // Adding state to prevent issues on the server side
   const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    // Ensuring that code runs only in client-side
     setIsClient(true);
   }, []);
 
   useEffect(() => {
     if (isClient) {
-      // Ensure that the gallery plugin runs only on the client-side
       const galleryElements = document.querySelectorAll(".gallery");
       if (galleryElements.length > 0) {
         fjGallery(galleryElements, {
@@ -65,7 +61,7 @@ const Step5 = () => {
   }, [isClient]);
 
   if (!isClient) {
-    return null; // Do not render anything on the server-side
+    return null;
   }
 
   return (

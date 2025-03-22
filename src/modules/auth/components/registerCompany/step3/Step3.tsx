@@ -60,13 +60,13 @@ const Step3 = () => {
 
     if (formData.workingHours) {
       setWorkingHours(formData.workingHours);
-      setValue("workingHours", formData.workingHours, { shouldValidate: true }); // مقداردهی صحیح
+      setValue("workingHours", formData.workingHours, { shouldValidate: true }); 
     }
     if (formData.geographicalCoverage) {
       setSelectedGeographicalCoverage(formData.geographicalCoverage);
       setValue("geographicalCoverage", formData.geographicalCoverage, {
         shouldValidate: true,
-      }); // مقداردهی صحیح
+      }); 
     }
   }, [formData, setValue]);
 

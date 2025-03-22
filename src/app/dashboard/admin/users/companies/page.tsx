@@ -26,7 +26,6 @@ ChartJS.register(
   BarElement
 );
 
-// Update IUserAd interface
 interface IUserAd {
   id: string;
   car_title: string;
@@ -41,7 +40,6 @@ interface IUserAd {
   publishDate: string;
 }
 
-// Add mock data for ads
 const mockAds: IUserAd[] = [
   {
     id: "1",
@@ -113,7 +111,6 @@ interface ITimeFilter {
   label: string;
 }
 
-// Add mock data
 const mockRevenueStats: IRevenueStats[] = [
   {
     id: "1",
@@ -198,7 +195,6 @@ const mockUsersList: IUserListItem[] = [
     status: "active",
     avatarUrl: "/avatars/1.jpg",
   },
-  // ...more users
 ];
 
 interface IUserPersonalInfo {
@@ -283,30 +279,26 @@ export const mockPersonalInfo: IUserPersonalInfo = {
 };
 
 const fetchUserAds = async (userId: string, page: number = 1) => {
-  // When API is ready:
-  // const response = await fetch(`/api/admin/users/${userId}/ads?page=${page}`);
-  // return response.json();
+  const response = await fetch(`/api/admin/users/${userId}/ads?page=${page}`);
+  return response.json();
   return mockAds;
 };
 
 const fetchUserPersonalInfo = async (userId: string) => {
-  // When API is ready:
-  // const response = await fetch(`/api/admin/users/${userId}/personal-info`);
-  // return response.json();
+  const response = await fetch(`/api/admin/users/${userId}/personal-info`);
+  return response.json();
   return mockPersonalInfo;
 };
 
 const fetchUserOverview = async (userId: string) => {
-  // When API is ready:
-  // const response = await fetch(`/api/admin/users/${userId}/overview`);
-  // return response.json();
+  const response = await fetch(`/api/admin/users/${userId}/overview`);
+  return response.json();
   return mockUserOverview;
 };
 
 const fetchUsers = async () => {
-  // When API is ready, replace with:
-  // const response = await fetch('/api/admin/users');
-  // return response.json();
+  const response = await fetch('/api/admin/users');
+  return response.json();
   return mockUsersList;
 };
 
@@ -416,7 +408,6 @@ const page = () => {
 
 export default page;
 
-// Update the UserItem component
 const UserItem = ({
   user,
   isSelected,
@@ -548,7 +539,6 @@ const LineChart = ({
   );
 };
 
-// Add PersonalInfoTab component
 const PersonalInfoTab = ({
   personalInfo,
 }: {
@@ -601,7 +591,6 @@ const PersonalInfoTab = ({
   );
 };
 
-// Add InfoField component
 const InfoField = ({ label, value }: { label: string; value: string }) => (
   <div>
     <h4 className="text-[#a0a0a0]">{label}</h4>
@@ -609,7 +598,6 @@ const InfoField = ({ label, value }: { label: string; value: string }) => (
   </div>
 );
 
-// Add WorkingHoursSection component
 const WorkingHoursSection = ({
   hours,
 }: {
@@ -637,7 +625,6 @@ const WorkingHoursSection = ({
   </div>
 );
 
-// Add CoverageSection component
 const CoverageSection = ({ areas }: { areas: string[] }) => (
   <div className="flex flex-col gap-3">
     <h4 className="text-[#a0a0a0] mb-5">Coverage</h4>
@@ -651,7 +638,6 @@ const CoverageSection = ({ areas }: { areas: string[] }) => (
   </div>
 );
 
-// Add AdsTab component
 const AdsTab = ({ ads }: { ads: IUserAd[] }) => (
   <Grid2 container rowSpacing={3} columnSpacing={2}>
     {ads.map((ad, i) => (
@@ -662,7 +648,6 @@ const AdsTab = ({ ads }: { ads: IUserAd[] }) => (
   </Grid2>
 );
 
-// Add AdCard component
 const AdItem = ({ data }: any) => {
   return (
     <div className="max-w-sm bg-white border border-gray-200 rounded-3xl shadow-sm">
@@ -705,7 +690,6 @@ const AdItem = ({ data }: any) => {
   );
 };
 
-// Add UserHeader component
 const UserHeader = ({
   userOverview,
 }: {
@@ -755,7 +739,6 @@ const UserHeader = ({
   );
 };
 
-// Add StatsSection component
 const StatsSection = ({
   stats,
 }: {
@@ -799,7 +782,6 @@ const StatsSection = ({
   );
 };
 
-// Add StatBox component
 const StatBox = ({
   icon,
   value,
@@ -823,7 +805,6 @@ const StatBox = ({
   </div>
 );
 
-// Add TabsSection component
 const TabsSection = ({
   value,
   onChange,
@@ -903,10 +884,8 @@ const OverviewContent = ({ overview }: { overview: IUserOverview | null }) => {
   const fetchRevenueStats = async (
     period: "day" | "week" | "month" | "year"
   ) => {
-    // In real implementation, make API call here
-    // const response = await fetch(`/api/admin/users/${overview?.id}/revenue-stats?period=${period}`);
-    // const data = await response.json();
-    // For now, just return mock data
+    const response = await fetch(`/api/admin/users/${overview?.id}/revenue-stats?period=${period}`);
+    const data = await response.json();
     return mockRevenueStats;
   };
 
@@ -925,7 +904,6 @@ const OverviewContent = ({ overview }: { overview: IUserOverview | null }) => {
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Time Period Selector */}
       <div className="flex justify-end gap-4 items-center mb-5">
         {timeFilters.map((filter) => (
           <a
@@ -945,7 +923,6 @@ const OverviewContent = ({ overview }: { overview: IUserOverview | null }) => {
           </a>
         ))}
       </div>
-      {/* Top Box Reviews */}
       <Grid2
         container
         rowSpacing={1}
@@ -959,7 +936,6 @@ const OverviewContent = ({ overview }: { overview: IUserOverview | null }) => {
         ))}
       </Grid2>
 
-      {/* Activities Timeline */}
       <div className="flex justify-around">
         <div className="bg-white border rounded-xl">
           <div className="border-b-2 p-4 pb-1">
@@ -986,7 +962,6 @@ const OverviewContent = ({ overview }: { overview: IUserOverview | null }) => {
             ))}
           </div>
         </div>
-        {/* Ratings Section */}
         <div className=" w-1/2">
           <div className="flex items-center mb-1">
             <p>Rating</p>

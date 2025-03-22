@@ -6,13 +6,9 @@ import Step4 from "@/modules/auth/components/registerCompany/step4/Step4";
 import RegisterStepSidebar from "@/modules/auth/components/registerStepSidebar/RegisterStepSidebar";
 import { CompanyRegisterSteps } from "@/modules/auth/constants/companyRegisterSteps";
 import useCompanyRegisterForms from "@/modules/auth/store/CompanyRegisterForms";
-import HttpClient from "@/modules/share/services/httpClient/HttpClient";
-import useSWR from "swr";
+
 
 export default function CompanyRegister() {
-  // const httpClient = HttpClient.getInstance();
-  // const { data, error, isLoading } = useSWR(`getvehiclesCategoresID`, fetcher);
-  
   const { step1Level, step2Level } = useCompanyRegisterForms();
 
   const renderStep = (step: number) => {
