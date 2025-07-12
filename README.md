@@ -1,3 +1,47 @@
+Rent Ryx - Online Car Rental in Dubai 🚗💥
+
+About the Project
+
+Rent Ryx is a kickass B2B platform for renting cars online in the glitzy city of Dubai. Built with Next.js for a buttery-smooth user experience, this site’s got everything businesses and car enthusiasts need to score a ride—from BMWs to Lambos, we’ve got the wheels to make you feel like a fucking king!
+
+Features
+
+
+
+Lightning-Fast Car Search: Filters so slick you’ll find your dream ride in seconds.
+
+
+
+B2B Management Panel: Businesses can track their fleet and bookings like a boss.
+
+
+
+Secure Payments: Online payment gateway that’s tighter than your mom’s... wallet.
+
+
+
+Tech Stack
+
+
+
+
+
+Next.js: For server-side rendering and blazing speed.
+
+
+
+React: The heart of the slick UI.
+
+
+
+Tailwind CSS: For clean, modern, and stylish designs.
+
+
+backend: dveloped by vanila php
+
+
+Vercel: Deployed like royalty.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
